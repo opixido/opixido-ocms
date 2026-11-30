@@ -24,7 +24,7 @@
 
 class genAdminPopup {
 
-    function gen() {
+    public function gen() {
         global $gb_obj;
 
         print '

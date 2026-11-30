@@ -8,7 +8,7 @@ class ajaxText
 
     public $af, $champ, $row, $table, $id, $champ_id, $taille;
 
-    function __construct($af, $champ, $taille = 500)
+    public function __construct($af, $champ, $taille = 500)
     {
 
         $this->af = $af;
@@ -24,7 +24,7 @@ class ajaxText
     }
 
 
-    function gen()
+    public function gen()
     {
 
 
@@ -39,7 +39,7 @@ class ajaxText
 
     }
 
-    function getCurrent()
+    public function getCurrent()
     {
 
         return $this->row[$this->champ];

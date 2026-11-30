@@ -25,17 +25,12 @@
 class ajaxForm
 {
 
-    public $table;
-    public $id;
     public $row, $tab_field;
     
     public $strBuffer='';
 
-    function __construct($table, $id = "new")
+    public function __construct(public $table, public $id = "new")
     {
-
-        $this->table = $table;
-        $this->id = $id;
 
         if ($this->id != 'new') {
             $this->row = getRowFromId($this->table, $this->id);
@@ -44,17 +39,17 @@ class ajaxForm
         $this->tab_field = getTabField($this->table);
     }
 
-    function gen()
+    public function gen()
     {
 
     }
 
-    function genLabel()
+    public function genLabel()
     {
 
     }
 
-    function genField($champ)
+    public function genField($champ)
     {
 
         global $_Gconfig;
@@ -66,7 +61,7 @@ class ajaxForm
             $nbLgs = count($_Gconfig['LANGUAGES']);
             foreach ($_Gconfig['LANGUAGES'] as $v) {
                 $htmlLgs .= '<option value="' . $v . '" style="background:url(img/flags/' . $v . '.gif) 2px 2px no-repeat;padding-left:20px">' . $v . '</option>';
-                $this->genOneField($champ . '_' . $v, true);
+                $this->genOneField($champ . '_' . $v);
                 $html .= '<span class="lg_' . $v . '">' . $this->getBuffer(true) . '</span>';
             }
 
@@ -92,7 +87,7 @@ class ajaxForm
         }
     }
 
-    function genOneField($champ)
+    public function genOneField($champ)
     {
 
 
@@ -156,19 +151,19 @@ class ajaxForm
         return $this->getBuffer();
     }
 
-    function addBuffer($str)
+    public function addBuffer($str)
     {
 
         $this->strBuffer .= $str;
     }
 
-    function cleanBuffer()
+    public function cleanBuffer()
     {
 
         $this->strBuffer = '';
     }
 
-    function getBuffer($andClean = false)
+    public function getBuffer($andClean = false)
     {
         $str = $this->strBuffer;
         if ($andClean) {

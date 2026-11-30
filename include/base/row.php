@@ -25,9 +25,8 @@
 class row
 {
 
-    public $table = '';
     public $id = 0;
-    public $tabField = array();
+    public $tabField = [];
     public $relOne = false;
     /**
      * @var genSite
@@ -38,14 +37,12 @@ class row
     public $values = [];
 
 
-    function __construct($table, $roworid)
+    public function __construct(public $table, $roworid)
     {
-
-        $this->table = $table;
 
         if (is_array($roworid) && count($roworid)) {
             $this->row = $roworid;
-            $this->id = $this->row[getPrimaryKey($table)];
+            $this->id = $this->row[getPrimaryKey($this->table)];
         } else {
             $this->id = $roworid;
             $this->row = getRowFromId($this->table, $this->id);
@@ -55,7 +52,7 @@ class row
             $this->id = 0;
             return false;
         }
-        $this->id = $this->row[getPrimaryKey($table)];
+        $this->id = $this->row[getPrimaryKey($this->table)];
 
         $this->tabField = getTabField($this->table);
         $this->site = akev($GLOBALS, 'site');
@@ -80,7 +77,7 @@ class row
      * @param bool $raw returns the raw value of the field, not parsed
      * @return mixed
      */
-    function get($field, $raw = false)
+    public function get($field, $raw = false)
     {
 
         if (!$this->row) {
@@ -213,7 +210,7 @@ class row
                 return $this->values[$field];
             }
 
-            if (substr($type, 0, 4) == 'set(') {
+            if (str_starts_with($type, 'set(')) {
                 $this->$field = explode(',', $this->row[$field]);
                 return $this->values[$field];
             }

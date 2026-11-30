@@ -15,7 +15,7 @@ if($this->editMode) {
 	$this->gen('r_admin_rubrique');
 } else{
 	
-	$this->admin_curdroits = array();
+	$this->admin_curdroits = [];
 	
 	foreach($res as $row) {
 		$this->admin_curdroits[$row['fk_rubrique_id']] = true;
@@ -24,7 +24,7 @@ if($this->editMode) {
 
 
 	
-	function getRubsArbored($fk_rub=0,$lev=1,$droits) {
+	function getRubsArbored($fk_rub=0,$lev=1,$droits = null) {
 		
 		if($lev > 4)
 			return;

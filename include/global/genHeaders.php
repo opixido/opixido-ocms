@@ -32,12 +32,7 @@ class genHeaders
     public $titleSep = ' - ';
     public $firstBody = '';
     public $getAllCss = false;
-    public $metas = array();
-
-    /**
-     * @var genSite
-     */
-    public $site;
+    public $metas = [];
 
     /**
      * Contenu des CSS en ligne
@@ -49,13 +44,13 @@ class genHeaders
      * Liste des fichiers CSS
      * @var array
      */
-    public $cssFiles = array();
+    public $cssFiles = [];
 
     /**
      * Liste des fichiers JS
      * @var array
      */
-    public $jsFiles = array();
+    public $jsFiles = [];
 
     /**
      * Durée du cache
@@ -81,9 +76,8 @@ class genHeaders
      * @param unknown_type $site
      * @return genHeaders
      */
-    public function __construct($site)
+    public function __construct(public $site)
     {
-        $this->site = $site;
     }
 
     public function genJs($type = false)
@@ -233,7 +227,7 @@ class genHeaders
                 /**
                  * Si déjà compressé on ne touche pas
                  */
-                if (substr($jj, 0, 10) == '/*packed*/' || strstr($v, '.min.') !== false || !$_Gconfig['compressJsFiles']) {
+                if (str_starts_with($jj, '/*packed*/') || str_contains($v, '.min.') || !$_Gconfig['compressJsFiles']) {
                     $js .= $jj . "\n";
                 } else {
                     /**
@@ -257,7 +251,7 @@ class genHeaders
 
         $css = '';
         if (!is_array($fichiers)) {
-            $fichiers = array($fichiers);
+            $fichiers = [$fichiers];
         }
 
 
@@ -361,7 +355,7 @@ class genHeaders
     public function addCss($name, $group = 'page', $media = 'screen')
     {
 
-        if (strpos($name, '/') === false) {
+        if (!str_contains($name, '/')) {
             $name = 'css/' . $name;
 //$this->addHtmlHeaders('<style type="text/css" media="screen"> @import "'.$name.'"; </style>');
         }

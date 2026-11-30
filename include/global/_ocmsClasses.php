@@ -25,13 +25,6 @@
 class ocmsPlugin
 {
 
-    /**
-     * Gensite
-     *
-     * @var gensite
-     */
-    public $site;
-
     public $plugins;
 
     /**
@@ -39,11 +32,13 @@ class ocmsPlugin
      *
      * @param gensite $site
      */
-    function __construct($site)
+    public function __construct(/**
+     * Gensite
+     */
+    public $site)
     {
 
-        $this->site = $site;
-        $this->plugins = &$site->plugins;
+        $this->plugins = &$this->site->plugins;
     }
 
 }
@@ -78,9 +73,9 @@ class baseObj
      * @var string
      */
     public $clef = 'id';
-    public $row = array();
+    public $row = [];
 
-    function __construct($roworid = false)
+    public function __construct($roworid = false)
     {
         $this->site = $GLOBALS['site'];
 
@@ -112,7 +107,7 @@ class baseObj
      * @param string $champ
      * @return mixed
      */
-    function get($champ)
+    public function get($champ)
     {
 
         if (isBaseLgField($champ, $this->table)) {
@@ -135,7 +130,7 @@ class baseObj
      *
      * @return string HTML
      */
-    function gen()
+    public function gen()
     {
 
         if ($this->table) {
@@ -154,7 +149,7 @@ class baseObj
      *
      * @return string
      */
-    function genOne()
+    public function genOne()
     {
 
         $row = getRowFromId($this->table, $_GET[$this->clef]);
@@ -182,7 +177,7 @@ class baseObj
 
         $html = '<ul>';
         foreach ($res as $row) {
-            $html .= '<li><a href="' . getUrlWithParams(array($this->clef => $row[getPrimaryKey($this->table)])) . '">' . GetTitleFromRow($this->table, $row) . '</a></li>';
+            $html .= '<li><a href="' . getUrlWithParams([$this->clef => $row[getPrimaryKey($this->table)]]) . '">' . GetTitleFromRow($this->table, $row) . '</a></li>';
         }
         $html .= '</ul>';
 
@@ -199,7 +194,7 @@ class baseObj
     {
 
 
-        return getUrlWithParams(array(getPrimaryKey($this->table) => $this->id));
+        return getUrlWithParams([getPrimaryKey($this->table) => $this->id]);
     }
 
 }
@@ -209,7 +204,7 @@ class baseGen extends baseObj
 
     public $plugins;
 
-    function __construct($site, $params = "")
+    public function __construct($site, $params = "")
     {
 
         $this->site = $site;
@@ -247,6 +242,7 @@ class ocmsGen extends baseGen
 class rubrique extends row
 {
 
+    #[\Override]
     public $table = 's_rubrique';
 
     public function __construct($row)
@@ -361,7 +357,7 @@ class rubrique extends row
      * @param array $params
      * @return string
      */
-    public function getUrl($params = array())
+    public function getUrl($params = [])
     {
 
         return getUrlFromId($this->id, LG(), $params);
@@ -410,7 +406,7 @@ class rubrique extends row
     public function getGabaritParams()
     {
         $rgp = explode(';', $this->rubrique_gabarit_param);
-        $params = array();
+        $params = [];
         foreach ($rgp as $r) {
             if (!empty($r)) {
                 $p = explode('=', $r);
@@ -425,6 +421,7 @@ class rubrique extends row
 class paragraphe extends row
 {
 
+    #[\Override]
     public $table = 's_paragraphe';
 
     public function __construct($row)

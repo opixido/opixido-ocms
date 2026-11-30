@@ -25,17 +25,17 @@
 class progressBar
 {
 
-    var $nbTotal = 0;
-    var $nbCurrent = 0;
-    var $nbPercent = 0;
-    var $currentElement = '';
-    var $titleText = 'Newsletter';
-    var $waitingText = 'Envoi en cours, merci de ne pas fermer cette fen&ecirc;tre';
-    var $doneText = 'Mails envoy&eacute;s';
-    var $currentText = 'Mail en cours';
-    var $secondLeftText = 'Secondes restantes';
-    var $finishText = 'OK';
-    var $extraFlush = false;
+    public $nbTotal = 0;
+    public $nbCurrent = 0;
+    public $nbPercent = 0;
+    public $currentElement = '';
+    public $titleText = 'Newsletter';
+    public $waitingText = 'Envoi en cours, merci de ne pas fermer cette fen&ecirc;tre';
+    public $doneText = 'Mails envoy&eacute;s';
+    public $currentText = 'Mail en cours';
+    public $secondLeftText = 'Secondes restantes';
+    public $finishText = 'OK';
+    public $extraFlush = false;
 
     public function __construct()
     {
@@ -43,24 +43,24 @@ class progressBar
         ob_start();
     }
 
-    function updateNb()
+    public function updateNb()
     {
 
     }
 
-    function updatePercent()
+    public function updatePercent()
     {
 
     }
 
-    function increment()
+    public function increment()
     {
         set_time_limit(30);
         $this->nbCurrent++;
         $this->update();
     }
 
-    function update()
+    public function update()
     {
 
         print('<script type="text/javascript">' . "\n");
@@ -120,7 +120,7 @@ class progressBar
      * Prints the whole HTML CODE needed
      *
      */
-    function genHtml()
+    public function genHtml()
     {
 
         print('

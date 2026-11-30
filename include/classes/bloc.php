@@ -25,36 +25,32 @@
 class bloc
 {
 
-    public $contenu = array();
+    public $contenu = [];
     public $visible = true;
     public $nom = 'default';
-    public $toAddBefore = array();
-    public $toAddAfter = array();
+    public $toAddBefore = [];
+    public $toAddAfter = [];
     public $tag = '';
-
-    /**
-     * gensite
-     *
-     * @var gensite
-     */
-    public $site;
 
     /**
      * Constructeur
      *
      * @param genSite $site
      */
-    function __construct($site)
+    public function __construct(
+        /**
+         * gensite
+         */
+        public $site
+    )
     {
-
-        $this->site = $site;
     }
 
     /**
      * Si il est bien visible, on décale le contenu
      *
      */
-    function afterInit()
+    public function afterInit()
     {
 
         if ($this->visible) {
@@ -66,7 +62,7 @@ class bloc
      * Sets this bloc not to render
      *
      */
-    function hide()
+    public function hide()
     {
 
         $this->visible = false;
@@ -77,7 +73,7 @@ class bloc
      * Makes this box visible
      *
      */
-    function show()
+    public function show()
     {
 
         $this->visible = true;
@@ -93,7 +89,7 @@ class bloc
      * returns content
      *
      */
-    function genBloc()
+    public function genBloc()
     {
 
         if ($this->visible) {
@@ -116,13 +112,13 @@ class bloc
      * @param string $nom Nom de la boite
      * @param string $html code HTML
      */
-    function add($nom, $html, $class = '', $poids = 100)
+    public function add($nom, $html, $class = '', $poids = 100)
     {
 
-        $this->contenu[ $nom ] = array(
+        $this->contenu[ $nom ] = [
             'poids'   => $poids,
             'contenu' => '<div class="bloc ' . $class . '" id="bloc_' . $this->nom . '_' . $nom . '">' . $html . '</div>'
-        );
+        ];
 
 
         return $this;
@@ -137,7 +133,7 @@ class bloc
      * @param string $nom
      * @param string $html
      */
-    function addAfter($other, $nom, $html, $class = '')
+    public function addAfter($other, $nom, $html, $class = '')
     {
         if ($this->contenu[ $other ]) {
             $poids = $this->contenu[ $other ]['poids'] + 1;
@@ -156,7 +152,7 @@ class bloc
      * @param string $nom
      * @param string $html
      */
-    function addBefore($other, $nom, $html, $class = '')
+    public function addBefore($other, $nom, $html, $class = '')
     {
         if ($this->contenu[ $other ]) {
             $poids = $this->contenu[ $other ]['poids'] - 1;
@@ -174,7 +170,7 @@ class bloc
      * @param string $nom
      * @param string $html
      */
-    function addAtTop($nom, $html, $class = '')
+    public function addAtTop($nom, $html, $class = '')
     {
         /**
          * On tri nos contenus actuels
@@ -191,7 +187,7 @@ class bloc
 
     private function sort()
     {
-        usort($this->contenu, "bloc::cmp");
+        usort($this->contenu, bloc::cmp(...));
     }
 
     private static function cmp($a, $b)
@@ -203,10 +199,10 @@ class bloc
      * Vide tout
      *
      */
-    function clean()
+    public function clean()
     {
 
-        $this->contenu = array();
+        $this->contenu = [];
         return $this;
     }
 
@@ -214,7 +210,7 @@ class bloc
      * Ajoute un petit délimiteur
      *
      */
-    function addSmallDelim($size = 6)
+    public function addSmallDelim($size = 6)
     {
 
         global $nbDelim;
@@ -231,12 +227,12 @@ class bloc
      * Ajoute un grand délimiteur
      *
      */
-    function addBigDelim()
+    public function addBigDelim()
     {
         return $this;
     }
 
-    function remove($nom)
+    public function remove($nom)
     {
 
         unset($this->contenu[ $nom ]);

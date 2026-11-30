@@ -25,28 +25,17 @@
 class ajaxRelinv
 {
 
-    var $cur_table;
-    var $cur_id;
-    var $fk_field;
-    var $fk_table;
-    var $fake_name;
-    var $nb_line = 0;
+    public $nb_line = 0;
 
-    function __construct($cur_table, $cur_id, $fk_table, $fk_field, $fake_name)
+    public function __construct(public $cur_table, public $cur_id, public $fk_table, public $fk_field, public $fake_name)
     {
-
-        $this->cur_table = $cur_table;
-        $this->cur_id = $cur_id;
-        $this->fk_table = $fk_table;
-        $this->fk_field = $fk_field;
-        $this->fake_name = $fake_name;
     }
 
-    function getCurrent()
+    public function getCurrent()
     {
         global $orderFields;
         if ($this->cur_id == 'new') {
-            return array();
+            return [];
         }
         $sql = 'SELECT * FROM ' . $this->fk_table . ' WHERE ' . $this->fk_field . ' = ' . sql($this->cur_id) . ' ORDER BY ';
         if (!empty($orderFields[ $this->fk_table ])) {
@@ -60,12 +49,12 @@ class ajaxRelinv
         return $res;
     }
 
-    function addOne()
+    public function addOne()
     {
 
     }
 
-    function getValue()
+    public function getValue()
     {
 
         $cur = $this->getCurrent();
@@ -77,7 +66,7 @@ class ajaxRelinv
         return $html;
     }
 
-    function getForm($fields)
+    public function getForm($fields)
     {
 
         global $orderFields;
@@ -119,7 +108,7 @@ class ajaxRelinv
         return $html;
     }
 
-    function getLine($row, $fields)
+    public function getLine($row, $fields)
     {
 
         global $restrictedMode, $orderFields;

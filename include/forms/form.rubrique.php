@@ -16,7 +16,7 @@ if ($_REQUEST['curId'] == "new") {
     /**
      * Tableau construit des URLs
      */
-    $notUrl = array();
+    $notUrl = [];
     foreach ($resNot as $row) {
         reset($_Gconfig['LANGUAGES']);
         foreach ($_Gconfig['LANGUAGES'] as $lg) {
@@ -27,7 +27,7 @@ if ($_REQUEST['curId'] == "new") {
      * Tableau des champs lier
      */
     reset($_Gconfig['LANGUAGES']);
-    $mfields = array();
+    $mfields = [];
     foreach ($_Gconfig['LANGUAGES'] as $lg) {
         $mfields[] = 'mygen_rubrique_url_' . $lg;
         $mfields[] = 'genform_rubrique_titre_' . $lg;

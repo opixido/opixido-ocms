@@ -47,9 +47,9 @@ class genRubrique
     public $html_after_paras;
     public $hasBddInfo;
     public $doGenMain = true;
-    public $rubrique = array();
+    public $rubrique = [];
     public $fk_rubrique_version_id = 0;
-    public $params = array();
+    public $params = [];
     public $bddClasse = '';
     public $road, $date_publi, $paragraphes;
 
@@ -64,20 +64,20 @@ class genRubrique
      *
      * @var array
      */
-    var $plugins = array();
+    public $plugins = [];
 
     /**
      * $row du gabarit
      *
      * @var array
      */
-    var $gabarit;
+    public $gabarit;
 
     /**
      *
      * @var rubrique
      */
-    var $row;
+    public $row;
 
     /**
      * Genere la rubrique avec les classes, paragraphes, ...
@@ -96,7 +96,7 @@ class genRubrique
      *
      * @param html_after_paras = Code HTML ajoute apres la generation des paragraphes
      */
-    function __construct(genSite $site)
+    public function __construct(genSite $site)
     {
 
         global $_Gconfig;
@@ -110,7 +110,7 @@ class genRubrique
         $this->showBoxLinks = true;
         $this->hasBddInfo = false;
 
-        $this->contextBoxes = array();
+        $this->contextBoxes = [];
 
         /* Recuperation de l'ID */
         $this->rubrique_id = $this->site->getCurId();
@@ -172,7 +172,7 @@ class genRubrique
     /**
      * On est sur la vrai rubrique ou bien celle modifiable ?
      */
-    function isRealRubrique()
+    public function isRealRubrique()
     {
 
 
@@ -185,7 +185,7 @@ class genRubrique
     /**
      * Gestion des classes externes
      */
-    function afterInit()
+    public function afterInit()
     {
         global $co, $gb_obj;
 
@@ -201,7 +201,7 @@ class genRubrique
 
     }
 
-    function Execute($what)
+    public function Execute($what)
     {
         return $this->site->Execute($what);
     }
@@ -210,7 +210,7 @@ class genRubrique
      * GenTop
      *
      */
-    function genTop()
+    public function genTop()
     {
         return $this->Execute('genTop');
     }
@@ -220,7 +220,7 @@ class genRubrique
      * et retourne le contenu
      *
      */
-    function genOutside()
+    public function genOutside()
     {
 
         return $this->Execute('genOutside');
@@ -232,13 +232,13 @@ class genRubrique
      * et retourne le contenu
      *
      */
-    function gen1()
+    public function gen1()
     {
 
         return $this->Execute('gen1');
     }
 
-    function getFullTitle()
+    public function getFullTitle()
     {
 
 
@@ -322,7 +322,7 @@ class genRubrique
     /**
      * Selectionne les paragraphes
      */
-    function getParagraphes()
+    public function getParagraphes()
     {
 
 
@@ -339,7 +339,7 @@ class genRubrique
     /**
      * Selectionne les sous rubriques
      */
-    function getSubRubs()
+    public function getSubRubs()
     {
 
         if ($this->isRealRubrique()) {
@@ -349,7 +349,7 @@ class genRubrique
         }
 
         if ($this->site->g_url->minisite && $this->site->g_url->rootHomeId == $tid) {
-            return array();
+            return [];
         }
 
         $sql = 'SELECT * FROM s_rubrique WHERE fk_rubrique_id = "' . mes($tid) . '" ' . sqlRubriqueOnlyReal() . '  ' . sqlRubriqueOnlyOnline() . ' order by rubrique_ordre';

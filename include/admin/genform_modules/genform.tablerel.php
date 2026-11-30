@@ -38,7 +38,7 @@ class genform_tablerel extends genform_base
 
     public $tab_name, $editMode, $fk2, $fk_table, $pk1, $ordered, $pk2, $optionsSelected, $nomSql, $sqlLeftInit, $sqlLeft, $attributs, $orderField;
 
-    function init()
+    public function init()
     {
 
         global $orderFields, $tablerel, $tabForms, $_Gconfig;
@@ -68,7 +68,7 @@ class genform_tablerel extends genform_base
          * SI ON A UN ORDERFIELDS DE DEFINIT
          */
         $this->ordered = 0;
-        if (array_key_exists($this->champ, $orderFields)) {
+        if (array_key_exists((string) $this->champ, $orderFields)) {
             $this->ordered = 1;
             $this->orderField = $orderFields[$this->champ][0];
         }
@@ -133,14 +133,14 @@ class genform_tablerel extends genform_base
 
         global $_Gconfig;
 
-        list($otherTable, $otherTableFk) = $_Gconfig['tablerelAsSimpleArbo'][$this->table][$this->champ];
+        [$otherTable, $otherTableFk] = $_Gconfig['tablerelAsSimpleArbo'][$this->table][$this->champ];
 
         $this->addBuffer('<ul class="tablerelfullarbo" id="' . $this->champ . '">');
         $sqlAdd = '';
         if ($otherTable == 's_rubrique') {
             $sqlAdd = ' AND ocms_version = rubrique_id ';
         }
-        $this->getSubsWhere(array($otherTable, '', $otherTableFk), ' (' . $otherTableFk . ' = 0 OR ' . $otherTableFk . ' IS NULL ) ', $sqlAdd);
+        $this->getSubsWhere([$otherTable, '', $otherTableFk], ' (' . $otherTableFk . ' = 0 OR ' . $otherTableFk . ' IS NULL ) ', $sqlAdd);
 
 
         $this->addBuffer('</ul>');
@@ -151,7 +151,7 @@ class genform_tablerel extends genform_base
             });</script>');
     }
 
-    function genFullarbo()
+    public function genFullarbo()
     {
 
         $this->sel = $this->getSelectedItems();
@@ -159,7 +159,7 @@ class genform_tablerel extends genform_base
 
         global $_Gconfig;
 
-        list($parentTable, $parentField) = $_Gconfig['tablerelAsFullarbo'][$this->champ];
+        [$parentTable, $parentField] = $_Gconfig['tablerelAsFullarbo'][$this->champ];
 
 
         $nomSql = getTitleFromTable($parentTable, ' , ');
@@ -189,7 +189,7 @@ class genform_tablerel extends genform_base
             });</script>');
     }
 
-    function getSubsWhere($config, $where, $whereAll = '')
+    public function getSubsWhere($config, $where, $whereAll = '')
     {
 
         $sql = 'SELECT * FROM ' . $config[0] . ' WHERE ' . $where . $whereAll;
@@ -220,7 +220,7 @@ class genform_tablerel extends genform_base
         }
     }
 
-    function genCheckBoxField()
+    public function genCheckBoxField()
     {
 
         $r = DoSql($this->sqlLeftInit);
@@ -245,7 +245,7 @@ class genform_tablerel extends genform_base
         $this->addBuffer('<input type="hidden" name="genform_rel__' . $this->champ . '__' . $this->pk2 . '_temoin" value="1" />');
     }
 
-    function genAjaxField()
+    public function genAjaxField()
     {
 
         $h = '';
@@ -262,11 +262,11 @@ class genform_tablerel extends genform_base
         $assi = '';
         foreach ($res as $row) {
             debug($row);
-            $t = array();
+            $t = [];
             foreach ($fields as $v) {
                 $t[] = $row[$v];
             }
-            $assi .= '<input class="tag_' . $this->champ . '" type="text" name="genform_tagrel__' . $this->champ . '__' . $this->pk2 . '[' . $row[$this->pk2] . ']" value=' . alt(implode($t, ' - ')) . ' />';
+            $assi .= '<input class="tag_' . $this->champ . '" type="text" name="genform_tagrel__' . $this->champ . '__' . $this->pk2 . '[' . $row[$this->pk2] . ']" value=' . alt(implode(' - ', $t)) . ' />';
         }
         if (!$res->RowCount()) {
             $assi = $assi .= '<input class="tag_' . $this->champ . '" type="text" name="genform_tagrel__' . $this->champ . '__' . $this->pk2 . '[]" value="" />';
@@ -289,7 +289,7 @@ class genform_tablerel extends genform_base
         $this->addBuffer($h);
     }
 
-    function genForm()
+    public function genForm()
     {
 
         global $previewField, $tabForms, $_Gconfig;
@@ -539,13 +539,13 @@ class genform_tablerel extends genform_base
         }
     }
 
-    function genValue()
+    public function genValue()
     {
 
         $this->addBuffer($this->valuesSelect);
     }
 
-    function gen()
+    public function gen()
     {
 
         $this->getSelectedItems();
@@ -564,7 +564,7 @@ class genform_tablerel extends genform_base
         return $this->getBuffer();
     }
 
-    function getSelectedItems()
+    public function getSelectedItems()
     {
 
         global $tabForms, $_Gconfig;

@@ -27,10 +27,10 @@ if (!empty($_Gconfig['useInternalErrorHandler']) && false) {
 
 
     global $cfgError;
-    $cfgError = array();
+    $cfgError = [];
     $cfgError['debug'] = "1";
     $cfgError['adminEmail'] = '';
-    set_error_handler('errorHandler');
+    set_error_handler(errorHandler(...));
 
     function errorHandler($errno, $errstr = '', $errfile = '', $errline = '') {
         // if error has been supressed with an @
@@ -45,7 +45,7 @@ if (!empty($_Gconfig['useInternalErrorHandler']) && false) {
         if (func_num_args() == 5) {
             // called by trigger_error()
             $exception = null;
-            list($errno, $errstr, $errfile, $errline) = func_get_args();
+            [$errno, $errstr, $errfile, $errline] = func_get_args();
 
             $backtrace = array_reverse(debug_backtrace());
         } else {
@@ -59,7 +59,7 @@ if (!empty($_Gconfig['useInternalErrorHandler']) && false) {
             $backtrace = $exc->getTrace();
         }
 
-        $errorType = array(
+        $errorType = [
             E_ERROR => 'ERROR',
             E_WARNING => 'WARNING',
             E_PARSE => 'PARSING ERROR',
@@ -73,10 +73,10 @@ if (!empty($_Gconfig['useInternalErrorHandler']) && false) {
             E_USER_NOTICE => 'USER NOTICE',
             E_STRICT => 'STRICT NOTICE',
             E_RECOVERABLE_ERROR => 'RECOVERABLE ERROR'
-        );
+        ];
 
         // create error message
-        if (array_key_exists($errno, $errorType)) {
+        if (array_key_exists((string) $errno, $errorType)) {
             $err = $errorType[$errno];
         } else {
             $err = 'CAUGHT EXCEPTION';
@@ -157,13 +157,13 @@ if (!empty($_Gconfig['useInternalErrorHandler']) && false) {
         switch (strtolower(gettype($arg))) {
 
             case 'string':
-                return( '"' . str_replace(array("\n"), array(''), $arg) . '"' );
+                return( '"' . str_replace(["\n"], [''], $arg) . '"' );
 
             case 'boolean':
                 return (bool) $arg;
 
             case 'object':
-                return 'object(' . get_class($arg) . ')';
+                return 'object(' . $arg::class . ')';
 
             case 'array':
                 $ret = 'array(';

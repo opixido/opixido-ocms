@@ -25,7 +25,7 @@
 class ajaxRelations
 {
     public $af, $champ, $row, $table, $id, $champ_id, $taille, $fk_table;
-    function __construct($af, $champ, $fk_table)
+    public function __construct($af, $champ, $fk_table)
     {
 
         $this->af = $af;
@@ -38,7 +38,7 @@ class ajaxRelations
         $this->champ_id = $this->table . '-' . $champ;
     }
 
-    function gen()
+    public function gen()
     {
 
         $cur = $this->getCurrent();
@@ -88,18 +88,18 @@ class ajaxRelations
      *
      * @return unknown
      */
-    function getCurrent()
+    public function getCurrent()
     {
         return $this->row[ $this->champ ];
     }
 
-    function getCurrentValue()
+    public function getCurrentValue()
     {
         $row = getRowFromId($this->fk_table, $this->getCurrent());
         return GetTitleFromRow($this->fk_table, $row);
     }
 
-    function getListing()
+    public function getListing()
 
     {
         $res = getTableListing($this->fk_table, $this->table);

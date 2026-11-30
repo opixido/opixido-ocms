@@ -24,7 +24,7 @@
 
 class ajaxDate {
     public $af, $champ, $row, $table, $id, $champ_id, $taille;
-    function __construct($af, $champ) {
+    public function __construct($af, $champ) {
 
         $this->af = $af;
         $this->champ = $champ;
@@ -35,7 +35,7 @@ class ajaxDate {
         $this->champ_id = $this->table . '-' . $champ . '-' . $this->id;
     }
 
-    function gen() {
+    public function gen() {
 
 
         $d = strtotime($this->getCurrent());
@@ -68,7 +68,7 @@ class ajaxDate {
         return $html;
     }
 
-    function getCurrent() {
+    public function getCurrent() {
 
         return $this->row[$this->champ];
     }

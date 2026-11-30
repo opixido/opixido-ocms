@@ -24,17 +24,13 @@
 
 class genform_base {
 
-    var $gf;
-    var $table;
-    var $id;
-    var $champ;
-    var $buffer;
+    public $gf;
+    public $champ;
+    public $buffer;
 
-    function __construct($table, $id, $champ, $gf = false) {
+    public function __construct(public $table, public $id, $champ, $gf = false) {
 
         global $editMode;
-        $this->table = $table;
-        $this->id = $id;
         $this->tab_name = $this->champ = $champ;
         $this->editMode = $gf ? $gf->editMode : $editMode;
         $this->buffer = '';
@@ -43,7 +39,7 @@ class genform_base {
         $this->init();
     }
 
-    function gen() {
+    public function gen() {
 
 
         /**
@@ -59,22 +55,22 @@ class genform_base {
         }
     }
 
-    function genForm() {
+    public function genForm() {
 
         $this->addBuffer('UNDEFINED FORM');
     }
 
-    function genValue() {
+    public function genValue() {
 
         $this->addBuffer('UNDEFINED VALUE');
     }
 
-    function addBuffer($v) {
+    public function addBuffer($v) {
 
         $this->buffer .= $v;
     }
 
-    function getBuffer() {
+    public function getBuffer() {
 
         return $this->buffer;
     }

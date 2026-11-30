@@ -25,28 +25,20 @@
 class genAction
 {
 
-    public $action;
-    public $table;
-    public $id;
-    public $row;
     public $obj;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, public $row = [])
     {
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-        $this->row = $row;
         global $gs_obj, $_Gconfig;
 
         if (count($this->row) < 1) {
-            $this->row = GetRowFromId($table, $id);
+            $this->row = GetRowFromId($this->table, $this->id);
         }
 
         if ($gs_obj->can($this->action, $this->table, $this->row, $this->id) || in_array($this->action, $_Gconfig['forceRowActions'][$this->table])) {
 
-            $cname = 'genAction' . ucfirst($action);
+            $cname = 'genAction' . ucfirst($this->action);
             if (class_exists($cname)) {
 
                 $this->obj = new $cname($this->action, $this->table, $this->id, $this->row);
@@ -123,18 +115,10 @@ class genAction
 class baseAction
 {
 
-    public $action;
-    public $table;
-    public $id;
-    public $row;
     public $canReturnToList = false;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, public $row = [])
     {
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-        $this->row = $row;
         if (!is_array($this->row) || !count($this->row)) {
             $this->row = getRowFromId($this->table, $this->id);
         }
@@ -162,17 +146,11 @@ class ocms_action extends baseAction
 class genActionEdit
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = false;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
     }
 
     public function checkCondition()
@@ -190,17 +168,11 @@ class genActionEdit
 class genActionView
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = false;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
     }
 
     public function checkCondition()
@@ -218,18 +190,12 @@ class genActionView
 class genActionDel
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-        $this->row = getRowFromId($table, $id);
+        $this->row = getRowFromId($this->table, $this->id);
     }
 
     public function checkCondition()
@@ -281,17 +247,10 @@ class genActionDel
 class genActionMoveRubrique
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-
         if (!count($row) || !$row['ocms_version'])
             $this->row = getRowFromId($this->table, $this->id);
         else
@@ -315,12 +274,12 @@ class genActionMoveRubrique
 
         if (!empty($_REQUEST['move_rubrique'])) {
 
-            if (!$GLOBALS['gs_obj']->can('edit', 's_rubrique', array(), $_REQUEST['move_rubrique'])) {
+            if (!$GLOBALS['gs_obj']->can('edit', 's_rubrique', [], $_REQUEST['move_rubrique'])) {
                 return;
             }
             $row = GetSingle('SELECT MAX(rubrique_ordre) AS MX FROM s_rubrique WHERE fk_rubrique_id ' . sqlParam($_REQUEST['move_rubrique']));
 
-            $row['MX'] = $row['MX'] ? $row['MX'] : 1;
+            $row['MX'] = $row['MX'] ?: 1;
 
             $sql = 'UPDATE
 					s_rubrique 
@@ -387,7 +346,7 @@ class genActionMoveRubrique
                     . ' WHERE fk_admin_id = ' . sql($GLOBALS['gs_obj']->adminid) . ' '
                     . ' AND fk_table = "s_rubrique"');
 
-                $res = array();
+                $res = [];
                 foreach ($liste as $rub) {
                     $res = array_merge(getArboOrdered($rub, 99999), $res);
                 }
@@ -418,27 +377,21 @@ class genActionMoveRubrique
 class genActionHideVersion
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public $onlineRow;
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
 
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-
         if (!count($row) || !ake($row, ONLINE_FIELD)) {
-            $this->row = getRowFromId($table, $id);
+            $this->row = getRowFromId($this->table, $this->id);
         } else {
             $this->row = $row;
         }
 
-        $this->onlineRow = getRowfromid($table, $this->row[VERSION_FIELD]);
+        $this->onlineRow = getRowfromid($this->table, $this->row[VERSION_FIELD]);
     }
 
     public function checkCondition()
@@ -470,21 +423,15 @@ class genActionHideVersion
 class genActionHideObject
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
 
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
         if (!count($row) || !ake($row, ONLINE_FIELD)) {
-            $this->row = getRowFromId($table, $id);
+            $this->row = getRowFromId($this->table, $this->id);
         } else {
             $this->row = $row;
         }
@@ -520,19 +467,13 @@ class genActionHideObject
 class genActionShowObject
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
         if (!count($row) || !ake($row, ONLINE_FIELD)) {
-            $this->row = getRowFromId($table, $id);
+            $this->row = getRowFromId($this->table, $this->id);
         } else {
             $this->row = $row;
         }
@@ -550,7 +491,7 @@ class genActionShowObject
     public function doIt()
     {
 
-        $errors = array();
+        $errors = [];
         $r = new row($this->table, $this->row);
         foreach ($r->row as $k => $v) {
             if (isNull($v) && isNeeded($this->table, $k)) {
@@ -599,28 +540,23 @@ class objDuplication
 {
 
     public $action;
-    public $table;
-    public $id;
     public $row;
-    public $noCopyField = array();
+    public $noCopyField = [];
 
-    public function __construct($table, $id, $row = array())
+    public function __construct(public $table, public $id, $row = [])
     {
 
         global $_Gconfig;
-
-        $this->table = $table;
-        $this->id = $id;
         if (!is_array($row) || !count($row)) {
-            $this->row = getRowFromId($table, $id);
+            $this->row = getRowFromId($this->table, $this->id);
         } else {
             $this->row = $row;
         }
 
-        $this->noCopyField = array_merge(array(getPrimaryKey($table)), $_Gconfig['noCopyField']);
+        $this->noCopyField = array_merge([getPrimaryKey($this->table)], $_Gconfig['noCopyField']);
     }
 
-    function duplicateTo($new_id = 'new')
+    public function duplicateTo($new_id = 'new')
     {
 
         global $uploadFields, $_Gconfig, $relinv, $tablerel, $tablerel_reverse;
@@ -652,11 +588,11 @@ class objDuplication
          * Préparation de la requête
          * @old $sql = 'UPDATE '.$this->table.' SET ';
          */
-        $record = array();
+        $record = [];
         /**
          * On copie d'abord les champs normaux
          */
-        $oldfiles = array();
+        $oldfiles = [];
 
         foreach ($this->row as $k => $v) {
             /**
@@ -670,11 +606,11 @@ class objDuplication
                  * Si c'est un champ d'upload
                  * on le met de côté
                  */
-                if (isUploadField($k) && array_key_exists($k, $tabField) && ($v && !strpos($v, '/'))) {
+                if (isUploadField($k) && array_key_exists((string) $k, $tabField) && ($v && !strpos($v, '/'))) {
                     $oldfile = new genFile($this->table, $k, $this->id, $v);
-                    $oldfiles[] = array('path' => $oldfile->getSystemPath(),
+                    $oldfiles[] = ['path' => $oldfile->getSystemPath(),
                         'valeur' => $v,
-                        'champ' => $k);
+                        'champ' => $k];
                     /**
                      * On ne rempli pas ce champ
                      * Sinon l'uploadFile essai de supprimer un fichier
@@ -743,8 +679,8 @@ class objDuplication
         if (!empty($tablerel_reverse[$this->table])) {
             foreach ($tablerel_reverse[$this->table] as $k => $v) {
 
-                $tablerelNotToDuplicateTable = $_Gconfig['tablerelNotToDuplicate'][$this->table] ?? array();
-                $tablerelNotToDuplicateRelOne = $_Gconfig['tablerelNotToDuplicate'][$this->table . '.' . $currentReloneTable] ?? array();
+                $tablerelNotToDuplicateTable = $_Gconfig['tablerelNotToDuplicate'][$this->table] ?? [];
+                $tablerelNotToDuplicateRelOne = $_Gconfig['tablerelNotToDuplicate'][$this->table . '.' . $currentReloneTable] ?? [];
 
                 if (!@in_array($v['tablerel'], $tablerelNotToDuplicateTable)
 
@@ -769,7 +705,7 @@ class objDuplication
      * @param mixed $idto identifiant du nouvel enregistrement principal
      * @param string $fk_cond condition SQL
      */
-    function deleteAndDupli($table, $fkchamp, $idfrom, $idto, $fk_cond = '')
+    public function deleteAndDupli($table, $fkchamp, $idfrom, $idto, $fk_cond = '')
     {
 
         //debug('DELETE AND DUPLI : '.$table.' - '.$fk_champ.' - '.$idfrom.' - '.$idto);
@@ -792,7 +728,7 @@ class objDuplication
              * On ne supprime que les enregistrements de la table de relation
              */
             if (ake($table, $tablerel)) {
-                $sql = 'DELETE FROM ' . $table . ' WHERE ' . $fk_cond . ' ' . $fkchamp . ' = "' . mes($idto, 'int') . '" ';
+                $sql = 'DELETE FROM ' . $table . ' WHERE ' . $fk_cond . ' ' . $fkchamp . ' = "' . mes($idto) . '" ';
                 DoSql($sql);
 
                 /**
@@ -802,7 +738,7 @@ class objDuplication
             } else {
 
 
-                $sql = 'SELECT * FROM ' . $table . ' WHERE ' . $fk_cond . ' ' . $fkchamp . ' = "' . mes($idto, 'int') . '" ';
+                $sql = 'SELECT * FROM ' . $table . ' WHERE ' . $fk_cond . ' ' . $fkchamp . ' = "' . mes($idto) . '" ';
                 $res = GetAll($sql);
 
                 foreach ($res as $row) {
@@ -817,7 +753,7 @@ class objDuplication
          * On sélectionne tous les enregistrement
          *
          */
-        $sql = 'SELECT * FROM ' . $table . ' WHERE  ' . $fk_cond . ' ' . $fkchamp . ' = "' . mes($idfrom, 'int') . '" ';
+        $sql = 'SELECT * FROM ' . $table . ' WHERE  ' . $fk_cond . ' ' . $fkchamp . ' = "' . mes($idfrom) . '" ';
         $res = GetAll($sql);
 
         //debug($res);
@@ -847,20 +783,13 @@ class objDuplication
 class genActionValidateVersion
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-
-        $this->row = getRowFromId($table, $id);
+        $this->row = getRowFromId($this->table, $this->id);
     }
 
     public function checkCondition()
@@ -894,7 +823,7 @@ class genActionValidateVersion
         $od->noCopyField[] = ONLINE_FIELD;
         $newId = $od->duplicateTo($newId);
 
-        $record = array();
+        $record = [];
         $record[ONLINE_FIELD] = 1;
 
         global $co;
@@ -917,9 +846,10 @@ class genActionValidateVersion
 class genActionAskValidation extends ocms_action
 {
 
+    #[\Override]
     public $canReturnToList = true;
 
-    function checkCondition()
+    public function checkCondition()
     {
 
         global $_Gconfig;
@@ -937,7 +867,7 @@ class genActionAskValidation extends ocms_action
         return true;
     }
 
-    function doIt()
+    public function doIt()
     {
         global $_Gconfig;
         $m = includeMail();
@@ -959,7 +889,7 @@ class genActionAskValidation extends ocms_action
         dinfo(t('askvalidation_done'));
     }
 
-    function getSmallForm()
+    public function getSmallForm()
     {
 
         return '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;" href="?genform_action%5BaskValidation%5D=1&curTable=' . $this->table . '&curId=' . $this->id . '&action=askValidation&fromList=1">
@@ -967,7 +897,7 @@ class genActionAskValidation extends ocms_action
 				</a>';
     }
 
-    function getForm()
+    public function getForm()
     {
         echo '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;"  class="abutton" href="?genform_action%5BaskValidation%5D=1&curTable=' . $this->table . '&curId=' . $this->id . '">
 				<img src="' . BU . '/admin/pictos_stock/tango/22x22/apps/system-software-update.png"/>
@@ -980,9 +910,10 @@ class genActionAskValidation extends ocms_action
 class genActionRefuseValidation extends ocms_action
 {
 
+    #[\Override]
     public $canReturnToList = true;
 
-    function checkCondition()
+    public function checkCondition()
     {
         global $_Gconfig;
         if ($this->row[ONLINE_FIELD] == "-1") {
@@ -1000,7 +931,7 @@ class genActionRefuseValidation extends ocms_action
         return false;
     }
 
-    function doIt()
+    public function doIt()
     {
         global $_Gconfig;
         $m = includeMail();
@@ -1026,7 +957,7 @@ class genActionRefuseValidation extends ocms_action
         dinfo(t('refusevalidation_done'));
     }
 
-    function getSmallForm()
+    public function getSmallForm()
     {
 
         return '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;" href="?genform_action%5BrefuseValidation%5D=1&curTable=' . $this->table . '&curId=' . $this->id . '&action=refuseValidation&fromList=1">
@@ -1034,7 +965,7 @@ class genActionRefuseValidation extends ocms_action
 				</a>';
     }
 
-    function getForm()
+    public function getForm()
     {
         echo '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;"  class="abutton" href="?genform_action%5BrefuseValidation%5D=1&curTable=' . $this->table . '&curId=' . $this->id . '">
 				<img src="' . BU . '/admin/pictos_stock/tango/22x22/actions/system-log-out.png"/>
@@ -1047,25 +978,17 @@ class genActionRefuseValidation extends ocms_action
 class genActionValidate
 {
 
-    public $action;
-    public $table;
-    public $id;
-    public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, public $row = [])
     {
 
         global $_Gconfig;
-        $this->noCopyField = array_merge($_Gconfig['noCopyField'], array('rubrique_id', 'fk_rubrique_id', 'ocms_version', 'rubrique_etat', 'rubrique_ordre'));
-        $this->relTableToCopy = array('s_paragraphe');
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-        $this->row = $row;
+        $this->noCopyField = array_merge($_Gconfig['noCopyField'], ['rubrique_id', 'fk_rubrique_id', 'ocms_version', 'rubrique_etat', 'rubrique_ordre']);
+        $this->relTableToCopy = ['s_paragraphe'];
 
-        if (!count($row)) {
-            $this->row = getRowFromId($table, $id);
+        if (!count($this->row)) {
+            $this->row = getRowFromId($this->table, $this->id);
             /* getRowFromId($gf = new GenForm($this->table,'',$this->id);
               $this->row = $gf->tab_default_field; */
         }
@@ -1108,7 +1031,7 @@ class genActionValidate
 
         $sql .= ' rubrique_etat = "en_ligne" , rubrique_date_publi = NOW() ';
 
-        $sql .= ' WHERE rubrique_id = "' . mes($this->row['ocms_version'], 'int') . '" ';
+        $sql .= ' WHERE rubrique_id = "' . mes($this->row['ocms_version']) . '" ';
         DoSql($sql);
 
 
@@ -1130,12 +1053,12 @@ class genActionValidate
 class genActionVoir_modifs
 {
 
-    function doIt()
+    public function doIt()
     {
 
     }
 
-    function checkCondition()
+    public function checkCondition()
     {
         return true;
     }
@@ -1145,19 +1068,13 @@ class genActionVoir_modifs
 class genActionAsk_for_validation
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
 
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
         $this->row = $row;
 
         if (isRealRubrique($this->row)) {
@@ -1199,7 +1116,7 @@ class genActionAsk_for_validation
           $genMessages->add(($this->row));
           $genMessages->add(getOnlineRubid($this->row));
          */
-        $sql .= ' WHERE ocms_version = "' . mes(getOnlineRubid($this->row), 'int') . '" ';
+        $sql .= ' WHERE ocms_version = "' . mes(getOnlineRubid($this->row)) . '" ';
         DoSql($sql);
 
 
@@ -1209,9 +1126,9 @@ class genActionAsk_for_validation
         //debug($mails);
         //$genMessages->add($mails);
         sendMails(
-            $mails, t('mail_ask_validation'), array('id' => $this->id, 'titre' => GetRubTitle($this->row),
+            $mails, t('mail_ask_validation'), ['id' => $this->id, 'titre' => GetRubTitle($this->row),
             'url' => GetRubUrl($this->row),
-            'personne' => GetCurrentLogin()));
+            'personne' => GetCurrentLogin()]);
 
         //debug($mails);
         foreach ($mails as $curMail) {
@@ -1220,7 +1137,7 @@ class genActionAsk_for_validation
         //mail('celio@opixido.com','VALIDATION','VALIDATION '.$this->id);
     }
 
-    private function GetAdminMails($rubid, $mails = array())
+    private function GetAdminMails($rubid, $mails = [])
     {
 
         global $adminTypesToMail, $onlyData;
@@ -1258,19 +1175,13 @@ class genActionAsk_for_validation
 class genActionUnvalidate
 {
 
-    public $action;
-    public $table;
-    public $id;
     public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, $row = [])
     {
 
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
         $this->row = $row;
 
         /* $row is real rubrique and $version_row is fake */
@@ -1317,7 +1228,7 @@ class genActionUnvalidate
 
         $sql .= ' rubrique_etat = "redaction" ';
 
-        $sql .= ' WHERE rubrique_id = "' . mes(GetOnlineRubId($this->row), 'int') . '" OR ocms_version = "' . mes(GetOnlineRubId($this->row), 'int') . '"';
+        $sql .= ' WHERE rubrique_id = "' . mes(GetOnlineRubId($this->row)) . '" OR ocms_version = "' . mes(GetOnlineRubId($this->row)) . '"';
 
         DoSql($sql);
 
@@ -1334,24 +1245,15 @@ class genActionUnvalidate
 class genActionRefuse
 {
 
-    public $action;
-    public $table;
-    public $id;
-    public $row;
     public $canReturnToList = true;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, public $row = [])
     {
 
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-        $this->row = $row;
-
         /* $row is real rubrique and $version_row is fake */
 
-        if (!count($row)) {
+        if (!count($this->row)) {
             $gf = new GenForm($this->table, '', $this->id);
             $this->row = $gf->tab_default_field;
         }
@@ -1394,7 +1296,7 @@ class genActionRefuse
 
         $sql .= ' rubrique_etat = "redaction" ';
 
-        $sql .= ' WHERE ocms_version = "' . mes(GetOnlineRubId($this->row), 'int') . '"';
+        $sql .= ' WHERE ocms_version = "' . mes(GetOnlineRubId($this->row)) . '"';
 
         DoSql($sql);
 
@@ -1406,28 +1308,18 @@ class genActionRefuse
 class genActionTranslate
 {
 
-    public $action;
-    public $table;
-    public $id;
-    public $row;
-
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, public $row = [])
     {
-
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-        $this->row = $row;
     }
 
-    function checkCondition()
+    public function checkCondition()
     {
 
 
         return true;
     }
 
-    function doIt()
+    public function doIt()
     {
 
         addTranslations($this->table, $this->id, $_REQUEST['translate_in']);
@@ -1435,7 +1327,7 @@ class genActionTranslate
         dinfo(t('added_language') . ' ' . $_REQUEST['translate_in']);
     }
 
-    function getForm()
+    public function getForm()
     {
 
         p('<label class="button" for="gen_actions_' . $action . '" >');
@@ -1465,29 +1357,19 @@ class genActionTranslate
 class genActionInstallPlugin
 {
 
-    public $action;
-    public $table;
-    public $id;
-    public $row;
     public $canReturnToList = true;
 
     // CONSTRUCTEUR
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, public $row = [])
     {
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-        $this->row = $row;
-
-
         if (!ake('plugin_installe', $this->row)) {
-            $this->row = getRowFromId($table, $id);
+            $this->row = getRowFromId($this->table, $this->id);
         }
     }
 
     // CHECK CONDITION
-    function checkCondition()
+    public function checkCondition()
     {
 
         // on vérifie que le plugin n'est pas déjà  installé
@@ -1498,18 +1380,18 @@ class genActionInstallPlugin
     }
 
     // ACTION DO IT
-    function doIt()
+    public function doIt()
     {
 
         // on appelle le fichier "install.php"
-        $filename = gen_include_path . '/plugins/' . $this->row['plugin_nom'] . '/install.php';
+        $filename = \GEN_INCLUDE_PATH . '/plugins/' . $this->row['plugin_nom'] . '/install.php';
         if (file_exists($filename) && file_get_contents($filename) != '')
             include($filename);
         else
             dinfo('Fichier "install.php" inexistant ou vide.');
 
         // install BDD
-        $filename = gen_include_path . '/plugins/' . $this->row['plugin_nom'] . '/install.sql';
+        $filename = \GEN_INCLUDE_PATH . '/plugins/' . $this->row['plugin_nom'] . '/install.sql';
 
         if (file_exists($filename) && file_get_contents($filename) != '') {
 
@@ -1528,7 +1410,7 @@ class genActionInstallPlugin
             dinfo('Fichier "install.sql" inexistant ou vide.');
         }
 
-        $filename = gen_include_path . '/plugins/' . $this->row['plugin_nom'] . '/datas.xml';
+        $filename = \GEN_INCLUDE_PATH . '/plugins/' . $this->row['plugin_nom'] . '/datas.xml';
 
         if (file_exists($filename) && $x = simplexml_load_file($filename)) {
             dinfo('Found datas.xml');
@@ -1558,28 +1440,19 @@ class genActionInstallPlugin
 class genActionUninstallPlugin
 {
 
-    public $action;
-    public $table;
-    public $id;
-    public $row;
     public $canReturnToList = true;
 
     // CONSTRUCTEUR
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct(public $action, public $table, public $id, public $row = [])
     {
 
-        $this->action = $action;
-        $this->table = $table;
-        $this->id = $id;
-        $this->row = $row;
-
         if (!ake('plugin_installe', $this->row)) {
-            $this->row = getRowFromId($table, $id);
+            $this->row = getRowFromId($this->table, $this->id);
         }
     }
 
     // CHECK CONDITION
-    function checkCondition()
+    public function checkCondition()
     {
 
         // on vérifie que le plugin n'est pas déj�  installé
@@ -1589,19 +1462,19 @@ class genActionUninstallPlugin
     }
 
     // ACTION DO IT
-    function doIt()
+    public function doIt()
     {
 
 
         // on appelle le fichier "uninstall.php"
-        $filename = gen_include_path . '/plugins/' . $this->row['plugin_nom'] . '/uninstall.php';
+        $filename = \GEN_INCLUDE_PATH . '/plugins/' . $this->row['plugin_nom'] . '/uninstall.php';
         if (file_exists($filename) and file_get_contents($filename) != '')
             include($filename);
         else
             dinfo('Fichier "uninstall.php" inexistant ou vide.');
 
         // install BDD
-        $filename = gen_include_path . '/plugins/' . $this->row['plugin_nom'] . '/uninstall.sql';
+        $filename = \GEN_INCLUDE_PATH . '/plugins/' . $this->row['plugin_nom'] . '/uninstall.sql';
         if (file_exists($filename) and file_get_contents($filename) != '') {
 
             $quers = importSqlFile($filename);
@@ -1629,12 +1502,12 @@ class genActionUninstallPlugin
 class genActionShowMV extends baseAction
 {
 
-    function checkCondition()
+    public function checkCondition()
     {
         return true;
     }
 
-    function doIt()
+    public function doIt()
     {
 
     }
@@ -1724,19 +1597,19 @@ class genActionShowMV extends baseAction
 class genActionDuplicateMV extends baseAction
 {
 
-    function checkCondition()
+    public function checkCondition()
     {
         return true;
     }
 
-    function doIt()
+    public function doIt(): never
     {
 
         $od = new objDuplication($this->table, $this->id, $this->row);
         $newId = $od->duplicateTo('new');
 
-        $record = array();
-        $record[MULTIVERSION_FIELD] = $this->row[MULTIVERSION_FIELD] ? $this->row[MULTIVERSION_FIELD] : $this->id;
+        $record = [];
+        $record[MULTIVERSION_FIELD] = $this->row[MULTIVERSION_FIELD] ?: $this->id;
         $record[MULTIVERSION_STATE] = MV_STATE_DRAFT;
         $record[MULTIVERSION_FIELDNAME] = $_REQUEST[MULTIVERSION_FIELDNAME];
 
@@ -1774,7 +1647,7 @@ function checkDeleteMv($id, $row, $gr, $table)
 class genActionPublishMV extends baseAction
 {
 
-    function checkCondition()
+    public function checkCondition()
     {
         if ($this->row[MULTIVERSION_STATE] !== MV_STATE_ONLINE) {
             return true;
@@ -1783,7 +1656,7 @@ class genActionPublishMV extends baseAction
         }
     }
 
-    function doIt()
+    public function doIt()
     {
         global $_Gconfig;
         if ($this->row[MULTIVERSION_FIELD] != $this->id) {
@@ -1796,7 +1669,7 @@ class genActionPublishMV extends baseAction
         /**
          * Quoi qu'il en soit en met à "en_ligne" la version réelle
          */
-        $r = array(MULTIVERSION_STATE => MV_STATE_ONLINE, $_Gconfig['field_date_maj'] => time());
+        $r = [MULTIVERSION_STATE => MV_STATE_ONLINE, $_Gconfig['field_date_maj'] => time()];
         global $co;
         $co->autoExecute($this->table, $r, 'UPDATE', getPrimarykey($this->table) . ' = ' . sql($this->row[MULTIVERSION_FIELD]));
 
@@ -1825,7 +1698,7 @@ class genActionEditOtherMV extends baseAction
      */
     public $rubrique, $rowObj;
 
-    public function __construct($action, $table, $id, $row = array())
+    public function __construct($action, $table, $id, $row = [])
     {
         parent::__construct($action, $table, $id, $row);
         $this->rowObj = new row($this->table, $this->id);
@@ -1862,7 +1735,7 @@ class genActionEditOtherMV extends baseAction
         }
     }
 
-    function getSmallForm()
+    public function getSmallForm()
     {
 
         $drafts = $this->rowObj->getDrafts();
@@ -1893,7 +1766,7 @@ class genActionEditOtherMV extends baseAction
 class genActionUnpublishMV extends baseAction
 {
 
-    function checkCondition()
+    public function checkCondition()
     {
         if ($this->row[MULTIVERSION_STATE] === MV_STATE_ONLINE) {
             return true;
@@ -1902,7 +1775,7 @@ class genActionUnpublishMV extends baseAction
         }
     }
 
-    function doIt()
+    public function doIt()
     {
 
         $sql = 'UPDATE ' . $this->table . '
@@ -1922,18 +1795,18 @@ class genActionUnpublishMV extends baseAction
 class genActionDelete extends baseAction
 {
 
-    function checkCondition()
+    public function checkCondition()
     {
         return true;
     }
 
-    function doIt()
+    public function doIt()
     {
         updateNextCacheUpdate();
         saveTemoinChange();
     }
 
-    function getSmallForm()
+    public function getSmallForm()
     {
 
     }
@@ -1946,7 +1819,7 @@ class genActionDelete extends baseAction
 class genActionDeleteMv extends baseAction
 {
 
-    function checkCondition()
+    public function checkCondition()
     {
         if ($this->row[MULTIVERSION_FIELD] != $this->id) {
             return true;
@@ -1954,7 +1827,7 @@ class genActionDeleteMv extends baseAction
         return false;
     }
 
-    function doIt()
+    public function doIt()
     {
         updateNextCacheUpdate();
         saveTemoinChange();
@@ -1965,9 +1838,10 @@ class genActionDeleteMv extends baseAction
 class genActionMoveTableRowUp extends baseAction
 {
 
+    #[\Override]
     public $canReturnToList = true;
 
-    function checkCondition()
+    public function checkCondition()
     {
         global $_Gconfig;
         if ($this->row[$_Gconfig['arboredTable'][$this->table]] > 0) {
@@ -1979,7 +1853,7 @@ class genActionMoveTableRowUp extends baseAction
         return true;
     }
 
-    function doIt()
+    public function doIt()
     {
         global $_Gconfig;
         $chp = $_Gconfig['orderedTable'][$this->table];
@@ -2003,7 +1877,7 @@ class genActionMoveTableRowUp extends baseAction
         DoSql('UPDATE ' . $this->table . ' SET ' . $chp . ' = ' . ($this->row[$chp]) . ' WHERE ' . $pk . ' = ' . $row[$pk]);
     }
 
-    function getForm()
+    public function getForm()
     {
 
     }
@@ -2013,9 +1887,10 @@ class genActionMoveTableRowUp extends baseAction
 class genActionMoveTableRowDown extends baseAction
 {
 
+    #[\Override]
     public $canReturnToList = true;
 
-    function checkCondition()
+    public function checkCondition()
     {
         global $_Gconfig;
         if ($this->row[$_Gconfig['arboredTable'][$this->table]] > 0) {
@@ -2036,7 +1911,7 @@ class genActionMoveTableRowDown extends baseAction
         return true;
     }
 
-    function doIt()
+    public function doIt()
     {
         global $_Gconfig;
         $chp = $_Gconfig['orderedTable'][$this->table];
@@ -2059,7 +1934,7 @@ class genActionMoveTableRowDown extends baseAction
         DoSql('UPDATE ' . $this->table . ' SET ' . $chp . ' = ' . ($this->row[$chp]) . ' WHERE ' . $pk . ' = ' . $row[$pk]);
     }
 
-    function getForm()
+    public function getForm()
     {
 
     }

@@ -24,9 +24,9 @@
 class genRteInline
 {
 
-    var $toolbar, $tabContent, $champ, $valeur;
+    public $toolbar, $tabContent, $champ, $valeur;
 
-    function __construct($champ, $valeur = "", $toolbar = 'Default', $tabContent = '')
+    public function __construct($champ, $valeur = "", $toolbar = 'Default', $tabContent = '')
     {
         $this->toolbar = $toolbar;
         $this->tabContent = $tabContent;
@@ -34,12 +34,12 @@ class genRteInline
         $this->valeur = $valeur;
     }
 
-    function gen()
+    public function gen()
     {
         return $this->createRte();
     }
 
-    function createRte()
+    public function createRte()
     {
         global $formFooters, $champsRTE;
 
@@ -51,7 +51,7 @@ class genRteInline
         return $html . $formFooters;
     }
 
-    function instanceRte()
+    public function instanceRte()
     {
 
         $html = ('<textarea  name="' . $this->champ . '" id="' . $this->champ . '" 

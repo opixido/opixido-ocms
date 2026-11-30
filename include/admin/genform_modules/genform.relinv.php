@@ -67,7 +67,7 @@ if ($_REQUEST['curId'] != 'new') {
     $res = GetAll($sql);
 } else {
 
-    $res = array();
+    $res = [];
 }
 
 
@@ -91,7 +91,7 @@ if (!$this->editMode) {
             $this->addBuffer('<div >'); //style="height:200px;overflow:auto;"
         }
 
-        $sortable = array_key_exists($fk_table, $orderFields);
+        $sortable = array_key_exists((string) $fk_table, $orderFields);
 
         $this->addBuffer('<table class="table table-striped table-bordered table-condensed genform_table ' . ($sortable ? 'sortable' : '') . ' relinv" rel="' . $fk_table . '__' . $ofield . '" border="0" width="' . ($this->larg - 25) . '"><thead>');
 
@@ -122,7 +122,7 @@ if (!$this->editMode) {
         /**
          * Case TH vide pour chaque action supplémentaire
          */
-        if (array_key_exists($fk_table, $_Gconfig['rowActions'])) {
+        if (array_key_exists((string) $fk_table, $_Gconfig['rowActions'])) {
 
             foreach ($_Gconfig['rowActions'][$fk_table] as $actionName => $v) {
 
@@ -231,7 +231,7 @@ if (!$this->editMode) {
             /**
              * Actions supplémentaires
              */
-            if (array_key_exists($fk_table, $_Gconfig['rowActions'])) {
+            if (array_key_exists((string) $fk_table, $_Gconfig['rowActions'])) {
 
                 foreach ($_Gconfig['rowActions'][$fk_table] as $actionName => $v) {
 

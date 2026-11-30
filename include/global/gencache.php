@@ -26,13 +26,12 @@ class genCache
 {
 
     private $cache_id;
-    private $cache_time;
     private $cached = false;
     public $cache_path;
     private $strCache = '';
     private $cacheChecked = false;
 
-    public function __construct($cache_id, $cache_time, $cache_path = '')
+    public function __construct($cache_id, private $cache_time, $cache_path = '')
     {
 
         global $gb_obj;
@@ -60,11 +59,6 @@ class genCache
         } else {
             $cache_path .= '/' . $cache_id;
         }
-
-        /**
-         * When was the content modified
-         */
-        $this->cache_time = $cache_time;
 
         /**
          * Full path
@@ -213,7 +207,7 @@ class genCache
         if (!$this->strCache) {
             $GLOBALS['nbCacheUsed']++;
             $gza = gzfile($this->cache_path);
-            return implode($gza);
+            return implode('', $gza);
         } else {
             return $this->strCache;
         }

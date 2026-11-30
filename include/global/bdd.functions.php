@@ -25,9 +25,6 @@
 class tablerel
 {
 
-    public $table_relation;
-    public $table_courante;
-    public $id_courant;
     public $fk_courant;
     public $table_distante;
     public $fk_distant;
@@ -39,21 +36,16 @@ class tablerel
      * @param string $table_courante Nom de la table courante
      * @param string $id_courant identifiant de la table courante
      */
-    function __construct($table_relation, $table_courante, $id_courant = 0)
+    public function __construct(public $table_relation, public $table_courante, public $id_courant = 0)
     {
 
         global $tablerel, $tablerel_reverse, $tablerel_fks;
-
-        $this->table_relation = $table_relation;;
-
-        $this->table_courante = $table_courante;
-        $this->id_courant = $id_courant;
 
         genTableRelReverse();
 
         $this->fk_courant = $tablerel_fks[$this->table_courante][$this->table_relation];
 
-        list($this->table_distante, $this->fk_distant) = $this->getOtherTable();
+        [$this->table_distante, $this->fk_distant] = $this->getOtherTable();
     }
 
     /**
@@ -64,7 +56,7 @@ class tablerel
      * @example $values = array(10,25,18084);
      *
      */
-    function record($values)
+    public function record($values)
     {
 
         if ($this->id_courant && $this->fk_courant) {
@@ -88,7 +80,7 @@ class tablerel
      * @param string $tablesource
      * @return array ($table,$fk_champ)
      */
-    function getOtherTable()
+    public function getOtherTable()
     {
 
         global $tablerel;
@@ -96,7 +88,7 @@ class tablerel
         if (is_array($tablerel[$this->table_relation])) {
             foreach ($tablerel[$this->table_relation] as $k => $v) {
                 if ($v != $this->table_courante) {
-                    return array($v, $k);
+                    return [$v, $k];
                 }
             }
         }
@@ -108,7 +100,7 @@ class tablerel
      *
      * @return unknown
      */
-    function getFullListing()
+    public function getFullListing()
     {
 
         global $tabForms;
@@ -121,7 +113,7 @@ class tablerel
         return $res;
     }
 
-    function getSelectedIds()
+    public function getSelectedIds()
     {
 
         global $tabForms, $co;
@@ -135,12 +127,12 @@ class tablerel
         return $res;
     }
 
-    function getSelectedListing()
+    public function getSelectedListing()
     {
 
     }
 
-    function getUnselectedListing()
+    public function getUnselectedListing()
     {
 
     }
@@ -159,11 +151,11 @@ function genTableRelReverse()
 {
     global $tablerel, $tablerel_reverse, $tablerel_fks;
     if (is_array($tablerel)) {
-        $tablerel_reverse = array();
+        $tablerel_reverse = [];
         foreach ($tablerel as $k => $v) {
 
             foreach ($v as $kk => $vv) {
-                $tablerel_reverse[$vv][] = array('tablerel' => $k, 'myfk' => $kk);
+                $tablerel_reverse[$vv][] = ['tablerel' => $k, 'myfk' => $kk];
                 $tablerel_fks[$vv][$k] = $kk;
             }
         }
@@ -189,7 +181,7 @@ function getRowAndRelFromId($table, $id)
 
     global $getRowFromId_cacheRow, $relations, $_Gconfig;
     if (!is_array($getRowFromId_cacheRow)) {
-        $getRowFromId_cacheRow = array();
+        $getRowFromId_cacheRow = [];
     }
 
 
@@ -223,16 +215,16 @@ function getRowAndRelFromId($table, $id)
 
 function formatSqlCode($sql)
 {
-    $words = array('SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'ORDER BY', 'GROUP BY', 'UNION', 'DESC', 'ASC', ",");
+    $words = ['SELECT', 'FROM', 'WHERE', 'AND', 'OR', 'ORDER BY', 'GROUP BY', 'UNION', 'DESC', 'ASC', ","];
     $sql = str_replace("\n", " ", $sql);
     $sql = str_replace("\r", " ", $sql);
     $sql = str_replace("\t", " ", $sql);
     $sql = str_replace("  ", " ", $sql);
     $sql = "<div style='padding:5px;margin:1px;border:1px solid #000;background-color:#eee;color:#0000cc;font-weight:bold;'><pre>" . $sql;
     foreach ($words as $word) {
-        $nsql = eregi_replace(" " . $word . " ", "\n<font color='#cc0000'><b> " . $word . "</b></font>" . "\n\t", $sql);
+        $nsql = preg_replace(" " . $word . " ", "\n<font color='#cc0000'><b> " . $word . "</b></font>" . "\n\t", $sql);
         if ($nsql == $sql) {
-            $nsql = eregi_replace($word . " ", "\n<font color='#cc0000'><b> " . $word . "</b></font>" . "\n\t", $sql);
+            $nsql = preg_replace($word . " ", "\n<font color='#cc0000'><b> " . $word . "</b></font>" . "\n\t", $sql);
         }
         $sql = $nsql;
     }
@@ -336,7 +328,7 @@ function isRubriqueRealAndOnline($roworid)
     if (!isRealRubrique($row)) {
         return false;
     }
-    if (!in_array($row['rubrique_type'], array("folder", "page", "link", "siteroot")))
+    if (!in_array($row['rubrique_type'], ["folder", "page", "link", "siteroot"]))
         return false;
 
     return $row[MULTIVERSION_STATE] == MV_STATE_ONLINE ? true : false;
@@ -396,12 +388,12 @@ function sqlRubriqueOnlyVersions($alias = '')
     return sqlRubriqueChoix('!= ' . sql(MV_STATE_ONLINE), $alias);
 }
 
-$GLOBALS['actionSaved'] = array();
+$GLOBALS['actionSaved'] = [];
 
 function logAction($action, $table, $id)
 {
     global $gs_obj;
-    $ignoredActions = array('recorded', 'afterupdate', 'save', 'edit');
+    $ignoredActions = ['recorded', 'afterupdate', 'save', 'edit'];
     if (!in_array($action, $GLOBALS['actionSaved']) && !in_array($action, $ignoredActions)) {
         $adminid = $gs_obj ? $gs_obj->adminid : 0;
         $sql = 'INSERT INTO s_log_action (fk_admin_id, log_action_table, log_action_fk_id, log_action_action, log_action_time)
@@ -473,7 +465,7 @@ global $tablerel, $tablerel_reverse;
 if (is_array($tablerel)) {
     foreach ($tablerel as $k => $v) {
         foreach ($v as $kk => $vv) {
-            $tablerel_reverse[$vv][] = array('tablerel' => $k, 'myfk' => $kk);
+            $tablerel_reverse[$vv][] = ['tablerel' => $k, 'myfk' => $kk];
         }
     }
 }
@@ -492,7 +484,7 @@ function tablerelGetOtherTable($tablerela, $curtable)
 {
 
     global $tablerel;
-    $ar = array();
+    $ar = [];
     $i = 0;
     foreach ($tablerel[$tablerela] as $k => $v) {
         $i++;
@@ -551,7 +543,7 @@ function getGabaritSubRubs($rub, $gabid)
     $gabNom = $rgab['gabarit_classe'];
     $r = [];
     if (method_exists($gabNom, 'ocms_getSubRubs')) {
-        $r = call_user_func(array($gabNom, 'ocms_getSubRubs'), $rub);
+        $r = call_user_func([$gabNom, 'ocms_getSubRubs'], $rub);
     }
     return $r;
 }
@@ -564,7 +556,7 @@ function getEnumValues($table, $champ)
     } else {
         $tab = getTabField($table);
     }
-    $enum = str_replace(array('enum(', '\'', '"', ')'), '', implode(',', $tab[$champ]->enums));
+    $enum = str_replace(['enum(', '\'', '"', ')'], '', implode(',', $tab[$champ]->enums));
     $enums = explode(',', $enum);
     return $enums;
 }

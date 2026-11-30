@@ -69,7 +69,7 @@ class genSite
     private $tabUrlSize = 0;
     private $cacheTab = 0;
 
-    public $plugins = array();
+    public $plugins = [];
 
     /**
      * Génération du site
@@ -77,7 +77,7 @@ class genSite
      *
      * @return genSite
      */
-    function __construct()
+    public function __construct()
     {
 
 
@@ -176,14 +176,14 @@ class genSite
 
         $res = GetAll($sql);
 
-        $this->menus = array();
+        $this->menus = [];
         foreach ($res as $row) {
             $this->menus[$row['rubrique_url_' . LG_DEF]] = new genMenu($this, $row['rubrique_url_' . LG_DEF], $row['rubrique_id'], $row);
         }
 
 
         $baseLgLoc = $lg . '_' . strtoupper($lg);
-        $lglocale = array($baseLgLoc . '.UTF-8', $baseLgLoc . '.utf8', $baseLgLoc . '@euro', $baseLgLoc, $lg);
+        $lglocale = [$baseLgLoc . '.UTF-8', $baseLgLoc . '.utf8', $baseLgLoc . '@euro', $baseLgLoc, $lg];
 
         mylocale($lglocale);
 
@@ -206,7 +206,7 @@ class genSite
     /**
      * Chargement des plugins
      */
-    function loadPlugins()
+    public function loadPlugins()
     {
 
         $p = GetPlugins();
@@ -245,7 +245,7 @@ class genSite
     /**
      * Charge tous les config.php des plugins
      */
-    function pluginLoadConf()
+    public function pluginLoadConf()
     {
 
         $p = GetPlugins();
@@ -258,7 +258,7 @@ class genSite
     /**
      * Gere les actions front office
      */
-    function handleAction()
+    public function handleAction()
     {
         if (strlen($this->g_url->action)) {
             $ga = new GenAction($this->g_url->action, 's_rubrique', $this->rubrique_id);
@@ -270,7 +270,7 @@ class genSite
     /**
      * Apres la construction, l'initialisation
      */
-    function afterInit()
+    public function afterInit()
     {
 
 
@@ -279,7 +279,7 @@ class genSite
         $this->Execute('postInit');
     }
 
-    function gen()
+    public function gen()
     {
 
         /**
@@ -311,7 +311,7 @@ class genSite
     /**
      *    Retourne l'ID courrant de la rubrique
      */
-    function getCurId()
+    public function getCurId()
     {
 
         return $this->rubrique_id;
@@ -323,7 +323,7 @@ class genSite
      * @tab = Tableau avec les differentes valeurs
      * @addspan = Par defaut on ajoute <span lang="XX">TRAD</span> pour definir si on change de langue
      */
-    function getLgValue($k, $tab, $addspan = true)
+    public function getLgValue($k, $tab, $addspan = true)
     {
 
         return getLgValue($k, $tab, $addspan);
@@ -332,7 +332,7 @@ class genSite
     /**
      *    Retourne la traduction dans une autre langue
      * */
-    function getOtherLgValue($k, $tab)
+    public function getOtherLgValue($k, $tab)
     {
 
         return getOtherLgValue($k, $tab);
@@ -341,7 +341,7 @@ class genSite
     /**
      *    Retourne la langue courrante (ou constante LG())
      */
-    function getLg()
+    public function getLg()
     {
 
         return $this->lg;
@@ -350,7 +350,7 @@ class genSite
     /**
      *    Retourne la seconde langue acceptable
      * */
-    function getOtherLg()
+    public function getOtherLg()
     {
 
         return getOtherLg();
@@ -361,7 +361,7 @@ class genSite
      *
      * @return array Liste de tous les menus root
      */
-    function getMenus($under = false)
+    public function getMenus($under = false)
     {
         $sql = 'SELECT * FROM s_rubrique AS R WHERE 1 ' . sqlMenuOnlyOnline('R');
         if ($under) {
@@ -389,7 +389,7 @@ class genSite
      * @param string $sup_headers Headers supplémentaires
      * @param bool $compress Compression gzip utilisée ou non
      */
-    function doExport($contenu, $ct = 'text/plain', $charset = 'utf-8', $nom = 'export.csv', $download = true, $sup_headers = '', $compress = false)
+    public function doExport($contenu, $ct = 'text/plain', $charset = 'utf-8', $nom = 'export.csv', $download = true, $sup_headers = '', $compress = false)
     {
 
         if (ob_get_status()) {

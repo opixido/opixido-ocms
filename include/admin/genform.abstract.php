@@ -3,17 +3,12 @@
 abstract class genform_module
 {
     /**
-     * @var GenForm
-     */
-    public $gf;
-
-    /**
      * genform_module constructor.
      * @param $gf GenForm
+     * @param \GenForm $gf
      */
-    public function __construct($gf)
+    public function __construct(public $gf)
     {
-        $this->gf = $gf;
     }
 
     /**

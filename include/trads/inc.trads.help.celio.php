@@ -3,7 +3,7 @@
 global $frontAdminTrads,$admin_trads,$_trads,$admin_trads;
 
 if(!is_array($admin_trads))
-$admin_trads = array();
+$admin_trads = [];
 $admin_trads['droits_insuffisants_pour_cette_action']['fr'] = 'Vous n\'avez pas les droits nécessaires pour effectuer cette action';
 
 $admin_trads['rubrique_pas_en_ligne']['fr'] = 'Cette rubrique est déjà masquée';

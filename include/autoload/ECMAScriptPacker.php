@@ -41,24 +41,19 @@ define('PACKER_ENCODING_MID', 36);
 define('PACKER_ENCODING_NORMAL', 62);
 define('PACKER_ENCODING_HIGHASCII', 95);
 
-require(dirname(__FILE__) . '/ParseMaster.php');
+require(__DIR__ . '/ParseMaster.php');
 
 class ECMAScriptPacker {
 
-    private $encoding = PACKER_ENCODING_NORMAL;
-    private $fastDecode = true;
-    private $specialChars = false;
     private $enabled = true;
-    var $IGNORE = '$1';
+    public $IGNORE = '$1';
     private $encodingLookup;
 
-    function __construct($encoding = PACKER_ENCODING_NORMAL, $fastDecode = true, $specialChars = false) {
-        $this->encoding = $encoding;
-        $this->fastDecode = $fastDecode;
-        $this->specialChars = $specialChars;
+    public function __construct(private $encoding = PACKER_ENCODING_NORMAL, private $fastDecode = true, private $specialChars = false)
+    {
     }
 
-    function Pack($script) {
+    public function Pack($script) {
         $script .= "\n";
         $script = $this->basicCompression($script);
         if ($this->specialChars) {
@@ -101,15 +96,15 @@ class ECMAScriptPacker {
     private function encodeSpecialChars($script) {
         $parser = new ParseMaster();
         // replace: $name -> n, $$name -> na
-        $parser->Add("((\\$+)([a-zA-Z\\$_]+))(\\d*)", array(&$this, 'encodeLocalVars'));
+        $parser->Add("((\\$+)([a-zA-Z\\$_]+))(\\d*)", $this->encodeLocalVars(...));
 
         // replace: _name -> _0, double-underscore (__name) is ignored
         $regex = "~\\b_[A-Za-z\\d]\\w*~";
 
         // build the word list
-        $this->encodingLookup = $this->analyze($script, $regex, array(&$this, 'encodePrivate'));
+        $this->encodingLookup = $this->analyze($script, $regex, $this->encodePrivate(...));
 
-        $parser->Add("\\b_[A-Za-z\\d]\\w*", array(&$this, 'encodeWithLookup'));
+        $parser->Add("\\b_[A-Za-z\\d]\\w*", $this->encodeWithLookup(...));
 
         $script = $parser->Exec($script);
         return $script;
@@ -131,7 +126,7 @@ class ECMAScriptPacker {
         $this->encodingLookup = $this->analyze($script, $regex, $encode);
 
         // encode
-        $parser->Add(($this->encoding == PACKER_ENCODING_HIGHASCII) ? "\\w\\w+" : "\\w+", array(&$this, 'encodeWithLookup'));
+        $parser->Add(($this->encoding == PACKER_ENCODING_HIGHASCII) ? "\\w\\w+" : "\\w+", $this->encodeWithLookup(...));
 
         // if encoded, wrap the script in a decoding function
         return ($script == '') ? "" : $this->bootStrap($parser->Exec($script), $this->encodingLookup);
@@ -234,19 +229,12 @@ class ECMAScriptPacker {
     }
 
     private function getEncoder($encoding) {
-        switch ($encoding) {
-            case PACKER_ENCODING_MID:
-                return array(&$this, 'encode36');
-                break;
-            case PACKER_ENCODING_NORMAL:
-                return array(&$this, 'encode62');
-                break;
-            case PACKER_ENCODING_HIGHASCII:
-                return array(&$this, 'encode95');
-                break;
-            default:
-                return array(&$this, 'encode10');
-        }
+        return match ($encoding) {
+            PACKER_ENCODING_MID => $this->encode36(...),
+            PACKER_ENCODING_NORMAL => $this->encode62(...),
+            PACKER_ENCODING_HIGHASCII => $this->encode95(...),
+            default => $this->encode10(...),
+        };
     }
 
     private function encode10($code) {
@@ -260,7 +248,7 @@ class ECMAScriptPacker {
         $i = 0;
         do {
             $digit = ($code / (int) bcpow(36, $i)) % 36;
-            $encoded = $this->lookup36{$digit} . $encoded;
+            $encoded = $this->lookup36[$digit] . $encoded;
             $code -= $digit * (int) bcpow(36, $i++);
         } while ($code > 0);
         return $encoded;
@@ -273,7 +261,7 @@ class ECMAScriptPacker {
         $i = 0;
         do {
             $digit = ($code / (int) bcpow(62, $i)) % 62;
-            $encoded = $this->lookup62{$digit} . $encoded;
+            $encoded = $this->lookup62[$digit] . $encoded;
             $code -= $digit * (int) bcpow(62, $i++);
         } while ($code > 0);
         return $encoded;
@@ -286,7 +274,7 @@ class ECMAScriptPacker {
         $i = 0;
         do {
             $digit = ($code / (int) bcpow(95, $i)) % 95;
-            $encoded = $this->lookup95{$digit} . $encoded;
+            $encoded = $this->lookup95[$digit] . $encoded;
             $code -= $digit * (int) bcpow(95, $i++);
         } while ($code > 0);
         return $encoded;
@@ -294,7 +282,7 @@ class ECMAScriptPacker {
 
     private function escape95($input) {
         $r = "~[\xa1-\xff]~";
-        return preg_replace_callback($r, array(&$this, 'escape95Eval'), $input);
+        return preg_replace_callback($r, $this->escape95Eval(...), $input);
     }
 
     private function escape95Eval($match) {
@@ -318,15 +306,15 @@ class ECMAScriptPacker {
     private function analyze($input, $regex, $encodeMethod) {
         // retreive all words in the script
         preg_match_all($regex, $input, $all, PREG_SET_ORDER);
-        $rtrn = array();
-        $rtrn['Sorted'] = array(); // list of words sorted by frequency
-        $rtrn['Protected'] = array(); // dictionary of word->encoding
-        $rtrn['Encoded'] = array(); // instances of "protected" words
+        $rtrn = [];
+        $rtrn['Sorted'] = []; // list of words sorted by frequency
+        $rtrn['Protected'] = []; // dictionary of word->encoding
+        $rtrn['Encoded'] = []; // instances of "protected" words
         if (count($all) > 0) {
-            $unsorted = array(); // same list, not sorted
-            $Protected = array(); // "protected" words (dictionary of word->"word")
-            $values = array(); // dictionary of charCode->encoding (eg. 256->ff)
-            $count = array(); // word->count
+            $unsorted = []; // same list, not sorted
+            $Protected = []; // "protected" words (dictionary of word->"word")
+            $values = []; // dictionary of charCode->encoding (eg. 256->ff)
+            $count = []; // word->count
             $i = count($all);
             $j = 0;
             $word = '';
@@ -349,7 +337,7 @@ class ECMAScriptPacker {
             // e.g. if "do" falls within our encoding range then we store keywords["do"] = "do"; 
             // this avoids problems when decoding
             $i = count($unsorted);
-            $sortedarr = array();
+            $sortedarr = [];
             $sortedarr = array_pad($sortedarr, count($unsorted), '');
             do {
                 $word = $unsorted[--$i];
@@ -363,7 +351,7 @@ class ECMAScriptPacker {
             $unsortedarr = $unsorted;
             // sort the words by frequency
             $this->sortCount = $count;
-            usort($unsortedarr, array(&$this, 'sortCompare'));
+            usort($unsortedarr, $this->sortCompare(...));
 
             $j = 0;
             // because there are "protected" words in the list

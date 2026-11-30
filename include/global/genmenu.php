@@ -24,9 +24,7 @@
 
 class genMenu
 {
-    /* Proprietes de la classe genMenu */
-
-    private $site;   //Objet de type site
+    //Objet de type site
     private $tabHeader;  //Tableau contenant les url's du menu topright
     public $tabPrincipal; //Celui contenant les url's du menu principal
     private $tabFooter;  //Celui contenant les url's du menu du footer
@@ -45,12 +43,10 @@ class genMenu
      * @param array $row_menu s_rubrique row of the menu
      * @return genMenu
      */
-    public function __construct($site, $nom_menu = '', $id_menu = 0, $row_menu = array())
+    public function __construct(private $site, $nom_menu = '', $id_menu = 0, $row_menu = [])
     {
 
         global $_Gconfig;
-
-        $this->site = $site;
 
         /**
          * Concats menus
@@ -88,7 +84,7 @@ class genMenu
      *
      * @return string
      */
-    function getTab()
+    public function getTab()
     {
         $this->cache2 = new GenCache('arbo' . md5($this->site->g_url->topRubId . '-' . $this->site->getCurId() . '_' . $this->nom_menu), GetParam('date_update_arbo'));
         if (!$this->cache2->cacheExists()) {
@@ -103,7 +99,7 @@ class genMenu
      * Generates HTML Menu
      *
      */
-    function genTab()
+    public function genTab()
     {
         global $rootId;
 
@@ -121,7 +117,7 @@ class genMenu
      * @param int $rootId
      * @return unknown
      */
-    function gen($tab, $rootId = '')
+    public function gen($tab, $rootId = '')
     {
 
         if (!$this->visible) {
@@ -231,7 +227,7 @@ class genMenu
      * @param unknown_type $url
      * @param unknown_type $style
      */
-    function addMenu($tab, $titre, $url, $style = '')
+    public function addMenu($tab, $titre, $url, $style = '')
     {
         /*
           Ajoute manuellement un element au menu $tab
@@ -252,7 +248,7 @@ class genMenu
      * @param unknown_type $nb
      * @return unknown
      */
-    function addConf($conf, $nb = 0)
+    public function addConf($conf, $nb = 0)
     {
 
         $val = $this->conf[$conf];
@@ -274,7 +270,7 @@ class genMenu
      * @param unknown_type $selected
      * @return unknown
      */
-    function genImageMenu($val, $nom_menu, $nb = 0, $selected = false)
+    public function genImageMenu($val, $nom_menu, $nb = 0, $selected = false)
     {
 
 

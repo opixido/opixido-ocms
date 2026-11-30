@@ -1,5 +1,5 @@
 /**
- * TinyMCE version 8.8.2 (2026-07-27)
+ * TinyMCE version 8.11.0 (2026-11-25)
  */
 
 (function () {
@@ -169,11 +169,15 @@
         });
     };
 
+    const PLUGIN_CODE = 'insertdatetime';
     var Plugin = () => {
-        global$1.add('insertdatetime', (editor) => {
+        global$1.add(PLUGIN_CODE, (editor) => {
             register$2(editor);
             register$1(editor);
             register(editor);
+            return {
+                getMetadata: () => ({ name: 'Insert Date/Time', type: 'opensource', slug: PLUGIN_CODE })
+            };
         });
     };
 

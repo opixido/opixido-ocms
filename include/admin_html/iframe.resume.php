@@ -12,13 +12,13 @@ include('../inc.config.php');
 <link rel="StyleSheet" href="genform/css/genform.css" />
 <body>
 <div style="background-color:#eee;text-align:center;">
-<?
+<?php
 if($_REQUEST['curId']) {
     $editMode = 1;
-    
+
     $form = new GenForm($_REQUEST['curTable'], "", $_REQUEST['curId'], "");
     //$form->genHeader();
-    
+
     $ch = explode(";",$_REQUEST['champs']);
     foreach($ch as $v) {
         $form->gen($v);
@@ -26,7 +26,7 @@ if($_REQUEST['curId']) {
     /*while(list($k,$v) = each($tabForms[$_REQUEST['curTable']]['pages'])) {
             $form->genPages();
     }*/
-    
+
     //$form->genFooter();
 }
 

@@ -20,7 +20,7 @@ if ($_REQUEST['curId'] != "new") {
         $restrictedMode = false;
 
 
-        $rPlugin = array();
+        $rPlugin = [];
 
         /**
          * Recherche des parametres des plugins
@@ -29,7 +29,7 @@ if ($_REQUEST['curId'] != "new") {
         foreach ($plugs as $v) {
             if (class_exists($v . 'Admin') && method_exists($v . 'Admin', 'ocms_getParams')) {
                 $className = $v . 'Admin';
-                $res = call_user_func(array($className, 'ocms_getParams'));
+                $res = call_user_func([$className, 'ocms_getParams']);
 
                 $rPlugin = array_merge($rPlugin, $res);
             }
@@ -56,7 +56,7 @@ if ($_REQUEST['curId'] != "new") {
              * Si il a une methode pour connaitre ses paramètres
              */
             if (method_exists($gabNom, 'ocms_getParams')) {
-                $r = call_user_func(array($gabNom, 'ocms_getParams'));
+                $r = call_user_func([$gabNom, 'ocms_getParams']);
                 $r = array_merge($r, $rPlugin);
             } else {
                 $r = $rPlugin;
@@ -85,7 +85,7 @@ if ($_REQUEST['curId'] != "new") {
 
                 foreach ($r as $nom => $type) {
 
-                    echo $sf->getLabel(array('label' => t($nom)));
+                    echo $sf->getLabel(['label' => t($nom)]);
                     echo getEditTrad($nom);
 
                     if (is_array($type)) {
@@ -95,13 +95,13 @@ if ($_REQUEST['curId'] != "new") {
 
 
                     if ($type == 'selectm') {
-                        echo $sf->getSelect(array('id' => $nom, 'value' => $vals, 'selected' => $defV[$nom]), true);
+                        echo $sf->getSelect(['id' => $nom, 'value' => $vals, 'selected' => $defV[$nom]], true);
                     } else
                     if ($type == 'select') {
 
-                        echo $sf->getSelect(array('id' => $nom, 'value' => $vals, 'selected' => akev($defV, $nom)));
+                        echo $sf->getSelect(['id' => $nom, 'value' => $vals, 'selected' => akev($defV, $nom)]);
                     } else {
-                        echo $sf->getInputText(array('id' => $nom, "value" => akev($defV, $nom)));
+                        echo $sf->getInputText(['id' => $nom, "value" => akev($defV, $nom)]);
                     }
 
                     echo '<br/>';

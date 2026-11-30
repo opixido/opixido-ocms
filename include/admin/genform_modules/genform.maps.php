@@ -36,7 +36,7 @@ if (!$this->editMode) {
     $this->genHelpImage('help_maps', $name);
 
 
-    $chpsAuto2 = array();
+    $chpsAuto2 = [];
     foreach ($chpsAuto as $v) {
         if (isBaseLgField($v, $this->table)) {
             $chpsAuto2[] = $v . '_' . LG_DEF;

@@ -118,7 +118,7 @@ class Crypt_Rijndael
      * @var Integer
      * @access private
      */
-    var $mode;
+    public $mode;
 
     /**
      * The Key
@@ -127,7 +127,7 @@ class Crypt_Rijndael
      * @var String
      * @access private
      */
-    var $key = "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+    public $key = "\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
 
     /**
      * The Initialization Vector
@@ -136,7 +136,7 @@ class Crypt_Rijndael
      * @var String
      * @access private
      */
-    var $iv = '';
+    public $iv = '';
 
     /**
      * A "sliding" Initialization Vector
@@ -145,7 +145,7 @@ class Crypt_Rijndael
      * @var String
      * @access private
      */
-    var $encryptIV = '';
+    public $encryptIV = '';
 
     /**
      * A "sliding" Initialization Vector
@@ -154,7 +154,7 @@ class Crypt_Rijndael
      * @var String
      * @access private
      */
-    var $decryptIV = '';
+    public $decryptIV = '';
 
     /**
      * Continuous Buffer status
@@ -163,7 +163,7 @@ class Crypt_Rijndael
      * @var Boolean
      * @access private
      */
-    var $continuousBuffer = false;
+    public $continuousBuffer = false;
 
     /**
      * Padding status
@@ -172,7 +172,7 @@ class Crypt_Rijndael
      * @var Boolean
      * @access private
      */
-    var $padding = true;
+    public $padding = true;
 
     /**
      * Does the key schedule need to be (re)calculated?
@@ -183,7 +183,7 @@ class Crypt_Rijndael
      * @var Boolean
      * @access private
      */
-    var $changed = true;
+    public $changed = true;
 
     /**
      * Has the key length explicitly been set or should it be derived from the key, itself?
@@ -192,7 +192,7 @@ class Crypt_Rijndael
      * @var Boolean
      * @access private
      */
-    var $explicit_key_length = false;
+    public $explicit_key_length = false;
 
     /**
      * The Key Schedule
@@ -201,7 +201,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $w;
+    public $w;
 
     /**
      * The Inverse Key Schedule
@@ -210,7 +210,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $dw;
+    public $dw;
 
     /**
      * The Block Length
@@ -221,7 +221,7 @@ class Crypt_Rijndael
      * @internal The max value is 32, the min value is 16.  All valid values are multiples of 4.  Exists in conjunction with
      *     $Nb because we need this value and not $Nb to pad strings appropriately.
      */
-    var $block_size = 16;
+    public $block_size = 16;
 
     /**
      * The Block Length divided by 32
@@ -235,7 +235,7 @@ class Crypt_Rijndael
      *    of that, we'll just precompute it once.
      *
      */
-    var $Nb = 4;
+    public $Nb = 4;
 
     /**
      * The Key Length
@@ -248,7 +248,7 @@ class Crypt_Rijndael
      *    derive this from $key_size or vice versa, but that'd mean we'd have to do multiple shift operations, so in lieu
      *    of that, we'll just precompute it once.
      */
-    var $key_size = 16;
+    public $key_size = 16;
 
     /**
      * The Key Length divided by 32
@@ -258,7 +258,7 @@ class Crypt_Rijndael
      * @access private
      * @internal The max value is 256 / 32 = 8, the min value is 128 / 32 = 4
      */
-    var $Nk = 4;
+    public $Nk = 4;
 
     /**
      * The Number of Rounds
@@ -267,7 +267,7 @@ class Crypt_Rijndael
      * @access private
      * @internal The max value is 14, the min value is 10.
      */
-    var $Nr;
+    public $Nr;
 
     /**
      * Shift offsets
@@ -275,7 +275,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $c;
+    public $c;
 
     /**
      * Precomputed mixColumns table
@@ -284,7 +284,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $t0;
+    public $t0;
 
     /**
      * Precomputed mixColumns table
@@ -293,7 +293,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $t1;
+    public $t1;
 
     /**
      * Precomputed mixColumns table
@@ -302,7 +302,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $t2;
+    public $t2;
 
     /**
      * Precomputed mixColumns table
@@ -311,7 +311,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $t3;
+    public $t3;
 
     /**
      * Precomputed invMixColumns table
@@ -320,7 +320,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $dt0;
+    public $dt0;
 
     /**
      * Precomputed invMixColumns table
@@ -329,7 +329,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $dt1;
+    public $dt1;
 
     /**
      * Precomputed invMixColumns table
@@ -338,7 +338,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $dt2;
+    public $dt2;
 
     /**
      * Precomputed invMixColumns table
@@ -347,7 +347,7 @@ class Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $dt3;
+    public $dt3;
 
     /**
      * Default Constructor.
@@ -359,21 +359,17 @@ class Crypt_Rijndael
      * @return Crypt_Rijndael
      * @access public
      */
-    function __construct($mode = CRYPT_RIJNDAEL_MODE_CBC)
+    public function __construct($mode = CRYPT_RIJNDAEL_MODE_CBC)
     {
-        switch ($mode) {
-            case CRYPT_RIJNDAEL_MODE_ECB:
-            case CRYPT_RIJNDAEL_MODE_CBC:
-                $this->mode = $mode;
-                break;
-            default:
-                $this->mode = CRYPT_RIJNDAEL_MODE_CBC;
-        }
+        $this->mode = match ($mode) {
+            CRYPT_RIJNDAEL_MODE_ECB, CRYPT_RIJNDAEL_MODE_CBC => $mode,
+            default => CRYPT_RIJNDAEL_MODE_CBC,
+        };
 
         // according to <http://csrc.nist.gov/archive/aes/rijndael/Rijndael-ammended.pdf#page=19> (section 5.2.1), 
         // precomputed tables can be used in the mixColumns phase.  in that example, they're assigned t0...t3, so
         // those are the names we'll use.
-        $this->t3 = array(
+        $this->t3 = [
             0x6363A5C6, 0x7C7C84F8, 0x777799EE, 0x7B7B8DF6, 0xF2F20DFF, 0x6B6BBDD6, 0x6F6FB1DE, 0xC5C55491,
             0x30305060, 0x01010302, 0x6767A9CE, 0x2B2B7D56, 0xFEFE19E7, 0xD7D762B5, 0xABABE64D, 0x76769AEC,
             0xCACA458F, 0x82829D1F, 0xC9C94089, 0x7D7D87FA, 0xFAFA15EF, 0x5959EBB2, 0x4747C98E, 0xF0F00BFB,
@@ -406,9 +402,9 @@ class Crypt_Rijndael
             0x9B9BB62D, 0x1E1E223C, 0x87879215, 0xE9E920C9, 0xCECE4987, 0x5555FFAA, 0x28287850, 0xDFDF7AA5,
             0x8C8C8F03, 0xA1A1F859, 0x89898009, 0x0D0D171A, 0xBFBFDA65, 0xE6E631D7, 0x4242C684, 0x6868B8D0,
             0x4141C382, 0x9999B029, 0x2D2D775A, 0x0F0F111E, 0xB0B0CB7B, 0x5454FCA8, 0xBBBBD66D, 0x16163A2C
-        );
+        ];
 
-        $this->dt3 = array(
+        $this->dt3 = [
             0xF4A75051, 0x4165537E, 0x17A4C31A, 0x275E963A, 0xAB6BCB3B, 0x9D45F11F, 0xFA58ABAC, 0xE303934B,
             0x30FA5520, 0x766DF6AD, 0xCC769188, 0x024C25F5, 0xE5D7FC4F, 0x2ACBD7C5, 0x35448026, 0x62A38FB5,
             0xB15A49DE, 0xBA1B6725, 0xEA0E9845, 0xFEC0E15D, 0x2F7502C3, 0x4CF01281, 0x4697A38D, 0xD3F9C66B,
@@ -441,7 +437,7 @@ class Crypt_Rijndael
             0xD2DF599C, 0xF2733F55, 0x14CE7918, 0xC737BF73, 0xF7CDEA53, 0xFDAA5B5F, 0x3D6F14DF, 0x44DB8678,
             0xAFF381CA, 0x68C43EB9, 0x24342C38, 0xA3405FC2, 0x1DC37216, 0xE2250CBC, 0x3C498B28, 0x0D9541FF,
             0xA8017139, 0x0CB3DE08, 0xB4E49CD8, 0x56C19064, 0xCB84617B, 0x32B670D5, 0x6C5C7448, 0xB85742D0
-        );
+        ];
 
         for ($i = 0; $i < 256; $i++) {
             $this->t2[$i << 8] = (($this->t3[$i] << 8) & 0xFFFFFF00) | (($this->t3[$i] >> 24) & 0x000000FF);
@@ -467,7 +463,7 @@ class Crypt_Rijndael
      * @access public
      * @param String $key
      */
-    function setKey($key)
+    public function setKey($key)
     {
         $this->key = $key;
         $this->changed = true;
@@ -482,7 +478,7 @@ class Crypt_Rijndael
      * @access public
      * @param String $iv
      */
-    function setIV($iv)
+    public function setIV($iv)
     {
         $this->encryptIV = $this->decryptIV = $this->iv = str_pad(substr($iv, 0, $this->block_size), $this->block_size, chr(0));;
     }
@@ -496,7 +492,7 @@ class Crypt_Rijndael
      * @access public
      * @param Integer $length
      */
-    function setKeyLength($length)
+    public function setKeyLength($length)
     {
         $length >>= 5;
         if ($length > 8) {
@@ -520,7 +516,7 @@ class Crypt_Rijndael
      * @access public
      * @param Integer $length
      */
-    function setBlockLength($length)
+    public function setBlockLength($length)
     {
         $length >>= 5;
         if ($length > 8) {
@@ -551,7 +547,7 @@ class Crypt_Rijndael
      * @access public
      * @param String $plaintext
      */
-    function encrypt($plaintext)
+    public function encrypt($plaintext)
     {
         $this->_setup();
         $plaintext = $this->_pad($plaintext);
@@ -589,7 +585,7 @@ class Crypt_Rijndael
      * @access public
      * @param String $ciphertext
      */
-    function decrypt($ciphertext)
+    public function decrypt($ciphertext)
     {
 
         $this->_setup();
@@ -626,9 +622,9 @@ class Crypt_Rijndael
      * @param String $in
      * @return String
      */
-    function _encryptBlock($in)
+    public function _encryptBlock($in)
     {
-        $state = array();
+        $state = [];
         $words = unpack('N*word', $in);
 
         // addRoundKey
@@ -644,7 +640,7 @@ class Crypt_Rijndael
         // equation (7.4.7) is supposed to use addition instead of subtraction, so we'll do that here, as well.
 
         // [1] http://fp.gladman.plus.com/cryptography_technology/rijndael/aes.spec.v316.pdf
-        $temp = array();
+        $temp = [];
         for ($round = 1; $round < $this->Nr; $round++) {
             $i = 0; // $this->c[0] == 0
             $j = $this->c[1];
@@ -693,7 +689,7 @@ class Crypt_Rijndael
 
         array_unshift($state, 'N*');
 
-        return call_user_func_array('pack', $state);
+        return call_user_func_array(pack(...), $state);
     }
 
     /**
@@ -703,17 +699,17 @@ class Crypt_Rijndael
      * @param String $in
      * @return String
      */
-    function _decryptBlock($in)
+    public function _decryptBlock($in)
     {
-        $state = array();
+        $state = [];
         $words = unpack('N*word', $in);
 
         // addRoundKey
         foreach ($words as $word) {
-            $state[] = $word ^ $this->dw[0][count($state)];
+            $state[] = $word ^ $this->dw[$this->Nr][count($state)];
         }
 
-        $temp = array();
+        $temp = [];
         for ($round = $this->Nr - 1; $round > 0; $round--) {
             $i = 0; // $this->c[0] == 0
             $j = $this->Nb - $this->c[1];
@@ -759,7 +755,7 @@ class Crypt_Rijndael
 
         array_unshift($state, 'N*');
 
-        return call_user_func_array('pack', $state);
+        return call_user_func_array(pack(...), $state);
     }
 
     /**
@@ -770,18 +766,18 @@ class Crypt_Rijndael
      *
      * @access private
      */
-    function _setup()
+    public function _setup()
     {
         // Each number in $rcon is equal to the previous number multiplied by two in Rijndael's finite field.
         // See http://en.wikipedia.org/wiki/Finite_field_arithmetic#Multiplicative_inverse
-        static $rcon = array(0,
+        static $rcon = [0,
             0x01000000, 0x02000000, 0x04000000, 0x08000000, 0x10000000,
             0x20000000, 0x40000000, 0x80000000, 0x1B000000, 0x36000000,
             0x6C000000, 0xD8000000, 0xAB000000, 0x4D000000, 0x9A000000,
             0x2F000000, 0x5E000000, 0xBC000000, 0x63000000, 0xC6000000,
             0x97000000, 0x35000000, 0x6A000000, 0xD4000000, 0xB3000000,
             0x7D000000, 0xFA000000, 0xEF000000, 0xC5000000, 0x91000000
-        );
+        ];
 
         if (!$this->changed) {
             return;
@@ -813,13 +809,13 @@ class Crypt_Rijndael
             case 4:
             case 5:
             case 6:
-                $this->c = array(0, 1, 2, 3);
+                $this->c = [0, 1, 2, 3];
                 break;
             case 7:
-                $this->c = array(0, 1, 2, 4);
+                $this->c = [0, 1, 2, 4];
                 break;
             case 8:
-                $this->c = array(0, 1, 3, 4);
+                $this->c = [0, 1, 3, 4];
         }
 
         $key = $this->key;
@@ -849,7 +845,7 @@ class Crypt_Rijndael
         //        1. Apply the Key Expansion.
         //        2. Apply InvMixColumn to all Round Keys except the first and the last one."
         // also, see fips-197.pdf#page=27, "5.3.5 Equivalent Inverse Cipher"
-        $temp = array();
+        $temp = [];
         for ($i = $row = $col = 0; $i < $length; $i++, $col++) {
             if ($col == $this->Nb) {
                 if ($row == 0) {
@@ -884,12 +880,12 @@ class Crypt_Rijndael
      *
      * @access private
      */
-    function _subWord($word)
+    public function _subWord($word)
     {
         static $sbox0, $sbox1, $sbox2, $sbox3;
 
         if (empty($sbox0)) {
-            $sbox0 = array(
+            $sbox0 = [
                 0x63, 0x7C, 0x77, 0x7B, 0xF2, 0x6B, 0x6F, 0xC5, 0x30, 0x01, 0x67, 0x2B, 0xFE, 0xD7, 0xAB, 0x76,
                 0xCA, 0x82, 0xC9, 0x7D, 0xFA, 0x59, 0x47, 0xF0, 0xAD, 0xD4, 0xA2, 0xAF, 0x9C, 0xA4, 0x72, 0xC0,
                 0xB7, 0xFD, 0x93, 0x26, 0x36, 0x3F, 0xF7, 0xCC, 0x34, 0xA5, 0xE5, 0xF1, 0x71, 0xD8, 0x31, 0x15,
@@ -906,11 +902,11 @@ class Crypt_Rijndael
                 0x70, 0x3E, 0xB5, 0x66, 0x48, 0x03, 0xF6, 0x0E, 0x61, 0x35, 0x57, 0xB9, 0x86, 0xC1, 0x1D, 0x9E,
                 0xE1, 0xF8, 0x98, 0x11, 0x69, 0xD9, 0x8E, 0x94, 0x9B, 0x1E, 0x87, 0xE9, 0xCE, 0x55, 0x28, 0xDF,
                 0x8C, 0xA1, 0x89, 0x0D, 0xBF, 0xE6, 0x42, 0x68, 0x41, 0x99, 0x2D, 0x0F, 0xB0, 0x54, 0xBB, 0x16
-            );
+            ];
 
-            $sbox1 = array();
-            $sbox2 = array();
-            $sbox3 = array();
+            $sbox1 = [];
+            $sbox2 = [];
+            $sbox3 = [];
 
             for ($i = 0; $i < 256; $i++) {
                 $sbox1[$i << 8] = $sbox0[$i] << 8;
@@ -930,12 +926,12 @@ class Crypt_Rijndael
      *
      * @access private
      */
-    function _invSubWord($word)
+    public function _invSubWord($word)
     {
         static $sbox0, $sbox1, $sbox2, $sbox3;
 
         if (empty($sbox0)) {
-            $sbox0 = array(
+            $sbox0 = [
                 0x52, 0x09, 0x6A, 0xD5, 0x30, 0x36, 0xA5, 0x38, 0xBF, 0x40, 0xA3, 0x9E, 0x81, 0xF3, 0xD7, 0xFB,
                 0x7C, 0xE3, 0x39, 0x82, 0x9B, 0x2F, 0xFF, 0x87, 0x34, 0x8E, 0x43, 0x44, 0xC4, 0xDE, 0xE9, 0xCB,
                 0x54, 0x7B, 0x94, 0x32, 0xA6, 0xC2, 0x23, 0x3D, 0xEE, 0x4C, 0x95, 0x0B, 0x42, 0xFA, 0xC3, 0x4E,
@@ -952,11 +948,11 @@ class Crypt_Rijndael
                 0x60, 0x51, 0x7F, 0xA9, 0x19, 0xB5, 0x4A, 0x0D, 0x2D, 0xE5, 0x7A, 0x9F, 0x93, 0xC9, 0x9C, 0xEF,
                 0xA0, 0xE0, 0x3B, 0x4D, 0xAE, 0x2A, 0xF5, 0xB0, 0xC8, 0xEB, 0xBB, 0x3C, 0x83, 0x53, 0x99, 0x61,
                 0x17, 0x2B, 0x04, 0x7E, 0xBA, 0x77, 0xD6, 0x26, 0xE1, 0x69, 0x14, 0x63, 0x55, 0x21, 0x0C, 0x7D
-            );
+            ];
 
-            $sbox1 = array();
-            $sbox2 = array();
-            $sbox3 = array();
+            $sbox1 = [];
+            $sbox2 = [];
+            $sbox3 = [];
 
             for ($i = 0; $i < 256; $i++) {
                 $sbox1[$i << 8] = $sbox0[$i] << 8;
@@ -986,7 +982,7 @@ class Crypt_Rijndael
      * @see Crypt_Rijndael::disablePadding()
      * @access public
      */
-    function enablePadding()
+    public function enablePadding()
     {
         $this->padding = true;
     }
@@ -997,7 +993,7 @@ class Crypt_Rijndael
      * @see Crypt_Rijndael::enablePadding()
      * @access public
      */
-    function disablePadding()
+    public function disablePadding()
     {
         $this->padding = false;
     }
@@ -1015,7 +1011,7 @@ class Crypt_Rijndael
      * @see Crypt_Rijndael::_unpad()
      * @access private
      */
-    function _pad($text)
+    public function _pad($text)
     {
         $length = strlen($text);
 
@@ -1041,7 +1037,7 @@ class Crypt_Rijndael
      * @see Crypt_Rijndael::_pad()
      * @access private
      */
-    function _unpad($text)
+    public function _unpad($text)
     {
         if (!$this->padding) {
             return $text;
@@ -1095,7 +1091,7 @@ class Crypt_Rijndael
      * @see Crypt_Rijndael::disableContinuousBuffer()
      * @access public
      */
-    function enableContinuousBuffer()
+    public function enableContinuousBuffer()
     {
         $this->continuousBuffer = true;
     }
@@ -1108,7 +1104,7 @@ class Crypt_Rijndael
      * @see Crypt_Rijndael::enableContinuousBuffer()
      * @access public
      */
-    function disableContinuousBuffer()
+    public function disableContinuousBuffer()
     {
         $this->continuousBuffer = false;
         $this->encryptIV = $this->iv;
@@ -1125,7 +1121,7 @@ class Crypt_Rijndael
      * @return String
      * @access private
      */
-    function _string_shift(&$string, $index = 1)
+    public function _string_shift(&$string, $index = 1)
     {
         $substr = substr($string, 0, $index);
         $string = substr($string, $index);

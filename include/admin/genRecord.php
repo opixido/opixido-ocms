@@ -37,10 +37,7 @@ class genRecord
      */
     public $forceDeletionPrivilege = false;
     public $deleted = false;
-    public $id;
-    public $table;
     public $row;
-    public $fromGenAdmin;
     public $gs;
     public $pk;
     public $JustInserted;
@@ -50,12 +47,9 @@ class genRecord
     public $curValues;
     public $tab_field;
 
-    function __construct($table, $id, $fromGenAdmin = 0)
+    public function __construct(public $table, public $id, public $fromGenAdmin = 0)
     {
         $this->JustInserted = false;
-        $this->table = $table;
-        $this->id = $id;
-        $this->fromGenAdmin = $fromGenAdmin;
         global $gs_obj;
 
         $this->gs = &$gs_obj;
@@ -63,7 +57,7 @@ class genRecord
         $this->pk = $_REQUEST['curTableKey'] = GetPrimaryKey($this->table);
     }
 
-    function doRecord()
+    public function doRecord()
     {
         /**
          * Insert / Delete actions
@@ -134,7 +128,7 @@ class genRecord
                     $oldId = InsertId();
                     $res = DoSql($sql);
                     if ($res) {
-                        $iid = $_REQUEST['genform_' . $_REQUEST['curTableKey']] ? $_REQUEST['genform_' . $_REQUEST['curTableKey']] : InsertId();
+                        $iid = $_REQUEST['genform_' . $_REQUEST['curTableKey']] ?: InsertId();
                     }
 
                     $this->id = $iid;
@@ -167,7 +161,7 @@ class genRecord
                         doSql(str_replace('[INSERTID]', $this->id, $v));
                     }
                 }
-                $_SESSION[gfuid()]['sqlWaitingForInsert'] = array();
+                $_SESSION[gfuid()]['sqlWaitingForInsert'] = [];
 
                 /* Si on vient de rajouter un element qui pointe vers le nbLevel precedent */
 
@@ -244,7 +238,7 @@ class genRecord
             die();
         }
 
-        $_SESSION[gfuid()]['curFields'] = array();
+        $_SESSION[gfuid()]['curFields'] = [];
         // mail('conort@gmail.com','clean',gfuid());
 
         return $this->id;
@@ -255,7 +249,7 @@ class genRecord
      *
      * @return unknown
      */
-    function onSave()
+    public function onSave()
     {
 
         $res = $this->checkDoOn('save');
@@ -268,7 +262,7 @@ class genRecord
      *
      * @return unknown
      */
-    function onInsert()
+    public function onInsert()
     {
 
         global $_Gconfig;
@@ -322,7 +316,7 @@ class genRecord
      *
      * @return unknown
      */
-    function onDelete()
+    public function onDelete()
     {
         global $_Gconfig;
         return $this->checkDoOn('delete');
@@ -333,7 +327,7 @@ class genRecord
      *
      * @return unknown
      */
-    function onBeforeDelete()
+    public function onBeforeDelete()
     {
         global $_Gconfig;
 
@@ -354,7 +348,7 @@ class genRecord
      *
      * @return unknown
      */
-    function onUpdate()
+    public function onUpdate()
     {
         global $_Gconfig;
         $chps = getTabField($this->table);
@@ -374,7 +368,7 @@ class genRecord
      * @param unknown_type $action
      * @return unknown
      */
-    function checkDoOn($action)
+    public function checkDoOn($action)
     {
         global $gr_on;
         //if ($action != 'save')
@@ -386,11 +380,11 @@ class genRecord
         if (is_array($gr_on)) {
 
             if (array_key_exists($action, $gr_on) &&
-                array_key_exists($this->table, $gr_on[$action])
+                array_key_exists((string) $this->table, $gr_on[$action])
             ) {
 
                 if (!is_array($gr_on[$action][$this->table])) {
-                    $gr_on[$action][$this->table] = array($gr_on[$action][$this->table]);
+                    $gr_on[$action][$this->table] = [$gr_on[$action][$this->table]];
                 }
 
                 foreach ($gr_on[$action][$this->table] as $v) {
@@ -398,7 +392,7 @@ class genRecord
                     if (function_exists($v)) {
                         $status = call_user_func($v, $this->id, $this->row, $this, $this->table);
                     } else {
-                        error('Fonction non definie pour l\'action : ' . $action . ' sur ' . $this->table);
+                        error();
                     }
                 }
             }
@@ -406,14 +400,14 @@ class genRecord
             if (array_key_exists($action, $gr_on) && array_key_exists('ANY_TABLE', $gr_on[$action])) {
 
                 if (!is_array($gr_on[$action]['ANY_TABLE'])) {
-                    $gr_on[$action]['ANY_TABLE'] = array($gr_on[$action]['ANY_TABLE']);
+                    $gr_on[$action]['ANY_TABLE'] = [$gr_on[$action]['ANY_TABLE']];
                 }
                 foreach ($gr_on[$action]['ANY_TABLE'] as $v) {
                     if (function_exists($v)) {
 
                         $status = call_user_func($v, $this->id, $this->row, $this, $this->table);
                     } else {
-                        error('Fonction non definie pour l\'action : ' . $action . ' sur ' . $this->table);
+                        error();
                     }
                 }
             }
@@ -422,7 +416,7 @@ class genRecord
         return $status;
     }
 
-    function DeleteRow($id)
+    public function DeleteRow($id)
     {
         /*
          * Supprime un enregistrement, ses liaisons, et ses fichiers
@@ -541,8 +535,8 @@ class genRecord
         global $_Gconfig, $tabForms;
 
         $this->tab_default_field = getRowFromId($this->table, $this->id);
-        $this->tables = array($this->table);
-        $this->wheres = array(' ' . getPrimaryKey($this->table) . ' = ' . sql($this->id));
+        $this->tables = [$this->table];
+        $this->wheres = [' ' . getPrimaryKey($this->table) . ' = ' . sql($this->id)];
 
         if (empty($_Gconfig['relOne'][$this->table])) {
             return;
@@ -557,7 +551,7 @@ class genRecord
         }
     }
 
-    function recordData()
+    public function recordData()
     {
         global $neededFields,
                $uploadRep, $mailFields,
@@ -583,7 +577,7 @@ class genRecord
 
         reset($_POST);
 
-        if (!$this->gs->can('edit', $this->table, array(), $this->id) && !$this->JustInserted) {
+        if (!$this->gs->can('edit', $this->table, [], $this->id) && !$this->JustInserted) {
             $this->gs->showError();
             die();
         }
@@ -601,7 +595,7 @@ class genRecord
 
 
             /* Est - ce un champ valable ? */
-            if (substr($key_name, 0, 8) == "genform_" && !isset($_POST['genform_cancel_x'])) {
+            if (str_starts_with($key_name, "genform_") && !isset($_POST['genform_cancel_x'])) {
                 /* Nom du champ */
                 $name = str_replace("genform_", "", $key_name);
 
@@ -620,7 +614,7 @@ class genRecord
                 /*
                   On enregistre tout ca, et on va ins?er quelquechose ...
                  */
-                if (strstr($key_name, "genform_modfk_") !== false && !strstr($key_name, "_value") !== false) {
+                if (str_contains($key_name, "genform_modfk_") && !strstr($key_name, "_value") !== false) {
                     /* FK SIMPLE */
                     $tab = explode("__", $key_name);
                     // if($this->table != $tab[1]) {
@@ -631,7 +625,7 @@ class genRecord
                         $_REQUEST['newId'] = akev($_POST, "genform_" . akev($tab, 2));
                     }
                     // }
-                } else if (strstr($key_name, "genform_delfk_") !== false && !strstr($key_name, "_value") !== false && $value != "") {
+                } else if (str_contains($key_name, "genform_delfk_") && !strstr($key_name, "_value") !== false && $value != "") {
 
                     $tab = explode("__", $key_name);
                     // if($this->table != $tab[1]) {
@@ -654,7 +648,7 @@ class genRecord
                         $genMessages->add(t('suppression_ok') . ' ' . t($table_to_del), 'info');
                     }
                     // }
-                } else if (strstr($key_name, "genform_add_") !== false) {
+                } else if (str_contains($key_name, "genform_add_")) {
                     /* FK SIMPLE */
                     $tab = explode("_-_", $key_name);
                     if ($this->table != $tab[1]) {
@@ -662,7 +656,7 @@ class genRecord
                         $_REQUEST['fieldToUpdate'] = $tab[2];
                         $_REQUEST['newId'] = "new";
                     }
-                } else if (strstr($key_name, "genform_addfk_") !== false) {
+                } else if (str_contains($key_name, "genform_addfk_")) {
                     /* TABLE FK DISTANTE */
                     $tab = explode("__", $key_name);
                     // if($this->table != $tab[1]) {
@@ -671,7 +665,7 @@ class genRecord
                     $_REQUEST['insertOtherField'] = "1";
                     $_REQUEST['newId'] = "new";
                     // }
-                } else if (strstr($key_name, "genform_addrel_") !== false) {
+                } else if (str_contains($key_name, "genform_addrel_")) {
                     /* TABLE DE RELATION */
                     $tab = explode("__", $key_name);
                     if ($this->table != $tab[1]) {
@@ -680,7 +674,7 @@ class genRecord
                         $_REQUEST['tableToUpdate'] = $tab[1];
                         $_REQUEST['newId'] = "new";
                     }
-                } else if (strstr($key_name, "genform_editrel_") !== false && $value > 0) {
+                } else if (str_contains($key_name, "genform_editrel_") && $value > 0) {
                     /* TABLE DE RELATION */
                     $tab = explode("__", $key_name);
                     if ($this->table != $tab[1]) {
@@ -691,7 +685,7 @@ class genRecord
                           debug('edit : '.$value); */
                         $_REQUEST['newId'] = $value;
                     }
-                } else if (strstr($key_name, "genform_rel") !== false && strstr($key_name, "_temoin") !== false) {
+                } else if (str_contains($key_name, "genform_rel") && str_contains($key_name, "_temoin")) {
                     $key_name = str_replace("_temoin", "", $key_name);
                     $value = akev($_POST, $key_name);
 
@@ -737,7 +731,7 @@ class genRecord
                         $isError = 1;
                         $fieldError[$tab[1]] = 1;
                     }
-                } else if (strstr($key_name, "genform_tagrel") !== false && strstr($key_name, "_temoin") !== false) {
+                } else if (str_contains($key_name, "genform_tagrel") && str_contains($key_name, "_temoin")) {
                     /**
                      * Tablerel gérée avec des tags !
                      */
@@ -770,11 +764,11 @@ class genRecord
                                 /**
                                  * Nouvel élément
                                  */
-                                if (strpos($k, '-') !== false) {
+                                if (str_contains($k, '-')) {
                                     $c = $_Gconfig['tablerelAsTags'][$tab[1]]['allowAdd'];
                                     if ($c) {
 
-                                        $rinsert = array($c => $v);
+                                        $rinsert = [$c => $v];
                                         global $co;
                                         $co->Autoexecute($fk_table, $rinsert, 'INSERT');
                                         $v = InsertId();
@@ -876,7 +870,7 @@ class genRecord
                      * On supprime un fichier
                      */
 
-                    if (substr($name, -4) == "_del" || substr($name, -4) == "_del_x") {
+                    if (str_ends_with($name, "_del") || substr($name, -4) == "_del_x") {
                         $name = substr($name, 0, -4);
                         $_REQUEST['genform_stay'] = 1;
 
@@ -889,7 +883,7 @@ class genRecord
                         $value = "";
                     }
 
-                    if (substr($name, -11) == "_fromfolder") {
+                    if (str_ends_with($name, "_fromfolder")) {
                         /**
                          * gestion des fichiers en lien vers un dossier
                          */
@@ -909,14 +903,14 @@ class genRecord
                     /**
                      * Gestion des fichiers � copier depuis le dossier upload
                      */
-                    if ((substr($name, -10) == "_importftp") && $value != "0" && $value != "NULL") {
+                    if ((str_ends_with($name, "_importftp")) && $value != "0" && $value != "NULL") {
                         $name = substr($name, 0, -10);
 
                         $gf = new GenFile($this->table, $name, $this->id, $value, false);
                         if ($gf->uploadFile(path($_Gconfig['ftpUpload_path'], $value))) {
                             $value = $gf->getRealName();
                         }
-                    } else if (substr($name, -10) == "_importftp") {
+                    } else if (str_ends_with($name, "_importftp")) {
                         $name = '';
                         $value = '';
                     }
@@ -924,12 +918,12 @@ class genRecord
                     /**
                      * Gestion des fichiers � copier depuis le filemanager
                      */
-                    if ((substr($name, -14) == "_importmanager") && $value != "0" && $value != "NULL" && $value) {
+                    if ((str_ends_with($name, "_importmanager")) && $value != "0" && $value != "NULL" && $value) {
                         $name = substr($name, 0, -14);
                         $value = urldecode($value);
                         debug($name);
                         debug($value);
-                    } else if (substr($name, -14) == "_importmanager") {
+                    } else if (str_ends_with($name, "_importmanager")) {
                         $name = '';
                         $value = '';
                     }
@@ -939,12 +933,12 @@ class genRecord
                      * CHAMPS RTE
                      */
                     if (@in_array($name, $rteFields) || @in_array(getBaseLgField($name), $rteFields)) {
-                        if (strlen(trim(strip_tags($value))) > 1 && strpos($value, '<p>') === false) {
+                        if (strlen(trim(strip_tags($value))) > 1 && !str_contains($value, '<p>')) {
                             $value = '<p>' . $value . '</p>';
                         }
 
                         $value = str_replace(
-                            array('<b>', '</b>', '<u>', '</u>', '<i>', '</i>'), array('<strong>', '</strong>', '<span style="text-decoration:underline">', '</span>', '<em>', '</em>'), $value);
+                            ['<b>', '</b>', '<u>', '</u>', '<i>', '</i>'], ['<strong>', '</strong>', '<span style="text-decoration:underline">', '</span>', '<em>', '</em>'], $value);
 
                         if (!isset($_Gconfig['rteAllowableTags']) || !isset($_Gconfig['rteAllowableTags'])) {
                             $_Gconfig['rteAllowableTags']['default'] = '<p><a><abbr><accronym><sup><sub><ul><li><ol><br><br/><strong><em><span>';
@@ -1058,7 +1052,7 @@ class genRecord
             return $res;
     }
 
-    function updateQuery($name, $valeur)
+    public function updateQuery($name, $valeur)
     {
         $tab_field = $this->tab_field;
 

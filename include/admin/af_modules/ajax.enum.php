@@ -24,7 +24,7 @@
 
 class ajaxEnum {
     public $af, $champ, $row, $table, $id, $champ_id, $taille;
-    function __construct($af, $champ) {
+    public function __construct($af, $champ) {
 
         $this->af = $af;
         $this->champ = $champ;
@@ -35,7 +35,7 @@ class ajaxEnum {
         $this->champ_id = $this->table . '-' . $champ;
     }
 
-    function gen() {
+    public function gen() {
 $html ='';
         $html .= ( '<select id="' . $this->champ_id . '"
 						 onchange="ajaxSaveValue(this,' . js($this->table) . ',' . js($this->champ) . ',' . js($this->id) . ')"  >' );
@@ -58,7 +58,7 @@ $html ='';
         return $html;
     }
 
-    function getCurrent() {
+    public function getCurrent() {
 
         return $this->row[$this->champ];
     }

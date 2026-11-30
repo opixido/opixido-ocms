@@ -24,7 +24,7 @@
 
 class fullArbo {
 
-    function __construct($table, $id, $conf, $field) {
+    public function __construct($table, $id, $conf, $field) {
 
         $this->table = $table;
         $this->id = $id;
@@ -68,7 +68,7 @@ class fullArbo {
 		';
     }
 
-    function getForm($vals) {
+    public function getForm($vals) {
 
         if ($this->id == 'new') {
             return '-';
@@ -96,7 +96,7 @@ class fullArbo {
         return $this->html;
     }
 
-    function getSubs($id) {
+    public function getSubs($id) {
 
         $go = new genOrder($this->vtable, 0, $id, $this->vfk2);
         $go->ReOrder();
@@ -111,7 +111,7 @@ class fullArbo {
         $this->html .= '</ul>';
     }
 
-    function getLine($row, $doli = true) {
+    public function getLine($row, $doli = true) {
 
         if (!empty($GLOBALS['donesFK'][$row[$this->vpk]])) {
             echo '<div style="background:red"> DEJA FAIT </div>';
@@ -133,7 +133,7 @@ class fullArbo {
           $this->html = ""; */
     }
 
-    function getValue() {
+    public function getValue() {
         
     }
 

@@ -5,7 +5,7 @@
  */
 ini_set('display_errors', 0);
 error_reporting(E_ALL & ~E_DEPRECATED & ~E_STRICT);
-require(dirname(__FILE__) . '/../include/config/config.server.php');
+require(__DIR__ . '/../include/config/config.server.php');
 
 if (empty($_GET['field_id'])) {
     /**
@@ -23,7 +23,7 @@ if (empty($_GET['field_id'])) {
 /**
  * Chemin relatif vers le dossier
  */
-$config['current_path'] = realpath(dirname(__FILE__) . '/../fichier/rte/') . '/';
+$config['current_path'] = realpath(__DIR__ . '/../fichier/rte/') . '/';
 $config['current_path'] = '../../fichier/rte/';
 
 /**

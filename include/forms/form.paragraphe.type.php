@@ -12,11 +12,12 @@ $sql = 'SELECT * FROM s_para_type';
 $res = DoSql($sql);
 
 
-$paraTypes = array();
+$paraTypes = [];
 foreach ($res as $row) {
     /**
      * On a les champs supplémentaires
      */
+    $row['para_type_champs'] ??= '';
     $fields = explode(',', $row['para_type_champs']);
 
     /**

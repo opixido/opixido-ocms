@@ -26,7 +26,7 @@ class ajaxBool {
 
     public $af, $champ, $row, $table, $id, $champ_id, $taille;
 
-    function __construct($af, $champ) {
+    public function __construct($af, $champ) {
 
         $this->af = $af;
         $this->champ = $champ;
@@ -37,14 +37,14 @@ class ajaxBool {
         $this->champ_id = $this->table . '-' . $champ;
     }
 
-    function gen() {
+    public function gen() {
 
         $html ='';
         $html .= ( '<select id="' . $this->champ_id . '"
 						 onchange="ajaxSaveValue(this,' . js($this->table) . ',' . js($this->champ) . ',' . js($this->id) . ')"  >' );
 
 
-        $enums = array('0' => 'non', '1' => 'oui');
+        $enums = ['0' => 'non', '1' => 'oui'];
 
         foreach ($enums as $k => $v) {
             $thisValue = t($v);
@@ -60,7 +60,7 @@ class ajaxBool {
         return $html;
     }
 
-    function getCurrent() {
+    public function getCurrent() {
 
         return $this->row[$this->champ];
     }

@@ -77,15 +77,6 @@ if (!empty($GLOBALS['rteElements'])) {
         });
     });
     $("div.radio").buttonset();
-    <?php if (!empty($GLOBALS['rteElements'])) { ?>
-    if (tinyMCE) {
-        tinyMCE.init({
-            skin: "default",
-            language: "en",
-            plugins: "safari,paste,fullscreen,advimage,contextmenu"
-        });
-    }
-    <?php } ?>
 </script>
 <script type="text/javascript">
     <?php
@@ -97,14 +88,15 @@ if (!empty($GLOBALS['rteElements'])) {
         tinyMCE.init({
             selector: elementsId <?php
             foreach ($_Gconfig['tinyMce']['conf'] as $k => $v) {
-                if (is_array($v)) {
+                if (is_bool($v)) {
+                    $v = $v ? 'true' : 'false';
+                } elseif (is_array($v)) {
                     $v = json_encode($v);
-                } else
-                    if (strpos($v, '{') !== false) {
-                        $v = $v;
-                    } else {
-                        $v = $v == 'false' || $v == 'true' ? $v : alt($v);
-                    }
+                } elseif (strpos((string)$v, '{') !== false) {
+                    $v = $v;
+                } else {
+                    $v = ($v === 'false' || $v === 'true') ? $v : alt($v);
+                }
                 echo ',' . $k . ' : ' . $v . "\n";
             }
             ?>

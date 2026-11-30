@@ -29,7 +29,7 @@
  * @param mixed $id Id if specified otherwise trying to generate one via auto_increment or MAX()
  * @return mixed new ID or false
  */
-function insertEmptyRecord($table, $id = false, $champs = array())
+function insertEmptyRecord($table, $id = false, $champs = [])
 {
 
     global $_Gconfig;
@@ -134,7 +134,7 @@ function insertRubrique($parent, $titre, $tab = [])
 
 function sqlParam($param)
 {
-    if (in_array($param, array('NULL', 'NOT NULL'))) {
+    if (in_array($param, ['NULL', 'NOT NULL'])) {
         return ' IS ' . $param;
     } else if ((int)$param == $param) {
         return ' = ' . $param . ' ';
@@ -195,7 +195,7 @@ function sqlLgTitle($table, $sep = ' - ')
 }
 
 global $getRowFromId_cacheRow;
-$getRowFromId_cacheRow = array();
+$getRowFromId_cacheRow = [];
 
 function getRowFromId($table, $id, $onlyOnline = false)
 {
@@ -419,7 +419,7 @@ function GetAll($sql, $cache = 0, $connexion = '')
 
         sqlError($sql);
 
-        return array();
+        return [];
     } else {
 
         $nbRetSql += count($res);
@@ -457,7 +457,7 @@ function mes($str)
     if (empty($str)) {
         return '';
     }
-    return str_replace(array("'", '"'), array("\'", '\"'), $str);
+    return str_replace(["'", '"'], ["\'", '\"'], $str);
     //return mysqli_escape_string($str);
 }
 
@@ -518,7 +518,7 @@ function getTables()
 {
     global $co;
     if (empty($GLOBALS['GlobalObjCache'][UNIQUE_SITE])) {
-        $GLOBALS['GlobalObjCache'][UNIQUE_SITE] = array();
+        $GLOBALS['GlobalObjCache'][UNIQUE_SITE] = [];
     }
     if (!ake($GLOBALS['GlobalObjCache'][UNIQUE_SITE], 'tables') ) {
         if($co) {
@@ -537,8 +537,8 @@ function getTables()
  */
 function clearCache()
 {
-    $GLOBALS['GlobalObjCache'] = array();
-    $GLOBALS['GlobalObjCache'][UNIQUE_SITE] = array();
+    $GLOBALS['GlobalObjCache'] = [];
+    $GLOBALS['GlobalObjCache'][UNIQUE_SITE] = [];
 }
 
 /**
@@ -552,7 +552,7 @@ function InsertId()
     return $co->Insert_ID();
 }
 
-$GLOBALS['GlobalObjCache'][UNIQUE_SITE]['tabfield'] = choose(akev($GLOBALS['GlobalObjCache'], 'tabfield'), array(''));
+$GLOBALS['GlobalObjCache'][UNIQUE_SITE]['tabfield'] = choose(akev($GLOBALS['GlobalObjCache'], 'tabfield'), ['']);
 
 /**
  * Retourne la liste des champs de la table
@@ -575,13 +575,17 @@ function getTabField($table)
         $t = MetaColumns($table);
         if (!is_array($t)) {
             derror('GetTabField : Badtable : "' . $table . '"');
-            return array();
+            return [];
         }
+
+
 
         foreach ($t as $k => $v) {
             $v->table = $table;
             $t2[$v->name] = $v;
         }
+
+
 
         $GLOBALS['GlobalObjCache'][UNIQUE_SITE]['tabField_' . $table] = $t2;
         return $t2;
@@ -600,7 +604,7 @@ function getTabField($table)
 function sql($param, $type = 'string')
 {
 
-    if (is_object($param) && get_class($param) == 'ADORecordSet_empty') {
+    if (is_object($param) && $param::class == 'ADORecordSet_empty') {
         echo "\n\n---------------------------------\n\n";
         debug_print_backtrace();
         return '""';
@@ -617,10 +621,10 @@ function sql($param, $type = 'string')
 }
 
 if (empty($GLOBALS['GlobalObjCache'][UNIQUE_SITE])) {
-    $GLOBALS['GlobalObjCache'][UNIQUE_SITE] = array();
+    $GLOBALS['GlobalObjCache'][UNIQUE_SITE] = [];
 }
 
-$GLOBALS['GlobalObjCache'][UNIQUE_SITE]['pks'] = choose(akev($GLOBALS['GlobalObjCache'][UNIQUE_SITE], 'pks'), array(''));
+$GLOBALS['GlobalObjCache'][UNIQUE_SITE]['pks'] = choose(akev($GLOBALS['GlobalObjCache'][UNIQUE_SITE], 'pks'), ['']);
 
 if (!function_exists('getPrimaryKey')) {
 
@@ -652,7 +656,7 @@ if (!function_exists('getPrimaryKey')) {
  */
 function rubHasOption($set, $option)
 {
-    if (strstr($set, $option) !== false) {
+    if (str_contains($set, $option)) {
         return true;
     }
     return false;
@@ -664,12 +668,12 @@ function createGabarit($nom, $id, $plugin)
     $r = getGabaritByClass($id);
 
     if (!$r) {
-        $r = array(
+        $r = [
             'gabarit_id' => '',
             'gabarit_titre' => $nom,
             'gabarit_classe' => $id,
             'gabarit_plugin' => $plugin
-        );
+        ];
         global $co;
         $co->autoexecute('s_gabarit', $r, 'INSERT');
         return InsertId();

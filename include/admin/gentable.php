@@ -35,15 +35,6 @@ function openFile($name, $method)
 
 class Csv
 {
-    /* PROPRIETES DE LA CLASSE CSV */
-
-    var $csvFile;
-    var $csvSummary;
-    var $csvCaption;
-    var $hasTopHeader;
-    var $hasLeftHeader;
-    var $csvDelimiter;
-
     /* CONSTRUCTEUR */
     /* function Csv($csvFile){
       $this->csvFile = $csvFile;
@@ -56,19 +47,13 @@ class Csv
 
     /* CONSTRUCTEUR DE LA CLASSE CSV */
 
-    public function __construct($csvFile, $csvSummary = '', $csvCaption = '', $csvDelimiter = '', $hasTopHeader = '', $hasLeftHeader = '')
+    public function __construct(public $csvFile, public $csvSummary = '', public $csvCaption = '', public $csvDelimiter = '', public $hasTopHeader = '', public $hasLeftHeader = '')
     {
-        $this->csvFile = $csvFile;
-        $this->csvSummary = $csvSummary;
-        $this->csvCaption = $csvCaption;
-        $this->hasTopHeader = $hasTopHeader;
-        $this->hasLeftHeader = $hasLeftHeader;
-        $this->csvDelimiter = $csvDelimiter;
     }
 
     /* METHODE APPELANTE */
 
-    function gen()
+    public function gen()
     {
         $handle = $this->openCsvFile();
         $CsvTab = $this->buildHTMLTab($handle, 8);
@@ -77,7 +62,7 @@ class Csv
         return $CsvTab;
     }
 
-    function trimMillier($value)
+    public function trimMillier($value)
     {
         if (is_numeric($value)) {
             $value = str_replace('.', ',', $value);
@@ -113,14 +98,14 @@ class Csv
 
     /* METHODE QUI CONSTRUIT UN TABLEAU HTML A PARTIR D'UN HANDLE SUR UN FICHIER CSV */
 
-    function buildHTMLTab($hdl, $limit_col)
+    public function buildHTMLTab($hdl, $limit_col)
     {
         //NOTE pour moi-même : j'ai changer id en class ... 
         $HTMLtab = '<table class="HTMLtab" summary="' . $this->csvSummary . '" border="1"><caption>' . $this->csvCaption . '</caption>';
 
         $HTMLtab .= $this->getTopHeader($hdl, $limit_col);
         $i = 0;
-        while (($csvContent = fgetcsv($hdl, null, $this->csvDelimiter))) {
+        while (($csvContent = fgetcsv($hdl, null, $this->csvDelimiter, escape: '\\'))) {
             if (count($csvContent) > 1) {
                 $HTMLtab .= '<tr>';
                 $j = 0;
@@ -129,9 +114,9 @@ class Csv
                         break;
                     }
                     if ($this->hasLeftHeader != 0 && $key < $this->hasLeftHeader) {
-                        $HTMLtab .= '<th>' . utf8_encode($this->trimMillier($value)) . '</th>';
+                        $HTMLtab .= '<th>' . mb_convert_encoding($this->trimMillier($value), 'UTF-8', 'ISO-8859-1') . '</th>';
                     } else {
-                        $HTMLtab .= '<td>' . utf8_encode($this->trimMillier($value)) . '</td>';
+                        $HTMLtab .= '<td>' . mb_convert_encoding($this->trimMillier($value), 'UTF-8', 'ISO-8859-1') . '</td>';
                     }
                     $j++;
                 }
@@ -148,19 +133,19 @@ class Csv
 
     /* METHODE QUI PERMET DE METTRE LES TH */
 
-    function getTopHeader($hdl, $limit_col)
+    public function getTopHeader($hdl, $limit_col)
     {
         $i = 0;
         $HTML = '';
         while ($i < $this->hasTopHeader) {
-            $csvContent = fgetcsv($hdl, null, $this->csvDelimiter);
+            $csvContent = fgetcsv($hdl, null, $this->csvDelimiter, escape: '\\');
             $HTML .= '<tr>';
             $j = 0;
             foreach ($csvContent as $key => $value) {
                 if ($j == $limit_col) {
                     break;
                 }
-                $HTML .= '<th>' . utf8_encode($this->trimMillier($value)) . '</th>';
+                $HTML .= '<th>' . mb_convert_encoding($this->trimMillier($value), 'UTF-8', 'ISO-8859-1') . '</th>';
                 $j++;
             }
             $HTML .= '</tr>';
@@ -171,7 +156,7 @@ class Csv
 
     /* METHODE QUI RENVOIE UN HANDLE SUR UN FICHIER CSV */
 
-    function openCsvFile()
+    public function openCsvFile()
     {
         $ficName = $this->csvFile;
         if (is_file($ficName)) {
@@ -182,12 +167,12 @@ class Csv
 
     /* METHODE QUI AFFICHE LE CONTENU D'UN FICHIER CSV AVEC LE HANDLE PASSE EN PARAM */
 
-    function showCsvContent($hdl)
+    public function showCsvContent($hdl)
     {
         $content = '';
-        while ($csvContent = fgetcsv($hdl, null, $this->csvDelimiter)) {
+        while ($csvContent = fgetcsv($hdl, null, $this->csvDelimiter, escape: '\\')) {
             foreach ($csvContent as $key => $val) {
-                $content .= utf8_encode($val) . ';';
+                $content .= mb_convert_encoding($val, 'UTF-8', 'ISO-8859-1') . ';';
             }
             $content = substr($content, 0, -1);
             $content .= "\n";

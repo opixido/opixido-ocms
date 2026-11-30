@@ -40,13 +40,13 @@ $res = GetAll($sql);
 
 if ($res) {
     foreach ($res as $row) {
-        $row['admin_trad_' . $v] = str_replace(array('[ADMIN_PICTOS_FOLDER]','[ADMIN_PICTOS_FOLDER2]',
+        $row['admin_trad_' . $v] = str_replace(['[ADMIN_PICTOS_FOLDER]','[ADMIN_PICTOS_FOLDER2]',
             '[ADMIN_PICTOS_ARBO_SIZE]',
-            '[ADMIN_PICTOS_FORM_SIZE]')
-                , array(ADMIN_PICTOS_FOLDER,
+            '[ADMIN_PICTOS_FORM_SIZE]']
+                , [ADMIN_PICTOS_FOLDER,
             ADMIN_PICTOS_FOLDER2,
             ADMIN_PICTOS_ARBO_SIZE,
-            ADMIN_PICTOS_FORM_SIZE), $row['admin_trad_' . $v]);
+            ADMIN_PICTOS_FORM_SIZE], $row['admin_trad_' . $v]);
         $admin_trads[$row['admin_trad_id']][$v] = $row['admin_trad_' . $v];
     }
 }

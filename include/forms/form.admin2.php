@@ -37,8 +37,8 @@ foreach ($res as $row) {
 
         $resA = GetAll($sql);
 
-        $selecteds = array();
-        $droits = array();
+        $selecteds = [];
+        $droits = [];
         foreach ($resA as $rowA) {
             $selecteds[] = $rowA['fk_row_id'];
             $droits[$rowA['fk_row_id']] = true;

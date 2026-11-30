@@ -116,7 +116,7 @@ class Crypt_AES extends Crypt_Rijndael
      * @var Array
      * @access private
      */
-    var $mcrypt = array('', '');
+    public $mcrypt = ['', ''];
 
     /**
      * Default Constructor.
@@ -128,43 +128,28 @@ class Crypt_AES extends Crypt_Rijndael
      * @return Crypt_AES
      * @access public
      */
-    function __construct($mode = CRYPT_AES_MODE_CBC)
+    public function __construct($mode = CRYPT_AES_MODE_CBC)
     {
         if (!defined('CRYPT_AES_MODE')) {
-            switch (true) {
-                case extension_loaded('mcrypt'):
-                    // i'd check to see if aes was supported, by doing in_array('des', mcrypt_list_algorithms('')),
-                    // but since that can be changed after the object has been created, there doesn't seem to be
-                    // a lot of point...
-                    define('CRYPT_AES_MODE', CRYPT_AES_MODE_MCRYPT);
-                    break;
-                default:
-                    define('CRYPT_AES_MODE', CRYPT_AES_MODE_INTERNAL);
-            }
+            match (true) {
+                // i'd check to see if aes was supported, by doing in_array('des', mcrypt_list_algorithms('')),
+                // but since that can be changed after the object has been created, there doesn't seem to be
+                // a lot of point...
+                extension_loaded('mcrypt') => define('CRYPT_AES_MODE', CRYPT_AES_MODE_MCRYPT),
+                default => define('CRYPT_AES_MODE', CRYPT_AES_MODE_INTERNAL),
+            };
         }
 
-        switch (CRYPT_AES_MODE) {
-            case CRYPT_AES_MODE_MCRYPT:
-                switch ($mode) {
-                    case CRYPT_AES_MODE_ECB:
-                        $this->mode = MCRYPT_MODE_ECB;
-                        break;
-                    case CRYPT_AES_MODE_CBC:
-                    default:
-                        $this->mode = MCRYPT_MODE_CBC;
-                }
-
-                break;
-            default:
-                switch ($mode) {
-                    case CRYPT_AES_MODE_ECB:
-                        $this->mode = CRYPT_RIJNDAEL_MODE_ECB;
-                        break;
-                    case CRYPT_AES_MODE_CBC:
-                    default:
-                        $this->mode = CRYPT_RIJNDAEL_MODE_CBC;
-                }
-        }
+        $this->mode = match (CRYPT_AES_MODE) {
+            CRYPT_AES_MODE_MCRYPT => match ($mode) {
+                CRYPT_AES_MODE_ECB => MCRYPT_MODE_ECB,
+                default => MCRYPT_MODE_CBC,
+            },
+            default => match ($mode) {
+                CRYPT_AES_MODE_ECB => CRYPT_RIJNDAEL_MODE_ECB,
+                default => CRYPT_RIJNDAEL_MODE_CBC,
+            },
+        };
 
         if (CRYPT_AES_MODE == CRYPT_AES_MODE_INTERNAL) {
             parent::__construct($this->mode);
@@ -179,7 +164,7 @@ class Crypt_AES extends Crypt_Rijndael
      * @access public
      * @param Integer $length
      */
-    function setBlockLength($length)
+    public function setBlockLength($length)
     {
         return;
     }
@@ -201,7 +186,7 @@ class Crypt_AES extends Crypt_Rijndael
      * @access public
      * @param String $plaintext
      */
-    function encrypt($plaintext)
+    public function encrypt($plaintext)
     {
         if (CRYPT_AES_MODE == CRYPT_AES_MODE_MCRYPT) {
             $this->_mcryptSetup();
@@ -234,7 +219,7 @@ class Crypt_AES extends Crypt_Rijndael
      * @access public
      * @param String $ciphertext
      */
-    function decrypt($ciphertext)
+    public function decrypt($ciphertext)
     {
 
         $ciphertext = base64_decode($ciphertext);
@@ -273,9 +258,9 @@ class Crypt_AES extends Crypt_Rijndael
      * @param optional Integer $algorithm_directory
      * @param optional Integer $mode_directory
      */
-    function setMCrypt($algorithm_directory = '', $mode_directory = '')
+    public function setMCrypt($algorithm_directory = '', $mode_directory = '')
     {
-        $this->mcrypt = array($algorithm_directory, $mode_directory);
+        $this->mcrypt = [$algorithm_directory, $mode_directory];
     }
 
     /**
@@ -285,7 +270,7 @@ class Crypt_AES extends Crypt_Rijndael
      *
      * @access private
      */
-    function _mcryptSetup()
+    public function _mcryptSetup()
     {
         if (!$this->changed) {
             return;
@@ -332,46 +317,46 @@ class Crypt_AES extends Crypt_Rijndael
      * @param String $in
      * @return String
      */
-    function _encryptBlock($in)
+    public function _encryptBlock($in)
     {
         $state = unpack('N*word', $in);
 
         // addRoundKey and reindex $state
-        $state = array(
+        $state = [
             $state['word1'] ^ $this->w[0][0],
             $state['word2'] ^ $this->w[0][1],
             $state['word3'] ^ $this->w[0][2],
             $state['word4'] ^ $this->w[0][3]
-        );
+        ];
 
         // shiftRows + subWord + mixColumns + addRoundKey
         // we could loop unroll this and use if statements to do more rounds as necessary, but, in my tests, that yields
         // only a marginal improvement.  since that also, imho, hinders the readability of the code, i've opted not to do it.
         for ($round = 1; $round < $this->Nr; $round++) {
-            $state = array(
+            $state = [
                 $this->t0[$state[0] & 0xFF000000] ^ $this->t1[$state[1] & 0x00FF0000] ^ $this->t2[$state[2] & 0x0000FF00] ^ $this->t3[$state[3] & 0x000000FF] ^ $this->w[$round][0],
                 $this->t0[$state[1] & 0xFF000000] ^ $this->t1[$state[2] & 0x00FF0000] ^ $this->t2[$state[3] & 0x0000FF00] ^ $this->t3[$state[0] & 0x000000FF] ^ $this->w[$round][1],
                 $this->t0[$state[2] & 0xFF000000] ^ $this->t1[$state[3] & 0x00FF0000] ^ $this->t2[$state[0] & 0x0000FF00] ^ $this->t3[$state[1] & 0x000000FF] ^ $this->w[$round][2],
                 $this->t0[$state[3] & 0xFF000000] ^ $this->t1[$state[0] & 0x00FF0000] ^ $this->t2[$state[1] & 0x0000FF00] ^ $this->t3[$state[2] & 0x000000FF] ^ $this->w[$round][3]
-            );
+            ];
 
         }
 
         // subWord
-        $state = array(
+        $state = [
             $this->_subWord($state[0]),
             $this->_subWord($state[1]),
             $this->_subWord($state[2]),
             $this->_subWord($state[3])
-        );
+        ];
 
         // shiftRows + addRoundKey
-        $state = array(
+        $state = [
             ($state[0] & 0xFF000000) ^ ($state[1] & 0x00FF0000) ^ ($state[2] & 0x0000FF00) ^ ($state[3] & 0x000000FF) ^ $this->w[$this->Nr][0],
             ($state[1] & 0xFF000000) ^ ($state[2] & 0x00FF0000) ^ ($state[3] & 0x0000FF00) ^ ($state[0] & 0x000000FF) ^ $this->w[$this->Nr][1],
             ($state[2] & 0xFF000000) ^ ($state[3] & 0x00FF0000) ^ ($state[0] & 0x0000FF00) ^ ($state[1] & 0x000000FF) ^ $this->w[$this->Nr][2],
             ($state[3] & 0xFF000000) ^ ($state[0] & 0x00FF0000) ^ ($state[1] & 0x0000FF00) ^ ($state[2] & 0x000000FF) ^ $this->w[$this->Nr][3]
-        );
+        ];
 
         return pack('N*', $state[0], $state[1], $state[2], $state[3]);
     }
@@ -386,36 +371,36 @@ class Crypt_AES extends Crypt_Rijndael
      * @param String $in
      * @return String
      */
-    function _decryptBlock($in)
+    public function _decryptBlock($in)
     {
         $state = unpack('N*word', $in);
 
         // addRoundKey and reindex $state
-        $state = array(
+        $state = [
             $state['word1'] ^ $this->dw[$this->Nr][0],
             $state['word2'] ^ $this->dw[$this->Nr][1],
             $state['word3'] ^ $this->dw[$this->Nr][2],
             $state['word4'] ^ $this->dw[$this->Nr][3]
-        );
+        ];
 
 
         // invShiftRows + invSubBytes + invMixColumns + addRoundKey
         for ($round = $this->Nr - 1; $round > 0; $round--) {
-            $state = array(
+            $state = [
                 $this->dt0[$state[0] & 0xFF000000] ^ $this->dt1[$state[3] & 0x00FF0000] ^ $this->dt2[$state[2] & 0x0000FF00] ^ $this->dt3[$state[1] & 0x000000FF] ^ $this->dw[$round][0],
                 $this->dt0[$state[1] & 0xFF000000] ^ $this->dt1[$state[0] & 0x00FF0000] ^ $this->dt2[$state[3] & 0x0000FF00] ^ $this->dt3[$state[2] & 0x000000FF] ^ $this->dw[$round][1],
                 $this->dt0[$state[2] & 0xFF000000] ^ $this->dt1[$state[1] & 0x00FF0000] ^ $this->dt2[$state[0] & 0x0000FF00] ^ $this->dt3[$state[3] & 0x000000FF] ^ $this->dw[$round][2],
                 $this->dt0[$state[3] & 0xFF000000] ^ $this->dt1[$state[2] & 0x00FF0000] ^ $this->dt2[$state[1] & 0x0000FF00] ^ $this->dt3[$state[0] & 0x000000FF] ^ $this->dw[$round][3]
-            );
+            ];
         }
 
         // invShiftRows + invSubWord + addRoundKey
-        $state = array(
+        $state = [
             $this->_invSubWord(($state[0] & 0xFF000000) ^ ($state[3] & 0x00FF0000) ^ ($state[2] & 0x0000FF00) ^ ($state[1] & 0x000000FF)) ^ $this->dw[0][0],
             $this->_invSubWord(($state[1] & 0xFF000000) ^ ($state[0] & 0x00FF0000) ^ ($state[3] & 0x0000FF00) ^ ($state[2] & 0x000000FF)) ^ $this->dw[0][1],
             $this->_invSubWord(($state[2] & 0xFF000000) ^ ($state[1] & 0x00FF0000) ^ ($state[0] & 0x0000FF00) ^ ($state[3] & 0x000000FF)) ^ $this->dw[0][2],
             $this->_invSubWord(($state[3] & 0xFF000000) ^ ($state[2] & 0x00FF0000) ^ ($state[1] & 0x0000FF00) ^ ($state[0] & 0x000000FF)) ^ $this->dw[0][3]
-        );
+        ];
 
         return pack('N*', $state[0], $state[1], $state[2], $state[3]);
     }

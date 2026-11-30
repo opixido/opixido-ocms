@@ -30,18 +30,18 @@ class genInstall
      *
      * @var Simpleform
      */
-    var $f1;
+    public $f1;
 
     /**
      * Simpleform
      *
      * @var Simpleform
      */
-    var $f2;
+    public $f2;
 
     public $errorsConf = false;
 
-    function __construct()
+    public function __construct()
     {
 
 
@@ -163,7 +163,7 @@ class genInstall
                 @mkdir('../include/cache_agr', 0755);
                 @mkdir('../thumb/cache', 0755);
                 @mkdir('../fichier', 0755);
-            } catch (Exception $e) {
+            } catch (Exception) {
 
             }
         }
@@ -212,7 +212,7 @@ class genInstall
         }
     }
 
-    function errorVersion($obj, $txt, $vrai)
+    public function errorVersion($obj, $txt, $vrai)
     {
 
         if (!$vrai) {
@@ -223,7 +223,7 @@ class genInstall
         }
     }
 
-    function infoVersion($obj, $txt, $vrai)
+    public function infoVersion($obj, $txt, $vrai)
     {
         if (!$vrai) {
             echo '<tr style="background:yellow;color:black;"><td>' . $obj . '</td><td>' . $txt . '</td></tr>';
@@ -232,7 +232,7 @@ class genInstall
         }
     }
 
-    function createConfigFile()
+    public function createConfigFile()
     {
 
         $contenu = file_get_contents(path_concat($GLOBALS['gb_obj']->include_path, 'config', 'config.server.php.base'));
@@ -240,10 +240,10 @@ class genInstall
             $this->error('Can\'t find configuration file : config.server.php.base');
             return;
         }
-        $_POST['CRYPTO_KEY'] = md5(time() . '.' . microtime() . '.' . rand(0, 10000000)) . rand(0, 10000000);
+        $_POST['CRYPTO_KEY'] = md5(time() . '.' . microtime() . '.' . random_int(0, 10000000)) . random_int(0, 10000000);
         $_POST['current_ip'] = $_SERVER['SERVER_ADDR'];
         $_POST['UNIQUE_SITE'] = uniqid();
-        $vars = array('bdd_bdd', 'bdd_user', 'bdd_pwd', 'bdd_type', 'bdd_host', 'CRYPTO_KEY', 'ADMIN_URL', 'WEB_URL', 'session_cookie_server', 'current_ip', 'UNIQUE_SITE');
+        $vars = ['bdd_bdd', 'bdd_user', 'bdd_pwd', 'bdd_type', 'bdd_host', 'CRYPTO_KEY', 'ADMIN_URL', 'WEB_URL', 'session_cookie_server', 'current_ip', 'UNIQUE_SITE'];
         foreach ($vars as $var) {
             if (isset($_POST[$var])) {
                 $contenu = str_replace('**' . $var . '**', $_POST[$var], $contenu);
@@ -285,7 +285,7 @@ class genInstall
         }
     }
 
-    function configServer()
+    public function configServer()
     {
 
 
@@ -325,19 +325,19 @@ class genInstall
         $this->doForm = 2;
     }
 
-    function error($txt)
+    public function error($txt)
     {
 
         print('<div class="error" style="">' . $txt . '</div>');
     }
 
-    function info($txt)
+    public function info($txt)
     {
 
         print('<div class="info" style="">' . $txt . '</div>');
     }
 
-    function setForms()
+    public function setForms()
     {
 
         $this->f1 = new simpleForm('', 'post', 'page1');
@@ -350,10 +350,10 @@ class genInstall
         $this->f1->add('text', '', 'Mot de passe', 'bdd_pwd');
         $this->f1->add('text', 'ocms', 'Base de donn&eacute;e', 'bdd_bdd');
 
-        $this->f1->add('select', array('1' => 'Oui', '0' => 'Non'), 'Cr&eacute;er la base ?', 'bdd_creer', '', false, array(0));
-        $this->f1->add('select', array('1' => 'Oui', '0' => 'Non'), 'Importer le dump SQL ?', 'bdd_import', '', false, array(1));
+        $this->f1->add('select', ['1' => 'Oui', '0' => 'Non'], 'Cr&eacute;er la base ?', 'bdd_creer', '', false, [0]);
+        $this->f1->add('select', ['1' => 'Oui', '0' => 'Non'], 'Importer le dump SQL ?', 'bdd_import', '', false, [1]);
 
-        $this->f1->add('select', array('mysqli' => 'mysqli'), 'Type de connexion', 'bdd_type', '', false, array('mysql'));
+        $this->f1->add('select', ['mysqli' => 'mysqli'], 'Type de connexion', 'bdd_type', '', false, ['mysql']);
 
         $this->f1->add('text', 'fr', 'Langue par d&eacute;faut', 'LG_DEF');
 
@@ -368,7 +368,7 @@ class genInstall
           $this->f1->add('text',$_SERVER['HTTP_HOST'],'Serveur pour les cookies','session_cookie_server');
          */
 
-        $this->f1->add('select', array('mail' => 'php : mail()', 'smtp' => 'Envoi smtp'), 'Envoi d\'email via', 'mail_type', '', true, array('mail'));
+        $this->f1->add('select', ['mail' => 'php : mail()', 'smtp' => 'Envoi smtp'], 'Envoi d\'email via', 'mail_type', '', true, ['mail']);
 
         $this->f1->add('text', 'localhost', 'Serveur SMTP', 'mail_host');
         $this->f1->add('text', 'root@' . $_SERVER['HTTP_HOST'], 'Adresse expéditrice', 'mail_from');
@@ -400,7 +400,7 @@ class genInstall
         $this->f2->add('submit', ' > Suivant', '', 'next');
     }
 
-    function gen()
+    public function gen()
     {
 
 

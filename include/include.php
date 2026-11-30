@@ -33,7 +33,7 @@ class genBase
     private $include_actions_path = 'actions';
     private $include_admin_html = 'admin_html';
     private $include_base_path = 'base';
-    private $cacheLoadedFiles = array();
+    private $cacheLoadedFiles = [];
 
     public function __construct()
     {
@@ -56,7 +56,7 @@ class genBase
             }
         }
 
-        define('gen_include_path', $this->include_path);
+        define('GEN_INCLUDE_PATH', $this->include_path);
     }
 
     /**
@@ -145,7 +145,7 @@ class genBase
 
         $curfolder = $this->include_path . '/' . $this->include_config_path;
 
-        $list = array('config.server.php', 'config.locale.php', 'connect.php', 'config.base.php', 'config.app.php');
+        $list = ['config.server.php', 'config.locale.php', 'connect.php', 'config.base.php', 'config.app.php'];
 
         foreach ($list as $file) {
             if (!file_exists($curfolder . '/' . $file)) {
@@ -217,9 +217,9 @@ class genBase
          */
         if (is_dir($folder)) {
             $list = scandir($folder) or die('Wrong configuration can\'t include anything : ' . $folder);
-            $nlist = array();
+            $nlist = [];
             foreach ($list as $file) {
-                if (substr($file, 0, 1) != '.') {
+                if (!str_starts_with($file, '.')) {
                     if (is_file($folder . '/' . $file)) {
                         $nlist[] = $file;
                     }
@@ -245,9 +245,9 @@ class genBase
 
         if (is_dir($folder)) {
             $list = scandir($folder) or die('Wrong configuration can\'t include anything : ' . $folder);
-            $nList = array();
+            $nList = [];
             foreach ($list as $file) {
-                if (substr($file, 0, 1) != '.') {
+                if (!str_starts_with($file, '.')) {
                     if (is_dir($folder . '/' . $file)) {
                         $nlist[] = $file;
                     }

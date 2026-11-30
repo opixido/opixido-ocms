@@ -21,18 +21,13 @@
 	class Compressor{
 	
 		
-		function compressor($param)
-		{
-			$this->__construct($param);
-		}
-		
-		function __construct($param)
+		public function __construct($param)
 		{
 			$this->start_time= $this->get_microtime();
 			$this->file_loaded_size=0;
 			$this->param= $param;
 			$this->script_list="";
-			$this->path= dirname(__FILE__)."/";
+			$this->path= __DIR__."/";
 			if(isset($_GET['plugins'])){
 				$this->load_all_plugins= true;
 				$this->full_cache_file= $this->path."edit_area_full_with_plugins.js";
@@ -50,7 +45,7 @@
 			$this->send_datas();
 		}
 		
-		function send_headers()
+		public function send_headers()
 		{
 			header("Content-type: text/javascript; charset: UTF-8");
 			header("Vary: Accept-Encoding"); // Handle proxies
@@ -59,9 +54,9 @@
 				header("Content-Encoding: ".$this->gzip_enc_header);
 		}
 		
-		function check_gzip_use()
+		public function check_gzip_use()
 		{
-			$encodings = array();
+			$encodings = [];
 			$desactivate_gzip=false;
 					
 			if (isset($_SERVER['HTTP_ACCEPT_ENCODING']))
@@ -85,7 +80,7 @@
 			}
 		}
 		
-		function check_cache()
+		public function check_cache()
 		{
 			// Only gzip the contents if clients and server support it
 			if (file_exists($this->cache_file)) {
@@ -138,22 +133,22 @@
 			return false;
 		}
 		
-		function load_files()
+		public function load_files()
 		{
 			$loader= $this->get_content("edit_area_loader.js")."\n";
-			
+
 			// get the list of other files to load
-	    	$loader= preg_replace("/(t\.scripts_to_load=\s*)\[([^\]]*)\];/e"
-						, "\$this->replace_scripts('script_list', '\\1', '\\2')"
+	    	$loader= preg_replace_callback("/(t\\.scripts_to_load=\\s*)\\[([^\\]]*)\\];/"
+						, fn($matches) => $this->replace_scripts('script_list', $matches[1], $matches[2])
 						, $loader);
-		
-			$loader= preg_replace("/(t\.sub_scripts_to_load=\s*)\[([^\]]*)\];/e"
-						, "\$this->replace_scripts('sub_script_list', '\\1', '\\2')"
+
+			$loader= preg_replace_callback("/(t\\.sub_scripts_to_load=\\s*)\\[([^\\]]*)\\];/"
+						, fn($matches) => $this->replace_scripts('sub_script_list', $matches[1], $matches[2])
 						, $loader);
 
 			$this->datas= $loader;
 			$this->compress_javascript($this->datas);
-			
+
 			// load other scripts needed for the loader
 			preg_match_all('/"([^"]*)"/', $this->script_list, $match);
 			foreach($match[1] as $key => $value)
@@ -164,20 +159,20 @@
 			}
 			//$this->datas);
 			//$this->datas= preg_replace('/(( |\t|\r)*\n( |\t)*)+/s', "", $this->datas);
-			
+
 			// improved compression step 1/2	
-			$this->datas= preg_replace(array("/(\b)EditAreaLoader(\b)/", "/(\b)editAreaLoader(\b)/", "/(\b)editAreas(\b)/"), array("EAL", "eAL", "eAs"), $this->datas);
+			$this->datas= preg_replace(["/(\b)EditAreaLoader(\b)/", "/(\b)editAreaLoader(\b)/", "/(\b)editAreas(\b)/"], ["EAL", "eAL", "eAs"], $this->datas);
 			//$this->datas= str_replace(array("EditAreaLoader", "editAreaLoader", "editAreas"), array("EAL", "eAL", "eAs"), $this->datas);
 			$this->datas.= "var editAreaLoader= eAL;var editAreas=eAs;EditAreaLoader=EAL;";
-		
+
 			// load sub scripts
 			$sub_scripts="";
-			$sub_scripts_list= array();
+			$sub_scripts_list= [];
 			preg_match_all('/"([^"]*)"/', $this->sub_script_list, $match);
 			foreach($match[1] as $value){
 				$sub_scripts_list[]= preg_replace("/\\|\//i", "", $value).".js";
 			}
-		
+
 			if($this->load_all_plugins){
 				// load plugins scripts
 				$plug_path= $this->path."plugins/";
@@ -194,24 +189,24 @@
 					closedir($dir);
 				}
 			}
-							
+
 			foreach($sub_scripts_list as $value){
 				$sub_scripts.= $this->get_javascript_content($value);
 			}
 			// improved compression step 2/2	
-			$sub_scripts= preg_replace(array("/(\b)editAreaLoader(\b)/", "/(\b)editAreas(\b)/", "/(\b)editArea(\b)/", "/(\b)EditArea(\b)/"), array("eAL", "eAs", "eA", "EA"), $sub_scripts);
+			$sub_scripts= preg_replace(["/(\b)editAreaLoader(\b)/", "/(\b)editAreas(\b)/", "/(\b)editArea(\b)/", "/(\b)EditArea(\b)/"], ["eAL", "eAs", "eA", "EA"], $sub_scripts);
 		//	$sub_scripts= str_replace(array("editAreaLoader", "editAreas", "editArea", "EditArea"), array("eAL", "eAs", "eA", "EA"), $sub_scripts);
 			$sub_scripts.= "var editArea= eA;EditArea=EA;";
-			
-			
+
+
 			// add the scripts
 		//	$this->datas.= sprintf("editAreaLoader.iframe_script= \"<script type='text/javascript'>%s</script>\";\n", $sub_scripts);
-		
-		
+
+
 			// add the script and use a last compression 
 			if( $this->param['compress'] )
 			{
-				$last_comp	= array( 'Á' => 'this',
+				$last_comp	= [ 'Á' => 'this',
 								 'Â' => 'textarea',
 								 'Ã' => 'function',
 								 'Ä' => 'prototype',
@@ -226,35 +221,35 @@
 								 /*,
 									'Î' => '"',
 								 'Ï' => "\n",
-								 'À' => "\r"*/);
+								 'À' => "\r"*/];
 			}
 			else
 			{
-				$last_comp	= array();
+				$last_comp	= [];
 			}
-			
+
 			$js_replace= '';
 			foreach( $last_comp as $key => $val )
-				$js_replace .= ".replace(/". $key ."/g,'". str_replace( array("\n", "\r"), array('\n','\r'), $val ) ."')";
-			
+				$js_replace .= ".replace(/". $key ."/g,'". str_replace( ["\n", "\r"], ['\n','\r'], $val ) ."')";
+
 			$this->datas.= sprintf("editAreaLoader.iframe_script= \"<script type='text/javascript'>%s</script>\"%s;\n",
 								str_replace( array_values($last_comp), array_keys($last_comp), $sub_scripts ), 
 								$js_replace);
-			
+
 			if($this->load_all_plugins)
 				$this->datas.="editAreaLoader.all_plugins_loaded=true;\n";
-		
-			
+
+
 			// load the template
 			$this->datas.= sprintf("editAreaLoader.template= \"%s\";\n", $this->get_html_content("template.html"));
 			// load the css
 			$this->datas.= sprintf("editAreaLoader.iframe_css= \"<style>%s</style>\";\n", $this->get_css_content("edit_area.css"));
-					
+
 		//	$this->datas= "function editArea(){};editArea.prototype.loader= function(){alert('bouhbouh');} var a= new editArea();a.loader();";
 					
 		}
 		
-		function send_datas()
+		public function send_datas()
 		{
 			if($this->param['debug']){
 				$header=sprintf("/* USE PHP COMPRESSION\n");
@@ -279,22 +274,22 @@
 				if($this->param['use_disk_cache'])
 					$this->file_put_contents($this->gzip_cache_file, $this->gzip_datas, $mtime);
 			}
-			
+
 			// generate full js file and cache it if using disk cache			
 			if($this->param['use_disk_cache'])
 				$this->file_put_contents($this->full_cache_file, $this->datas, $mtime);
-			
+
 			// generate output
 			if($this->use_gzip)
 				echo $this->gzip_datas;
 			else
 				echo $this->datas;
-				
+
 //			die;
 		}
 				
 		
-		function get_content($end_uri)
+		public function get_content($end_uri)
 		{
 			$end_uri=preg_replace("/\.\./", "", $end_uri); // Remove any .. (security)
 			$file= $this->path.$end_uri;
@@ -311,7 +306,7 @@
 			}
 		}
 		
-		function get_javascript_content($end_uri)
+		public function get_javascript_content($end_uri)
 		{
 			$val=$this->get_content($end_uri);
 	
@@ -320,7 +315,7 @@
 			return $val;
 		}
 		
-		function compress_javascript(&$code)
+		public function compress_javascript(&$code)
 		{
 			if($this->param['compress'])
 			{
@@ -336,7 +331,7 @@
 			}
 		}
 		
-		function get_css_content($end_uri){
+		public function get_css_content($end_uri){
 			$code=$this->get_content($end_uri);
 			// remove comments
 			$code= preg_replace("/(?:\/\*(?:.|\n|\r|\t)*?(?:\*\/|$))/s", "", $code);
@@ -349,7 +344,7 @@
 			return $code;
 		}
 		
-		function get_html_content($end_uri){
+		public function get_html_content($end_uri){
 			$code=$this->get_content($end_uri);
 			//$code= preg_replace('/(\"(?:\\\"|[^\"])*(?:\"|$))|' . "(\'(?:\\\'|[^\'])*(?:\'|$))|(?:\/\/(?:.|\r|\t)*?(\n|$))|(?:\/\*(?:.|\n|\r|\t)*?(?:\*\/|$))/s", "$1$2$3", $code);
 			$code= preg_replace('/(( |\t|\r)*\n( |\t)*)+/s', " ", $code);
@@ -357,26 +352,26 @@
 			return $code;
 		}
 		
-		function prepare_string_for_quotes(&$str){
+		public function prepare_string_for_quotes(&$str){
 			// prepare the code to be putted into quotes 
 			/*$pattern= array("/(\\\\)?\"/", '/\\\n/'	, '/\\\r/'	, "/(\r?\n)/");
 			$replace= array('$1$1\\"', '\\\\\\n', '\\\\\\r'	, '\\\n"$1+"');*/
-			$pattern= array("/(\\\\)?\"/", '/\\\n/'	, '/\\\r/'	, "/(\r?\n)/");
+			$pattern= ["/(\\\\)?\"/", '/\\\n/'	, '/\\\r/'	, "/(\r?\n)/"];
 			if($this->param['compress'])
-				$replace= array('$1$1\\"', '\\\\\\n', '\\\\\\r'	, '\n');
+				$replace= ['$1$1\\"', '\\\\\\n', '\\\\\\r'	, '\n'];
 			else
-				$replace= array('$1$1\\"', '\\\\\\n', '\\\\\\r'	, "\\n\"\n+\"");
+				$replace= ['$1$1\\"', '\\\\\\n', '\\\\\\r'	, "\\n\"\n+\""];
 			$str= preg_replace($pattern, $replace, $str);
 		}
 		
-		function replace_scripts($var, $param1, $param2)
+		public function replace_scripts($var, $param1, $param2)
 		{
 			$this->$var=stripslashes($param2);
 	        return $param1."[];";
 		}
 
 		/* for php version that have not thoses functions */
-		function file_get_contents($file)
+		public function file_get_contents($file)
 		{
 			$fd = fopen($file, 'rb');
 			$content = fread($fd, filesize($file));
@@ -385,7 +380,7 @@
 			return $content;				
 		}
 		
-		function file_put_contents($file, &$content, $mtime=-1)
+		public function file_put_contents($file, &$content, $mtime=-1)
 		{
 			if($mtime==-1)
 				$mtime=time();
@@ -399,9 +394,9 @@
 			return false;
 		}
 		
-		function get_microtime()
+		public function get_microtime()
 		{
-		   list($usec, $sec) = explode(" ", microtime());
+		   [$usec, $sec] = explode(" ", microtime());
 		   return ((float)$usec + (float)$sec);
 		}
 	}	

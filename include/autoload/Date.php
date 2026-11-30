@@ -41,21 +41,21 @@ define('SEC_MINUTE', 60);
 define('SEC_HOUR', 3600);
 define('SEC_DAY', 86400);
 
-class Date
+class Date implements \Stringable
 {
     /* unix timestamp */
 
-    var $ts;
-    var $Y;
-    var $M;
-    var $D;
-    var $h;
-    var $m;
-    var $s;
+    public $ts;
+    public $Y;
+    public $M;
+    public $D;
+    public $h;
+    public $m;
+    public $s;
     /* @scope protected */
-    var $change = 0; // 1 if date needs recalculation
+    public $change = 0; // 1 if date needs recalculation
 
-    function __construct($ts = "")
+    public function __construct($ts = "")
     {
         $this->input = $ts;
         if ($ts) {
@@ -82,7 +82,7 @@ class Date
      * 	timezone code is yet ignored ( not handled )
      */
 
-    function fromDatetime($datetime)
+    public function fromDatetime($datetime)
     {
         if (!preg_match("/^(\d{4})-?(\d{2})-?(\d{2})T?(\d{2}):?(\d{2}):?(\d{2})(.?)$/", $datetime, $a)) {
             return NULL;
@@ -93,18 +93,18 @@ class Date
         return $obj;
     }
 
-    function toString($format)
+    public function toString($format)
     {
         return strftimeloc($format, $this->getTimestamp());
     }
 
-    function __tostring()
+    public function __tostring(): string
     {
 
         if ($this->ts <= 0) {
-            return false;
+            return (string) false;
         }
-        return $this->input;
+        return (string) $this->input;
     }
 
     /*
@@ -112,70 +112,70 @@ class Date
      * @static
      */
 
-    function format($format, $timestamp)
+    public function format($format, $timestamp)
     {
         return strftimeloc($format, $timestamp);
     }
 
     /*     * ************************************************** GETTERS *** */
 
-    function getYear()
+    public function getYear()
     {
         if ($this->change)
             $this->_calc();
         return $this->Y;
     }
 
-    function getMonth()
+    public function getMonth()
     {
         if ($this->change)
             $this->_calc();
         return $this->M;
     }
 
-    function getDay()
+    public function getDay()
     {
         if ($this->change)
             $this->_calc();
         return $this->D;
     }
 
-    function getWeekday()
+    public function getWeekday()
     {
         if ($this->change)
             $this->_calc();
         return $this->weekday;
     }
 
-    function getYearDay()
+    public function getYearDay()
     {
         if ($this->change)
             $this->_calc();
         return date("z", $this->ts);
     }
 
-    function getHours()
+    public function getHours()
     {
         if ($this->change)
             $this->_calc();
         return $this->h;
     }
 
-    function getMinutes()
+    public function getMinutes()
     {
         if ($this->change)
             $this->_calc();
         return $this->m;
     }
 
-    function getSeconds()
+    public function getSeconds()
     {
         if ($this->change)
             $this->_calc();
         return $this->s;
     }
 
-    function getSecondsInDay()
+    public function getSecondsInDay()
     {
         if ($this->change)
             $this->_calc();
@@ -184,30 +184,30 @@ class Date
     }
 
     // return Unix timestamp (seconds since epoch )
-    function getTimestamp()
+    public function getTimestamp()
     {
         if ($this->change)
             $this->_calc();
         return $this->ts;
     }
 
-    function daysInMonth()
+    public function daysInMonth()
     {
         if ($this->change)
             $this->_calc();
         return date("t", $this->ts);
     }
 
-    function daysInYear()
+    public function daysInYear()
     {
         if ($this->change)
             $this->_calc();
         return date("t", $this->ts);
     }
 
-    function DaysTo($date)
+    public function DaysTo($date)
     {
-        if (!is_object($date) || get_class($date) != "date")
+        if (!is_object($date) || $date::class != "date")
             return false;
         $deltats = $date->getTimestamp() - $this->getTimestamp();
         if ($deltats > 0)
@@ -216,44 +216,44 @@ class Date
             return (int)ceil($deltats / SEC_DAY);
     }
 
-    function compareTo($date)
+    public function compareTo($date)
     {
-        if (!is_object($date) || get_class($date) != "date")
+        if (!is_object($date) || $date::class != "date")
             return false;
         return $this->getTimestamp() - $date->getTimestamp();
     }
 
-    function addDays($numdays)
+    public function addDays($numdays)
     {
         $this->D += $numdays;
         $this->_calc();
     }
 
-    function addMonths($num)
+    public function addMonths($num)
     {
         $this->M += $num;
         $this->_calc();
     }
 
-    function addYears($num)
+    public function addYears($num)
     {
         $this->Y += $num;
         $this->_calc();
     }
 
-    function addHours($num)
+    public function addHours($num)
     {
         $this->h += $num;
         $this->_calc();
     }
 
-    function addMinutes($num)
+    public function addMinutes($num)
     {
         $this->m += $num;
         $this->_calc();
     }
 
-    function addSeconds($num)
+    public function addSeconds($num)
     {
         $this->s += $num;
         $this->_calc();
@@ -261,7 +261,7 @@ class Date
 
     /*     * ************************************************** SETTERS *** */
 
-    function setTimestamp($ts)
+    public function setTimestamp($ts)
     {
         // TODO : basic validation
         if (!is_int($ts)) {
@@ -281,7 +281,7 @@ class Date
         unset($a);
     }
 
-    function setDate($Y, $M, $D = 1)
+    public function setDate($Y, $M, $D = 1)
     {
         $this->Y = $Y;
         $this->M = $M;
@@ -289,7 +289,7 @@ class Date
         $this->change = 1;
     }
 
-    function setTime($h, $m, $s = 0)
+    public function setTime($h, $m, $s = 0)
     {
         $this->h = $h;
         $this->m = $m;
@@ -297,50 +297,50 @@ class Date
         $this->change = 1;
     }
 
-    function setHours($val)
+    public function setHours($val)
     {
         $this->h = $val;
         $this->change = 1;
     }
 
-    function setMinutes($val)
+    public function setMinutes($val)
     {
         $this->m = $val;
         $this->change = 1;
     }
 
-    function setSeconds($val)
+    public function setSeconds($val)
     {
         $this->s = $val;
         $this->change = 1;
     }
 
-    function setYear($val)
+    public function setYear($val)
     {
         $this->Y = $val;
         $this->change = 1;
     }
 
-    function setMonth($val)
+    public function setMonth($val)
     {
         $this->M = $val;
         $this->change = 1;
     }
 
-    function setDay($val)
+    public function setDay($val)
     {
         $this->D = $val;
         $this->change = 1;
     }
 
     // setWeekday( [0-6] )
-    function setWeekday($weekday)
+    public function setWeekday($weekday)
     {
         $this->D += ($weekday - $this->weekday);
         $this->change = 1;
     }
 
-    function isValid()
+    public function isValid()
     {
         if (!checkdate($this->M, $this->D, $this->Y))
             return false;
@@ -354,7 +354,7 @@ class Date
     /**
      * @protected
      */
-    function _calc()
+    public function _calc()
     {
         $this->ts = mktime($this->h, $this->m, $this->s, $this->M, $this->D, $this->Y);
         $a = getdate($this->ts);

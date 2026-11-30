@@ -28,23 +28,22 @@ class GenForm
     /**
      * **** variables ****
      */
-    var $table;
-    public $id;
+    public $table;
     public $genInserter;
-    var $table_name; // nom de la table
-    var $nb_field; // nombre de champs de la table
-    var $tab_field; // tableau regroupant le nom, la taille et le type de tout les champs de la table
-    var $tab_default_field; // tableau regroupant la valeur par default de tout les champs de la table
-    var $no_used_fields; // tableau regroupant le nom des champs qui ne sont pas utlis�
-    var $form_method; // methode du formulaire ( POST | GET )
-    var $language; // langue du formulaire
-    var $dateFields = array(); // Liste des champs date pour initialisation du JS
-    var $primary_key;
-    var $neededFields = array();
-    var $multiFields = array();
-    var $separator;
-    var $smallThumbWidth = 200;
-    var $smallThumbHeight = 200;
+    public $table_name; // nom de la table
+    public $nb_field; // nombre de champs de la table
+    public $tab_field; // tableau regroupant le nom, la taille et le type de tout les champs de la table
+    public $tab_default_field; // tableau regroupant la valeur par default de tout les champs de la table
+    public $no_used_fields; // tableau regroupant le nom des champs qui ne sont pas utlis�
+    public $form_method; // methode du formulaire ( POST | GET )
+    public $language; // langue du formulaire
+    public $dateFields = []; // Liste des champs date pour initialisation du JS
+    public $primary_key;
+    public $neededFields = [];
+    public $multiFields = [];
+    public $separator;
+    public $smallThumbWidth = 200;
+    public $smallThumbHeight = 200;
     public $restricted = false;
     public $fieldsDone = 0;
     public $useImageEditor, $useThumbs = false, $thumbWidth, $thumbHeight,
@@ -56,7 +55,7 @@ class GenForm
      *
      * @var genSecurity
      */
-    var $gs;
+    public $gs;
 
     /**
      * **** methodes ****
@@ -66,7 +65,7 @@ class GenForm
     // '_method' contient l'initilisation de 'form_method'
     // 'where_query' contient la clause where pour l'initilisation de 'tab_default_field'
     // 'language' contient la langue du formulaire
-    public function __construct($_name, $_method, $_id, $_row = array())
+    public function __construct($_name, $_method, public $id, $_row = [])
     {
 
         if (isset($_REQUEST['onlyLg'])) {
@@ -115,13 +114,10 @@ class GenForm
 
         if ($onlyData)
             $editMode = 1;
-        // * initialisation de 'table_name' *
-
-        $this->id = $_id;
         $this->editMode = $editMode;
         $this->onlyData = $onlyData;
 
-        $this->cachePK = array();
+        $this->cachePK = [];
 
         $this->pk = $this->primary_key = $this->getPrimaryKey($this->table_name);
 
@@ -202,14 +198,14 @@ class GenForm
      * et créé les FAUX CHAMPS nécessaires
      *
      */
-    function getLgs()
+    public function getLgs()
     {
 
         global $_Gconfig;
 
 
         if (!empty($_SESSION['onlyLg']) && $_SESSION['onlyLg'] != 'ALL') {
-            $this->lgs = array($_SESSION['onlyLg']);
+            $this->lgs = [$_SESSION['onlyLg']];
             return;
         }
 
@@ -250,19 +246,19 @@ class GenForm
         $this->lgs = array_unique($lgs);
     }
 
-    function getTabField($table)
+    public function getTabField($table)
     {
         return getTabField($table);
     }
 
-    function setTabFromRow()
+    public function setTabFromRow()
     {
         $this->tab_default_field = $this->id;
         $this->id = $this->tab_default_field[$this->pk];
     }
 
     // rempli le tableau "tab_default_field" avec un enregistrement de la table
-    function setTabDefaultField($where_query)
+    public function setTabDefaultField($where_query)
     {
 
         $row = getRowFromId($this->table, $this->id);
@@ -283,7 +279,7 @@ class GenForm
     }
 
     // initialise le tableau "no_used_fields"
-    function setNoUsedFields($tab)
+    public function setNoUsedFields($tab)
     {
         $this->$no_used_fields = $tab;
     }
@@ -297,7 +293,7 @@ class GenForm
      * @param unknown_type $rel
      * @return unknown
      */
-    function trad($txt, $rel = "")
+    public function trad($txt, $rel = "")
     {
 
         return tradAdmin($txt, $rel, $this->table_name);
@@ -309,7 +305,7 @@ class GenForm
      * @param unknown_type $table
      * @return unknown
      */
-    function getPrimaryKey($table)
+    public function getPrimaryKey($table)
     {
         return getPrimaryKey($table);
     }
@@ -319,7 +315,7 @@ class GenForm
      *
      * @param unknown_type $str
      */
-    function addBuffer($str)
+    public function addBuffer($str)
     {
         if ($str)
             $this->bufferPrint .= $str;
@@ -333,7 +329,7 @@ class GenForm
      *
      * @return unknown
      */
-    function getBuffer()
+    public function getBuffer()
     {
         return $this->bufferPrint;
     }
@@ -345,7 +341,7 @@ class GenForm
      * @param unknown_type $str
      * @return unknown
      */
-    function isImage($str)
+    public function isImage($str)
     {
 
         return isImage($str);
@@ -355,7 +351,7 @@ class GenForm
      * Géneres les onglets de pages
      *
      */
-    function genPages()
+    public function genPages()
     {
         global $tabForms, $formsRep, $form, $_Gconfig;
 
@@ -365,7 +361,7 @@ class GenForm
             foreach ($this->tab_field as $k => $v) {
                 if (strlen($k) > 2 && $k != $this->pk && $k != $_Gconfig['field_date_maj']) {
 
-                    if (isLgField($k) && isDefaultLgField($k, $this->table)) {
+                    if (isLgField($k) && isDefaultLgField($k)) {
                         $this->genlg(getBaseLgField($k));
                     } else if (!isLgField($k)) {
                         $this->gen($k);
@@ -386,7 +382,7 @@ class GenForm
                 }
 
                 if (!is_array($page)) {
-                    $page = array($page);
+                    $page = [$page];
                 }
 
                 foreach ($page as $p) {
@@ -418,7 +414,7 @@ class GenForm
      * @param unknown_type $titre
      * @return unknown
      */
-    function getNomForOrder($titre)
+    public function getNomForOrder($titre)
     {
         return getNomForOrder($titre);
     }
@@ -430,7 +426,7 @@ class GenForm
      * @param unknown_type $row
      * @return unknown
      */
-    function getNomForValue($titre, $row)
+    public function getNomForValue($titre, $row)
     {
         return getNomForValue($titre, $row);
     }
@@ -440,7 +436,7 @@ class GenForm
      *
      * @param unknown_type $idH
      */
-    function genHelpImage($idH, $idt = '')
+    public function genHelpImage($idH, $idt = '')
     {
         if ($this->showHelp) {
             if (tradExists('help_' . $idt) && $idt) {
@@ -460,7 +456,7 @@ class GenForm
      * @param unknown_type $attributs
      * @param unknown_type $preValues
      */
-    function genlg($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = array())
+    public function genlg($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = [])
     {
 
         global $_Gconfig;
@@ -489,7 +485,7 @@ class GenForm
         else if (!$this->onlyData && $fieldError[$name])
             $this->addBuffer('<label class="genform_txt_error label label-important">');
 
-        $this->printLabel($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = array());
+        $this->printLabel($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = []);
 
 
         if (!$this->editMode && count($lgs) > 0) {
@@ -512,7 +508,7 @@ class GenForm
 
             foreach ($lgs as $lg) {
                 $this->addBuffer('<div class="genform_champ lg_' . $lg . ' lgfield lgfield_' . $lg . '" id="lgfield_' . $name . '_' . $lg . '">');
-                $this->genFields($tab_name . '_' . $lg, $fk_table = "", $traduction = "", $attributs = "", $preValues = array());
+                $this->genFields($tab_name . '_' . $lg, $fk_table = "", $traduction = "", $attributs = "", $preValues = []);
                 $this->addBuffer('</div>');
                 /* if ($lg != $lgdef) {
                   $toHide .= '$("#lgfield_' . $name . '_' . $lg . '").hide();';
@@ -538,7 +534,7 @@ class GenForm
             foreach ($lgs as $lg) {
 
                 $this->addBuffer('<div class="genform_champ"><img src="' . ADMIN_URL . 'img/flags/' . $lg . '.gif" alt="' . $lg . '" /> ');
-                $this->genFields($tab_name . '_' . $lg, $fk_table = "", $traduction = "", $attributs = "", $preValues = array());
+                $this->genFields($tab_name . '_' . $lg, $fk_table = "", $traduction = "", $attributs = "", $preValues = []);
                 $this->addBuffer('</div>');
             }
 
@@ -550,14 +546,14 @@ class GenForm
         p($this->getbuffer());
     }
 
-    function printEditTrad($nom)
+    public function printEditTrad($nom)
     {
 
 
         $this->addBuffer(getEditTrad($nom));
     }
 
-    function printLabel($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = array())
+    public function printLabel($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = [])
     {
 
 
@@ -608,7 +604,7 @@ class GenForm
                     $T = $this->trad($name, $tab_name);
 
 
-                $T = str_replace(array('(', ')'), array('<span class="petit">(', ')</span>'), $T);
+                $T = str_replace(['(', ')'], ['<span class="petit">(', ')</span>'], $T);
 
                 $this->addBuffer($T);
             }
@@ -637,7 +633,7 @@ class GenForm
      * @param unknown_type $preValues
      * @return unknown
      */
-    function gen($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = array())
+    public function gen($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = [])
     {
         global $rteFields, $uploadRep, $neededFields, $neededSymbol, $fieldError, $uploadFields, $mailFields, $restrictedMode, $tabForms, $relations, $arbos, $tablerel, $relinv, $previewField, $orderFields, $specialUpload, $editMode, $functionField, $_Gconfig;
 
@@ -720,7 +716,7 @@ class GenForm
      * @param unknown_type $preValues
      * @return unknown
      */
-    function genFields($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = array())
+    public function genFields($tab_name, $fk_table = "", $traduction = "", $attributs = "", $preValues = [])
     {
 
 
@@ -830,7 +826,7 @@ class GenForm
                      * CLEF ETRANGERE
                      */
                     include($gb_obj->getIncludePath('genform.relinv.php', 'admin/genform_modules'));
-                } else if (isset($relations[$this->table_name]) && (@array_key_exists($name, $relations[$this->table_name]) || @array_key_exists(getBaseLgField($name), $relations[$this->table_name]))) {
+                } else if (isset($relations[$this->table_name]) && (@array_key_exists($name, $relations[$this->table_name]) || @array_key_exists((string) getBaseLgField($name), $relations[$this->table_name]))) {
 
                     /**
                      *    Relation simple
@@ -846,7 +842,7 @@ class GenForm
                      * UPLOAD DE FICHIERS
                      */
                     include($gb_obj->getIncludePath('genform.upload.php', 'admin/genform_modules'));
-                } else if (in_array($this->tab_field[$name]->type, array('int', 'smallint', 'tinyint', 'bigint', 'float', 'decimal', 'numeric', 'double'))) {
+                } else if (in_array($this->tab_field[$name]->type, ['int', 'smallint', 'tinyint', 'bigint', 'float', 'decimal', 'numeric', 'double'])) {
 
                     /**
                      * INTEGER
@@ -857,12 +853,12 @@ class GenForm
                      * YEAR
                      */
                     include($gb_obj->getIncludePath('genform.year.php', 'admin/genform_modules'));
-                } else if (in_array($this->tab_field[$name]->type, array('string', 'varchar', 'char'))) { //MODIFIER CAR FLOAT DANS INTEGER S4AFFICHE EN BOOLEEN
+                } else if (in_array($this->tab_field[$name]->type, ['string', 'varchar', 'char'])) { //MODIFIER CAR FLOAT DANS INTEGER S4AFFICHE EN BOOLEEN
                     /**
                      * VARCHAR
                      */
                     include($gb_obj->getIncludePath('genform.varchar.php', 'admin/genform_modules'));
-                } else if (in_array($this->tab_field[$name]->type, array('text', 'blob', 'longtext', 'tinytext', 'mediumtext'))) {
+                } else if (in_array($this->tab_field[$name]->type, ['text', 'blob', 'longtext', 'tinytext', 'mediumtext'])) {
 
                     /**
                      * TEXTAREA
@@ -892,7 +888,7 @@ class GenForm
                      * DECIMAL
                      */
                     include($gb_obj->getIncludePath('genform.enum.php', 'admin/genform_modules'));
-                } else if (substr($this->tab_field[$name]->type, 0, 4) == 'set(') {
+                } else if (str_starts_with($this->tab_field[$name]->type, 'set(')) {
 
                     /**
                      * DECIMAL
@@ -913,7 +909,7 @@ class GenForm
     }
 
     // cree l'entete du formulaire
-    function genHeader()
+    public function genHeader()
     {
         global $page, $fieldError;
         p('<link rel="StyleSheet" href="genform/css/genform.css" type="text/css" />');
@@ -974,7 +970,7 @@ class GenForm
         // p('<div id="genform_allForm">');
     }
 
-    function genHeaderForm()
+    public function genHeaderForm()
     {
         p("<form method='" . $this->form_method . "' name='genform_formulaire' class='' action='' enctype='multipart/form-data' onSubmit='return doSubmitForm();' id='genform_formulaire' >");
 
@@ -1005,7 +1001,7 @@ class GenForm
         $this->genHiddenItem('genform_currentTime', time());
     }
 
-    function str_makerand($minlength, $maxlength, $useupper, $usespecial, $usenumbers)
+    public function str_makerand($minlength, $maxlength, $useupper, $usespecial, $usenumbers)
     {
         /*         * ****************************************
           G��ation de mot de passe al�toire
@@ -1027,7 +1023,7 @@ class GenForm
     }
 
     // cree la fin du formulaire
-    function genFooter($submit_value = "")
+    public function genFooter($submit_value = "")
     {
 
         print ('</div>');
@@ -1050,7 +1046,7 @@ class GenForm
                     $i++;
                 }
             }
-            $_REQUEST["curPage"] = $_REQUEST["curPage"] ? $_REQUEST["curPage"] : 0;
+            $_REQUEST["curPage"] = $_REQUEST["curPage"] ?: 0;
 
             p('$("#genform_navi > ul li:eq(' . $_REQUEST["curPage"] . ') a").tab("show");');
 
@@ -1061,7 +1057,7 @@ class GenForm
         }
     }
 
-    function genFooterForm()
+    public function genFooterForm()
     {
         global $formFooters, $champsRTE;
 
@@ -1073,13 +1069,13 @@ class GenForm
         p("</form>");
     }
 
-    function tradExists($str)
+    public function tradExists($str)
     {
 
         return false;
     }
 
-    function tradOnglet($t, $i)
+    public function tradOnglet($t, $i)
     {
 
         if (!$this->tradExists($t . '_p_' . $i)) {
@@ -1090,7 +1086,7 @@ class GenForm
         }
     }
 
-    function genButtons()
+    public function genButtons()
     {
         global $tabForms, $_Gconfig;
 
@@ -1182,7 +1178,7 @@ class GenForm
         //p( '</tr><tr><td colspan="'.($i+1).'">' );
     }
 
-    function genSubmit($submit_name, $submit_value, $params = "")
+    public function genSubmit($submit_name, $submit_value, $params = "")
     {
         /* Genere un bouton SUBMIT avec les parametres */
         if (!strstr($params, 'type=')) {
@@ -1192,7 +1188,7 @@ class GenForm
         print"<input " . $params . "  name='" . $submit_name . "' id='" . $submit_name . "' value='" . $submit_value . "' />\n";
     }
 
-    function genButton($submit_name, $submit_value, $params = "")
+    public function genButton($submit_name, $submit_value, $params = "")
     {
         /* Genere un bouton classique */
         if (!strstr($params, 'type=')) {
@@ -1202,7 +1198,7 @@ class GenForm
     }
 
     // cree les champs cache du formulaire
-    function genHiddenItem($name, $hidden_value, $params = "")
+    public function genHiddenItem($name, $hidden_value, $params = "")
     {
         /* Genere un champ caché */
         if (!strstr($params, 'id='))
@@ -1210,7 +1206,7 @@ class GenForm
         print"<input type='hidden' name='" . $name . "' value='" . $hidden_value . "'  " . $params . " />\n";
     }
 
-    function genHiddenField($klef)
+    public function genHiddenField($klef)
     {
         /* Genere un champ cach�a la mode genform */
         //debug($this);
@@ -1219,7 +1215,7 @@ class GenForm
         p("<input type='hidden' name='genform_" . $klef . "' value='" . akev($this->tab_default_field, $klef) . "' />");
     }
 
-    function genInsertButtons($champ)
+    public function genInsertButtons($champ)
     {
 
         if (!$this->genInserter)
@@ -1233,7 +1229,7 @@ class GenForm
 		</div><a onclick="sdisp = gid(\'genform_inserter_' . $champ . '\');if(sdisp.style.display==\'block\')sdisp.style.display=\'none\';else sdisp.style.display=\'block\'">+</a>');
     }
 
-    function genActions()
+    public function genActions()
     {
 
 
@@ -1332,7 +1328,7 @@ class GenForm
         $this->genFooterForm();
     }
 
-    function startFieldset($nom, $open = true)
+    public function startFieldset($nom, $open = true)
     {
 
         if ($this->editMode) {
@@ -1370,7 +1366,7 @@ class GenForm
         echo '<div id="fieldsetd_' . $nom . '" >';
     }
 
-    function endFieldset()
+    public function endFieldset()
     {
         if ($this->editMode) {
             return;

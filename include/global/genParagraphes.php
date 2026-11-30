@@ -29,26 +29,21 @@
 class genParagraphes
 {
 
-    var $paragraphes;
-
-    /**
-     * @var genSite
-     */
-    var $site;
     /**
      * @var genRubrique
      */
-    var $rubrique;
-    var $id = 'paragraphes';
+    public $rubrique;
+    public $id = 'paragraphes';
 
-    function __construct($site, $paragraphes)
+    /**
+     * @param \genSite $site
+     */
+    public function __construct(public $site, public $paragraphes)
     {
-        $this->site = $site;
         $this->rubrique = $this->site->g_rubrique->rObj;
-        $this->paragraphes = $paragraphes;
     }
 
-    function getHtmlParagraphes()
+    public function getHtmlParagraphes()
     {
 
         $curpara = 0;
@@ -168,7 +163,7 @@ class genParagraphes
         return $this->paragraphes;
     }
 
-    function gen()
+    public function gen()
     {
 
         $c = new genCache('para_' . $this->id . '_' . $this->site->getCurId(), strtotime($this->rubrique->row['ocms_date_modif']));

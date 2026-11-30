@@ -6,7 +6,7 @@
 
 
     <?php
-    $css = array(
+    $css = [
 
         ADMIN_FOLDER_NAME . '/css/arbo.css',
         ADMIN_FOLDER_NAME . '/jq/css/bootstrap/jquery-ui-1.8.16.custom.css',
@@ -33,6 +33,13 @@
         ADMIN_FOLDER_NAME . '/plupload/js/plupload.full.min.js'
     );
 
+    global $_Gconfig;
+    if (!empty($_Gconfig['additionalAdminCSS'])) {
+        $css = array_merge($css, $_Gconfig['additionalAdminCSS']);
+    }
+    if (!empty($_Gconfig['additionalAdminJS'])) {
+        $js = array_merge($js, $_Gconfig['additionalAdminJS']);
+    }
 
     $g = new genHeaders(false);
     $g->fCacheFolder = ADMIN_FOLDER_NAME . '/c';

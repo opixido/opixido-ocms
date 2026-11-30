@@ -25,15 +25,12 @@
 class genRte
 {
 
-    var $toolbar;
-
-    public function __construct($toolbar = 'Default', $tabContent = '')
+    public function __construct(public $toolbar = 'Default', $tabContent = '')
     {
-        $this->toolbar = $toolbar;
         $this->tabContent = $tabContent;
     }
 
-    function gen()
+    public function gen()
     {
 
         if (isset($_REQUEST['validRte']) || isset($_REQUEST['validRteClose']) || isset($_REQUEST['validRte_x']) || isset($_REQUEST['validRteClose_x'])) {
@@ -44,15 +41,15 @@ class genRte
             print('<script type="text/javascript">
 			
 			window.opener.document.getElementById("prevrte_' . $_REQUEST['champ'] . '").innerHTML = "' .
-                limitWords(trim(str_replace(array('"', "\n", "\r"), array('\"', " ", " "), (strip_tags($_REQUEST['content'])))), 50) . '";
+                limitWords(trim(str_replace(['"', "\n", "\r"], ['\"', " ", " "], (strip_tags($_REQUEST['content'])))), 50) . '";
 			top.close();
 			
 			</script>');
         } else
-            $this->createRte($content);
+            $this->createRte();
     }
 
-    function createRte()
+    public function createRte()
     {
         print '
 		    <form action="?popup=true&doRte=true" method="post" name="fromRte" id="formRte">
@@ -694,7 +691,7 @@ valid_elements : ""
 		';
     }
 
-    function instanceRte()
+    public function instanceRte()
     {
         /*
           $oFCKeditor = new FCKeditor('rteText') ;
@@ -714,7 +711,7 @@ valid_elements : ""
 		style="position:absolute;top:0;bottom:120px;right:20px;left:0px;" > ' . $text . ' </textarea >');
     }
 
-    function getTextToEdit()
+    public function getTextToEdit()
     {
         if ($_REQUEST['id'] != 'new') {
             /* $sql = 'select ' .$_REQUEST['champ'] .' as text from ' .$_REQUEST['table'] .' where ' .$_REQUEST['pk'] .'=' .$_REQUEST['id'];
@@ -727,16 +724,16 @@ valid_elements : ""
         }
     }
 
-    function validRte()
+    public function validRte()
     {
-        $config = array(
+        $config = [
             'indent' => true,
             'output-xhtml' => 'no',
             'output-html' => 'no',
             'output-xml' => 'no',
             'doctype' => 'omit',
             'show-body-only' => true
-        );
+        ];
 
         // Tidy
 
@@ -750,7 +747,7 @@ valid_elements : ""
          */
         $_REQUEST['content'] = str_replace('target="_blank"', 'onclick="return doblank(this);"', stripslashes($_REQUEST['content']));
 
-        if (strlen(trim(strip_tags($_REQUEST['content']))) > 1 && strpos($_REQUEST['content'], '<p>') === false) {
+        if (strlen(trim(strip_tags($_REQUEST['content']))) > 1 && !str_contains($_REQUEST['content'], '<p>')) {
             $_REQUEST['content'] = '<p>' . $_REQUEST['content'] . '</p>';
         }
 

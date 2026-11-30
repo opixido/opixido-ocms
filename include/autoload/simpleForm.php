@@ -25,7 +25,7 @@
 class simpleForm
 {
 
-    public $badFields = array();
+    public $badFields = [];
     public $form_attr = '';
     private $fieldsetStarted = false;
     public $postLabel = ' : ';
@@ -34,25 +34,26 @@ class simpleForm
     public $maxFileSize = 3000000;
     public $addDivSeparation = TRUE;
     public $simpleformNeeded = NULL;
+    public $needEnd = false;
     public $nbField = 0;
 
     public $divClass = 'container';
     public $fieldClass = '';
-    public $class, $action, $method, $id, $neededSymbol, $defaultField, $fields;
+    public $class, $action, $method, $id, $neededSymbol, $defaultField, $fields, $site;
 
-    function __construct($action = '', $method = 'get', $id = '', $class = false)
+    public function __construct($action = '', $method = 'get', $id = '', $class = false)
     {
 
         $this->class = $class;
         $this->action = $action;
         $this->method = $method;
-        $this->id = $id ? $id : 'form_' . rand(1, 1000);
+        $this->id = $id ?: 'form_' . random_int(1, 1000);
 
         $this->neededSymbol = '<span class="important">*</span>';
 
         $this->simpleformNeeded = t('simpleform_info_needed');
 
-        $this->defaultField = array('type' => 'text', 'value' => '', 'label' => 'Champ Inconnu', 'needed' => false);
+        $this->defaultField = ['type' => 'text', 'value' => '', 'label' => 'Champ Inconnu', 'needed' => false];
 
         $_REQUEST['fromSimpleForm'] = akev($_REQUEST, 'fromSimpleForm') ? $_REQUEST['fromSimpleForm'] : '';
         return $this;
@@ -64,7 +65,7 @@ class simpleForm
      *
      * @return Code HTML du formulaire
      */
-    function gen($needEnd = false)
+    public function gen($needEnd = false)
     {
         $s = '<form id="' . $this->id . '" ' . $this->form_attr . ' class="simpleform ' . $this->class . '" enctype="multipart/form-data" method="' . strtolower($this->method) . '" action="' . $this->action . '">' . "\n";
         reset($this->fields);
@@ -161,6 +162,10 @@ class simpleForm
                             $s .= $this->getRadio($field);
                         }
                         break;
+                    case 'radiom':
+                        $s .= $this->getLabel($field);
+                        $s .= $this->getRadiom($field);
+                        break;
                     case 'captcha':
                         $s .= $this->getLabel($field);
                         $s .= $this->getCaptcha($field);
@@ -203,6 +208,7 @@ class simpleForm
                         break;
 
                     case 'pass_conf':
+                    case 'password_conf':
                         $s .= '<div id="' . $field['name'] . '_1">';
                         $s .= $this->getLabel($field);
                         $s .= $this->getInputText($field);
@@ -237,7 +243,7 @@ class simpleForm
             $s .= '<div class="important need">' . t('simpleform_info_needed') . '</div>';
         }
 
-        $s .= '<div >' . $this->getHidden(array('name' => 'fromSimpleForm', 'value' => '1', 'id' => $this->getNextId())) . '</div>';
+        $s .= '<div >' . $this->getHidden(['name' => 'fromSimpleForm', 'value' => '1', 'id' => $this->getNextId()]) . '</div>';
 
         if ($this->fieldsetStarted) {
             $s .= '</fieldset>';
@@ -248,7 +254,7 @@ class simpleForm
 
         $s .= '
 				<script>
-				document.getElementById("' . $this->id . '").submit = (function(){
+				$("#' . $this->id . '").submit(function(){
 
 					var neededFields  = new Array(0	';
 
@@ -302,7 +308,7 @@ class simpleForm
         return $s;
     }
 
-    function getDate($field)
+    public function getDate($field)
     {
 
         $s = '<input ' . akev($field, 'tag') . '
@@ -317,11 +323,28 @@ class simpleForm
     }
 
     /**
+     * Génère un message d'erreur avec la liste des champs mal remplis
+     *
+     * @return string
+     */
+    public function genErrorMessage()
+    {
+        $html = t('simpleform_error_message') . ' ';
+        $tabErrors = [];
+
+        foreach ($this->badFields as $field) {
+            $tabErrors[] = strtolower($field['label']);
+        }
+
+        return $html . implode(', ', $tabErrors);
+    }
+
+    /**
      * Verifie si tous les champs obligratoires sont correctements renseignes
      *
      * @return boolean
      */
-    function isValid()
+    public function isValid()
     {
 
 
@@ -362,6 +385,13 @@ class simpleForm
                 }
             }
 
+            // Mot de passe avec confirmation
+            if (($field['type'] == 'password_conf' || $field['type'] == 'pass_conf') && !empty($_REQUEST[$field['name'] . '_confirmation']) && ($v != $_REQUEST[$field['name'] . '_confirmation'])) {
+                $this->badFields[$field['name']] = $field;
+            } else if (($field['type'] == 'password_conf' || $field['type'] == 'pass_conf') && $field['needed'] && empty($_REQUEST[$field['name'] . '_confirmation'])) {
+                $this->badFields[$field['name']] = $field;
+            }
+
             if ($field['type'] == 'captcha_question') {
                 if (empty($_REQUEST['captchaq_uniq'])) {
                     $_REQUEST['captchaq_uniq'] = false;
@@ -385,7 +415,7 @@ class simpleForm
      *
      * @return boolean
      */
-    function isSubmited()
+    public function isSubmited()
     {
         if ($_REQUEST['fromSimpleForm'] && $_REQUEST['simpleform_submitted'] == $this->id) {
             return True;
@@ -400,7 +430,7 @@ class simpleForm
      * @param array $field
      * @return string
      */
-    function classError($field)
+    public function classError($field)
     {
 
         if ($this->isSubmited() && array_key_exists($field['name'], $this->badFields)) {
@@ -414,7 +444,7 @@ class simpleForm
      *
      * @param array $field
      */
-    function getSelect($field, $ismultiple = false)
+    public function getSelect($field, $ismultiple = false)
     {
         $s = '' . "\n";
         $multi = false;
@@ -429,10 +459,10 @@ class simpleForm
                      name="' . akev($field, 'name') . '"
                      id="' . akev($field, 'id') . '" >' . "\n";
         if (!akev($field, 'needed')) {
-            $s .= '<option value="">' . (isset($field['unselected']) ? $field['unselected'] : '-------------') . '</option>';
+            $s .= '<option value="">' . ($field['unselected'] ?? '-------------') . '</option>';
         }
         if ($field['selected'] && !is_array($field['selected'])) {
-            $field['selected'] = array($field['selected']);
+            $field['selected'] = [$field['selected']];
         }
 
         if (is_array($field['value'])) {
@@ -440,7 +470,7 @@ class simpleForm
 
                 if (!is_array($value)) {
                     $val = $value;
-                    $value = array();
+                    $value = [];
                     $value['label'] = $val;
                     $value['value'] = $k;
                 }
@@ -468,7 +498,7 @@ class simpleForm
      *
      * @return unknown
      */
-    function getCaptcha($field)
+    public function getCaptcha($field)
     {
 
         if (is_object($GLOBALS['site']->plugins['captcha'])) {
@@ -493,12 +523,12 @@ class simpleForm
      *
      * @param unknown_type $field
      */
-    function getCaptchaQuestion($field)
+    public function getCaptchaQuestion($field)
     {
 
-        $chiffre1 = rand(1, 10);
-        $chiffre2 = rand(1, 10);
-        $unique = time() . rand(0, 1000);
+        $chiffre1 = random_int(1, 10);
+        $chiffre2 = random_int(1, 10);
+        $unique = time() . random_int(0, 1000);
         $_SESSION['captchaQuestion'][$unique] = $chiffre1 + $chiffre2;
 
         $html = '<span class="captcha_q '.$this->classError($field).'">' . t('simpleform_captchaq') . '
@@ -517,7 +547,7 @@ class simpleForm
      *
      * @param array $field
      */
-    function getFieldset($field)
+    public function getFieldset($field)
     {
         $html = '';
         /* if ($this->fieldsetStarted) {
@@ -539,12 +569,12 @@ class simpleForm
      * @param array $field Tableau du champ
      * @return Code HTML du input
      */
-    function getInputText($field)
+    public function getInputText($field)
     {
         $r = akev($field, 'type') == 'email' ? 'rel="email"' : '';
         if (akev($field, 'type') == 'email' || akev($field, 'type') == 'email_conf')
             $ty = 'email';
-        else if (akev($field, 'type') == 'password' || akev($field, 'type') == 'pass_conf')
+        else if (akev($field, 'type') == 'password' || akev($field, 'type') == 'pass_conf' || akev($field, 'type') == 'password_conf')
             $ty = 'password';
         else if (akev($field, 'type'))
             $ty = akev($field, 'type');
@@ -562,7 +592,7 @@ class simpleForm
      * @param array $field Tableau du champ
      * @return Code HTML du input
      */
-    function getCheckbox($field)
+    public function getCheckbox($field)
     {
         $s = '<div class="checkbox" id="' . $field['id'] . '">' . "\n";
 
@@ -581,7 +611,7 @@ class simpleForm
         }
 
         if ($field['selected'] && !is_array($field['selected'])) {
-            $field['selected'] = array($field['selected']);
+            $field['selected'] = [$field['selected']];
         }
         if ($field['tag']) {
             $tag = $field['tag'];
@@ -591,7 +621,7 @@ class simpleForm
         foreach ($field['value'] as $value) {
             if (!is_array($value)) {
                 $val = $value;
-                $value = array();
+                $value = [];
                 $value['label'] = $val;
                 $value['value'] = $val;
             }
@@ -609,7 +639,7 @@ class simpleForm
         return $s;
     }
 
-    function getFile($field)
+    public function getFile($field)
     {
 
         $s = '<input type="hidden" name="MAX_FILE_SIZE" value="' . $this->maxFileSize . '" />
@@ -624,16 +654,53 @@ class simpleForm
      * @param array $field Tableau du champ
      * @return Code HTML du input
      */
-    function getRadio($field)
+    public function getRadio($field)
     {
 
         $disabled = ($field ['disabled']) ? 'disabled="disabled"' : '';
 
-        $checked = ($field ['selected'] === array('checked')) ? 'checked="checked"' : '';
+        $checked = ($field ['selected'] === ['checked']) ? 'checked="checked"' : '';
 
         $s = '<input ' . akev($field, 'tag') . ' class="radio_input ' . $this->classError($field) . $this->fieldClass . '"
                     type="radio" name="' . $field['name'] . '" id="' . $field['id'] . '"
                     value=' . alt($field['value']) . ' ' . $disabled . ' ' . $checked . ' />' . "\n";
+
+        return $s;
+    }
+
+    /**
+     * Génère un champ composé de plusieurs boutons radio
+     *
+     * @param array $field
+     * @return string
+     */
+    public function getRadiom($field)
+    {
+        $s = '<div class="radiom_options">';
+
+        if (!is_array($field['value'])) {
+            return '';
+        }
+
+        $selected = $field['selected'];
+        if (is_array($selected)) {
+            $selected = count($selected) ? reset($selected) : null;
+        }
+
+        foreach ($field['value'] as $option) {
+            $id = $field['id'] . '_' . $option['value'];
+            $checked = ($option['value'] == $selected) ? 'checked="checked"' : '';
+
+            if ($this->radioBeforeLabel == false) {
+                $s .= '<label for="' . $id . '" class="radio_label">' . $option['label'] . '</label>';
+                $s .= '<input class="radio_input ' . $this->classError($field) . $this->fieldClass . '" type="radio" name="' . $field['name'] . '" id="' . $id . '" value=' . alt($option['value']) . ' ' . $checked . ' />' . "\n";
+            } else {
+                $s .= '<input class="radio_input ' . $this->classError($field) . $this->fieldClass . '" type="radio" name="' . $field['name'] . '" id="' . $id . '" value=' . alt($option['value']) . ' ' . $checked . ' />' . "\n";
+                $s .= '<label for="' . $id . '" class="radio_label">' . $option['label'] . '</label>';
+            }
+        }
+
+        $s .= '<span class="clearer"></span></div>';
 
         return $s;
     }
@@ -644,7 +711,7 @@ class simpleForm
      * @param array $field Tableau du champ
      * @return Code HTML du input
      */
-    function getPassword($field)
+    public function getPassword($field)
     {
 
         $s = '<input  ' . akev($field, 'tag') . ' class="password" autocomplete="off" ' . $this->classError($field) . ' type="password" name="' . $field['name'] . '" id="' . $field['id'] . '" />' . "\n";
@@ -658,7 +725,7 @@ class simpleForm
      * @param array $field Tableau du champ
      * @return Code HTML du textarea
      */
-    function getTextArea($field)
+    public function getTextArea($field)
     {
 
         $s = '<textarea   ' . akev($field, 'tag') . ' rows="5" cols="20"
@@ -675,7 +742,7 @@ class simpleForm
      * @param array $field Tableau du champ
      * @return Code HTML du wysiwyg
      */
-    function getWysiwyg($field)
+    public function getWysiwyg($field)
     {
 
         $s = '<textarea   ' . akev($field, 'tag') . '
@@ -698,7 +765,7 @@ class simpleForm
      * @param unknown_type $field
      * @return unknown
      */
-    function getSubmit($field)
+    public function getSubmit($field)
     {
 
         if ($this->submitAsImage && function_exists('getImgText')) {
@@ -717,7 +784,7 @@ class simpleForm
      * @param unknown_type $field
      * @return unknown
      */
-    function getSubmitImage($field)
+    public function getSubmitImage($field)
     {
 
         $s = '<input  ' . akev($field, 'tag') . ' class="submitimage" type="image" name="' . $field['name'] . '" id="' . $field['id'] . '" value=' . alt($field['label']) . ' src=' . alt($field['value']) . ' />' . "\n";
@@ -731,7 +798,7 @@ class simpleForm
      * @param array $field Tableau du champ
      * @return Code HTML du hidden
      */
-    function getHidden($field)
+    public function getHidden($field)
     {
         $s = '<input  ' . akev($field, 'tag') . ' class="hidden" type="hidden" name="' . $field['name'] . '" id="' . $field['id'] . '" value=' . alt($field['value']) . ' />' . "\n";
         return $s;
@@ -743,7 +810,7 @@ class simpleForm
      * @param array $field Tableau du champ
      * @return Code HTML du label
      */
-    function getLabel($field)
+    public function getLabel($field)
     {
         $s = '';
         if (strlen($field['label'])) {
@@ -760,7 +827,7 @@ class simpleForm
      * @param array $infos Doit etre un array avec les clef suivantes :
      *                type,value,label,name,id,needed
      */
-    function addfield($infos)
+    public function addfield($infos)
     {
         if (!$infos['id'] || !strlen($infos['id'])) {
 
@@ -780,7 +847,7 @@ class simpleForm
      * @param mixed $id Identifiant pour javascript/css
      * @param boolean $needed Champ obligatoire ?
      */
-    function add($type = 'text', $value = '', $label = '', $name = '', $id = false, $needed = false, $selected = array(), $disabled = false, $tag = '')
+    public function add($type = 'text', $value = '', $label = '', $name = '', $id = false, $needed = false, $selected = [], $disabled = false, $tag = '')
     {
         if (!$id || !strlen($id)) {
             $id = $this->getNextId();
@@ -793,7 +860,7 @@ class simpleForm
             $name = 'captcha_code';
         }
         if (is_array($value) && !empty($_REQUEST[$name]) && !is_array($_REQUEST[$name]) && !$selected) {
-            $selected = array($_REQUEST[$name]);
+            $selected = [$_REQUEST[$name]];
         }
         if (is_array($value) && !empty($_REQUEST[$name]) && is_array($_REQUEST[$name]) && !$selected) {
             $selected = $_REQUEST[$name];
@@ -803,7 +870,7 @@ class simpleForm
             $tag .= ' required="required" ';
         }
 
-        $this->fields[$id] = array(
+        $this->fields[$id] = [
             'type' => $type,
             'value' => $value,
             'label' => $label,
@@ -812,7 +879,7 @@ class simpleForm
             'needed' => $needed,
             'selected' => $selected,
             'disabled' => $disabled,
-            'tag' => $tag);
+            'tag' => $tag];
 
         return $this;
     }
@@ -821,7 +888,7 @@ class simpleForm
      * Pour les champs sans ID="" on en créé un automatiquement
      *
      */
-    function getNextId()
+    public function getNextId()
     {
 
         $this->nbField++;

@@ -3,11 +3,11 @@
 class genSearchV2
 {
 
-    var $nbperpage = 20;
-    var $lstart = 0;
-    var $isExportResults = false;
-    var $isExportAdvancedResults = false;
-    var $full_custom_fields_request;
+    public $nbperpage = 20;
+    public $lstart = 0;
+    public $isExportResults = false;
+    public $isExportAdvancedResults = false;
+    public $full_custom_fields_request;
     public $relOne;
     public $relOneFk;
     public $searchField;
@@ -27,7 +27,7 @@ class genSearchV2
 
 
         $this->lstart = empty($_REQUEST['page']) ? 0 : ($_REQUEST['page'] - 1) * $this->nbperpage;
-        $this->full_custom_fields_request = array();
+        $this->full_custom_fields_request = [];
         // -- constantes de validation de gestion des exports sous csv
 
         $this->searchField = akev($searchField, $this->table);
@@ -53,7 +53,7 @@ class genSearchV2
      * Affiche le SELECT et le moteur de recherche simple
      *
      */
-    function printAll()
+    public function printAll()
     {
 
 
@@ -198,12 +198,12 @@ class genSearchV2
                 // Recuperation des arguments des champs personnalisés de la recherche avancée
                 foreach ($_REQUEST as $k => $v) {
                     //print_r($k);
-                    $key_id = (strpos($k, 'cf_') === 0) ? $k : '';
+                    $key_id = (str_starts_with($k, 'cf_')) ? $k : '';
                     if (array_key_exists($key_id, $_REQUEST)) {
                         // le contenu du champs personnalisé est complété
                         if (!empty($_REQUEST[$k]) || $_REQUEST[$k] === "0") {
                             $this->fullRealFields[str_replace('cf_', '', $k)] = $v;
-                            $this->full_custom_fields_request[$k] = array();
+                            $this->full_custom_fields_request[$k] = [];
                             // si c'est un tableau
                             if (is_array($_REQUEST[$k])) {
                                 // on parcourt le tableau
@@ -246,7 +246,7 @@ class genSearchV2
         p('</div></div>');
     }
 
-    function getSimpleSearchForm()
+    public function getSimpleSearchForm()
     {
 
 
@@ -274,7 +274,7 @@ class genSearchV2
         p('</div>');
     }
 
-    function getSelect()
+    public function getSelect()
     {
 
         return;
@@ -320,7 +320,7 @@ class genSearchV2
         $this->getSimpleSearchForm();
     }
 
-    function getFullSearchForm()
+    public function getFullSearchForm()
     {
 
         global $relations, $tablerel, $tabForms, $gs_obj;
@@ -499,7 +499,7 @@ class genSearchV2
                                 p('<option ' . $sel . ' value="' . $rowe . '">' . t('enum_' . $rowe) . '</option>');
                             }
                             p('</select></div>');
-                        } else if (substr($type, 0, 3) == 'set') {
+                        } else if (str_starts_with($type, 'set')) {
                             p('<div><label class=""> ' . t($k) . '</label>');
                             $values = parseSetValues($type);
 
@@ -550,7 +550,7 @@ class genSearchV2
         p('</div>');
     }
 
-    function printRes($res)
+    public function printRes($res)
     {
 
         /*
@@ -578,7 +578,7 @@ class genSearchV2
         else if (!empty($tabForms[$table]['titre']))
             $tablo = $tabForms[$table]['titre'];
         else
-            $tablo = array();
+            $tablo = [];
 
 
         /**
@@ -877,7 +877,7 @@ class genSearchV2
      * @param unknown_type $row
      * @return unknown
      */
-    function getActions($row)
+    public function getActions($row)
     {
 
         $table = $this->table;
@@ -930,7 +930,7 @@ class genSearchV2
         return $r;
     }
 
-    function getTableActions()
+    public function getTableActions()
     {
 
     }
@@ -942,7 +942,7 @@ class genSearchV2
      * @param string $clauseSql
      * @return array liste de résultats MySQL
      */
-    function doFullSearch($searchTxt = '', $clauseSql = '', $onlyEditable = true)
+    public function doFullSearch($searchTxt = '', $clauseSql = '', $onlyEditable = true)
     {
 
         global $relations, $tablerel, $_Gconfig, $tabForms;
@@ -950,7 +950,7 @@ class genSearchV2
         /*
          * Create query for full relational search
          */
-        $searchTxt = $searchTxt ? $searchTxt : akev($_REQUEST, 'searchTxt');
+        $searchTxt = $searchTxt ?: akev($_REQUEST, 'searchTxt');
 
 
         $table = $this->table;
@@ -1113,7 +1113,7 @@ class genSearchV2
         }
 
 
-        $full_fields_request = array();
+        $full_fields_request = [];
         $isCustomPageFullSearch = false;
 
 
@@ -1179,13 +1179,13 @@ class genSearchV2
                 /**
                  * It's a date/time field
                  */
-                $tabdate = array('inf' => '<', 'eg' => 'LIKE', 'sup' => '>');
+                $tabdate = ['inf' => '<', 'eg' => 'LIKE', 'sup' => '>'];
                 if (empty($_REQUEST[$k . '_type'])) {
                     $wheresql .= " AND " . $k . " LIKE '" . $v . "%' " . "\n";
                 } else {
                     $wheresql .= " AND " . $k . " " . $tabdate[$_REQUEST[$k . '_type']] . " '" . $v . "' " . "\n";
                 }
-            } else if (isset($tabs[$k]) && ($tabs[$k]->type == 'enum' || substr($tabs[$k]->type, 0, 3) == 'set')) {
+            } else if (isset($tabs[$k]) && ($tabs[$k]->type == 'enum' || str_starts_with($tabs[$k]->type, 'set'))) {
 
                 /**
                  * It's an enum field
@@ -1271,7 +1271,7 @@ class genSearchV2
      * Recherche simple sur les champs textuels
      *
      */
-    function doSimpleSearch()
+    public function doSimpleSearch()
     {
 
         global $searchField, $relations, $tablerel, $_Gconfig, $tabForms;
@@ -1455,7 +1455,7 @@ class genSearchV2
      * @param unknown_type $res
      *
      */
-    function exportRes($res, $typeResult)
+    public function exportRes($res, $typeResult)
     {
 
         // si export basique
@@ -1483,7 +1483,7 @@ class genSearchV2
         header("Content-Disposition: attachment;filename={$filename}");
         header("Content-Transfer-Encoding: binary");
 
-        $champs = isset($tabForms[$this->table]['exportFields']) ? $tabForms[$this->table]['exportFields'] : $tabForms[$this->table]['titre'];
+        $champs = $tabForms[$this->table]['exportFields'] ?? $tabForms[$this->table]['titre'];
 
         foreach ($res as $row) {
 
@@ -1502,16 +1502,16 @@ class genSearchV2
         /**
          * On décode l'utf8 pour que le fichier de sortie soit lisible dans excel
          */
-        echo(utf8_decode($csv));
+        echo(mb_convert_encoding($csv, 'ISO-8859-1'));
         ob_end_flush();
 
         die();
     }
 
-    function csvenc($str)
+    public function csvenc($str)
     {
 
-        return str_replace(array(";", "\n", "\r"), array(":", " ", " "), $str);
+        return str_replace([";", "\n", "\r"], [":", " ", " "], $str);
     }
 
 }

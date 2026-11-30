@@ -36,12 +36,12 @@
 class ParseMaster {
 
     // used to determine nesting levels
-    var $GROUPS = "~\\(~";
-    var $SUB_REPLACE = '~\\$~';
-    var $INDEXED = '~^\\$\\d+$~';
-    var $ESCAPE = "~\\\\.~";
-    var $QUOTE = "~'~";
-    var $DELETED = "~\\x01[^\\x01]*\\x01~";
+    public $GROUPS = "~\\(~";
+    public $SUB_REPLACE = '~\\$~';
+    public $INDEXED = '~^\\$\\d+$~';
+    public $ESCAPE = "~\\\\.~";
+    public $QUOTE = "~'~";
+    public $DELETED = "~\\x01[^\\x01]*\\x01~";
 
     /// <summary>
     /// Delegate to call when a regular expression is found.
@@ -54,10 +54,10 @@ class ParseMaster {
         return "\x01" . $match[$offset] . "\x01";
     }
 
-    var $ignoreCase = false;
-    var $escapeChar = '\0';
-    private $patterns = array();
-    private $escaped = array();
+    public $ignoreCase = false;
+    public $escapeChar = '\0';
+    private $patterns = [];
+    private $escaped = [];
     private $unescapeIndex = 0;
 
     /// <summary>
@@ -68,7 +68,7 @@ class ParseMaster {
     public function Add($expression, $replacement = '') {
         if (is_string($replacement)) {
             if ($replacement == '') {
-                $this->_add($expression, array(&$this, 'DELETE'));
+                $this->_add($expression, $this->DELETE(...));
             }
             $this->_add($expression, $replacement);
         } elseif (is_array($replacement)) {
@@ -81,14 +81,14 @@ class ParseMaster {
         //long way for debugging
         $input = $this->escape($input);
         $patterns = $this->getPatterns();
-        $input = preg_replace_callback($patterns, array(&$this, 'replacement'), $input);
+        $input = preg_replace_callback($patterns, $this->replacement(...), $input);
         $input = $this->unescape($input);
         $input = preg_replace($this->DELETED, '', $input);
         return $input;
     }
 
     private function _add($expression, $replacement) {
-        $pattern = array();
+        $pattern = [];
         $pattern['expression'] = $expression;
         $pattern['replacement'] = $replacement;
 
@@ -171,7 +171,7 @@ class ParseMaster {
             return $str;
         }
         $escaping = "~\\\\(.)~";
-        return preg_replace_callback($escaping, array(&$this, 'escapeMatch'), $str);
+        return preg_replace_callback($escaping, $this->escapeMatch(...), $str);
     }
 
     private function escapeMatch($match) {
@@ -187,7 +187,7 @@ class ParseMaster {
             return $str;
         }
         $unescaping = "~\\" . $this->escapeChar . '~';
-        return preg_replace_callback($unescaping, array(&$this, 'unescapeMatch'), $str);
+        return preg_replace_callback($unescaping, $this->unescapeMatch(...), $str);
     }
 
     private function unescapeMatch($match) {

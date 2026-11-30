@@ -27,7 +27,7 @@ class genControlPanel
 
     public $tpl_cp, $UserBlocks, $UserLines;
 
-    function __construct($admin = false)
+    public function __construct($admin = false)
     {
 
 
@@ -74,7 +74,7 @@ class genControlPanel
 
         $res = DoSql($sql);
         $tables = array_merge($_Gconfig['bigMenus'], $_Gconfig['adminMenus']);
-        $tables = call_user_func_array('array_merge', array_values($tables));
+        $tables = call_user_func_array(array_merge(...), array_values($tables));
 
         $h = '<ul class="nav nav-list"><li class="nav-header">' . ta('lastActions') . '</li>';
         if ($res->NumRows() == 0) {
@@ -92,7 +92,7 @@ class genControlPanel
         return $h;
     }
 
-    function globalAction()
+    public function globalAction()
     {
 
         global $_Gconfig, $gs_obj;
@@ -112,7 +112,7 @@ class genControlPanel
         return true;
     }
 
-    function userAction()
+    public function userAction()
     {
         global $_Gconfig, $gs_obj;
         $action = akev($_REQUEST, 'userAction');
@@ -129,7 +129,7 @@ class genControlPanel
         return true;
     }
 
-    function getGlobalActions()
+    public function getGlobalActions()
     {
         global $_Gconfig, $gs_obj;
 

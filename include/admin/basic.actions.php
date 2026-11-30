@@ -22,7 +22,7 @@
 # @package ocms
 #
 
-function s_admin_update($id, $row = array())
+function s_admin_update($id, $row = [])
 {
     $sql = 'DELETE FROM s_admin_rows WHERE fk_admin_id = "' . $id . '"';
     DoSql($sql);
@@ -92,11 +92,11 @@ function changeTranslations()
         $sf = new simpleForm('', 'post');
         $sf->add('text', '', 'Langue : (code sur deux lettres)', 'translationName');
 
-        $sf->add('select', array(
-            array('label' => 'Ajouter', 'value' => 'add'),
-            array('label' => 'Supprimer', 'value' => 'del'),
-            array('label' => 'Remplacer par', 'value' => 'replace')
-        ), 'Action : ', 'translationAction', '', true);
+        $sf->add('select', [
+            ['label' => 'Ajouter', 'value' => 'add'],
+            ['label' => 'Supprimer', 'value' => 'del'],
+            ['label' => 'Remplacer par', 'value' => 'replace']
+        ], 'Action : ', 'translationAction', '', true);
 
         $sf->add('text', '', 'Nouvelle langue : (code sur deux lettres)', 'translationNewName');
         $sf->add('hidden', 'changeTranslations', '', 'globalAction');
@@ -134,12 +134,12 @@ function changeTranslations()
     } else {
         doTranslations($_POST['translationName'], $_POST['translationAction'], $_POST['translationNewName']);
     }
-    $_SESSION['cache_tabfield'] = array();
+    $_SESSION['cache_tabfield'] = [];
 }
 
 function doTranslations($lg, $action = 'add', $newLg = false)
 {
-    $_SESSION['cache'] = array();
+    $_SESSION['cache'] = [];
 
     $tables = GetTables();
     foreach ($tables as $table) {
@@ -214,7 +214,7 @@ function doTranslations($lg, $action = 'add', $newLg = false)
         }
     }
 
-    $_SESSION['cache'] = array();
+    $_SESSION['cache'] = [];
 }
 
 function recheckTranslations()
@@ -234,7 +234,7 @@ function recheckTranslations()
 function encodePasswords()
 {
 
-    $crypto = new crypto(crypto_cipher, crypto_mode, crypto_key);
+    $crypto = new crypto(crypto_cipher, crypto_mode, \CRYPTO_KEY);
     $crypto2 = new crypto('saferplus', crypto_mode, 'fdfsdfsd');
     $sql = 'SELECT * FROM s_admin';
     $res = GetAll($sql);
@@ -386,7 +386,7 @@ function rm($fileglob)
     if (is_string($fileglob)) {
         if (is_file($fileglob)) {
             $name = basename($fileglob);
-            if (substr($name, 0, 1) == '.') {
+            if (str_starts_with($name, '.')) {
                 return false;
             }
             return unlink($fileglob);
@@ -402,13 +402,13 @@ function rm($fileglob)
                 trigger_error(sprintf('No files match supplied glob %s', $fileglob), E_USER_WARNING);
                 return false;
             }
-            $rcs = array_map('rm', $matching);
+            $rcs = array_map(rm(...), $matching);
             if (in_array(false, $rcs)) {
                 return false;
             }
         }
     } else if (is_array($fileglob)) {
-        $rcs = array_map('rm', $fileglob);
+        $rcs = array_map(rm(...), $fileglob);
         if (in_array(false, $rcs)) {
             return false;
         }

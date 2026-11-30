@@ -33,7 +33,7 @@ class genLocks
         $this->gs = &$gs_obj;
     }
 
-    public function setLock($table, $id, $row = array())
+    public function setLock($table, $id, $row = [])
     {
 
 
@@ -58,7 +58,7 @@ class genLocks
         return TrySql($sql);
     }
 
-    public function unsetLock($table, $id, $row = array())
+    public function unsetLock($table, $id, $row = [])
     {
         //return true;
         if ($id == 'new')
@@ -90,7 +90,7 @@ class genLocks
         return DoSql($sql, 'Suppression des locks');
     }
 
-    public function getLock($table, $id, $row = array())
+    public function getLock($table, $id, $row = [])
     {
         //return false;
         $this->table = $table;

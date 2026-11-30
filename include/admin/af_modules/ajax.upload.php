@@ -26,7 +26,7 @@ class ajaxUpload {
 
     public $af, $champ, $row, $table, $id, $champ_id;
 
-    function __construct($af, $champ) {
+    public function __construct($af, $champ) {
 
         $this->af = $af;
         $this->champ = $champ;
@@ -37,7 +37,7 @@ class ajaxUpload {
         $this->champ_id = $this->table . '_' . $champ . '_' . $this->id;
     }
 
-    function gen() {
+    public function gen() {
         $name = $this->champ . '_' . $this->id;
         $gf = $this->getCurrent();
 
@@ -120,7 +120,7 @@ class ajaxUpload {
      *
      * @return genfile
      */
-    function getCurrent() {
+    public function getCurrent() {
 
         $gf = new genFile($this->table, $this->champ, $this->id, $this->row);
         return $gf;

@@ -1,12 +1,12 @@
 <div id="rubrique_base_image">
 
-	<? if($this->get('lien_image')) { ?>
+	<?php if($this->get('lien_image')) { ?>
 		<a href="<?=$this->get('lien_image');?>" onclick="return doblank(this)">
 			<img src="<?=$this->get('url_image');?>" alt="<?=$this->get('titre_image');?>" />
 		</a>
-	<? } else { ?>
+	<?php } else { ?>
 		<img src="<?=$this->get('url_image');?>" alt="<?=$this->get('titre_image');?>" />
-	<? } ?>		
+	<?php } ?>		
 	
 	<div><?=$this->get('titre_image');?> </div>
 	

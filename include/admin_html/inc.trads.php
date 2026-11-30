@@ -1,7 +1,7 @@
 <?
 global $trads,$_trads;
 
-$trads = array();
+$trads = [];
 
 $trads['search_id'] = 'Rechercher sur un identifiant : ';
 $trads['search_txt'] = 'Extrait de texte à rechercher ';

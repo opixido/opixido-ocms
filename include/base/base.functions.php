@@ -23,7 +23,7 @@
 #
 
 
-$GLOBALS['isWindows'] = array_key_exists('OS', $_SERVER) && strpos(strtolower($_SERVER['OS']), 'windows') !== false ? true : false;
+$GLOBALS['isWindows'] = array_key_exists('OS', $_SERVER) && str_contains(strtolower($_SERVER['OS']), 'windows') ? true : false;
 //$_SESSION['lg'] = ake('lg',$_REQUEST) ? $_REQUEST['lg'] : (ake('lg',$_SESSION) ? $_SESSION['lg'] : 'fr');
 
 /*
@@ -41,7 +41,7 @@ $GLOBALS['nbCacheTotal'] = 0;
  */
 function getmicrotime()
 {
-    list($usec, $sec) = explode(" ", microtime());
+    [$usec, $sec] = explode(" ", microtime());
     return ((float)$usec + (float)$sec);
 }
 
@@ -94,7 +94,7 @@ function autoConfig($table)
      * Le titre est le second champ de la table
      */
     $label = next($fields);
-    $tabForms[$table]['titre'] = array(fieldWithoutLg($label->name));
+    $tabForms[$table]['titre'] = [fieldWithoutLg($label->name)];
     return;
 
     /**
@@ -111,7 +111,7 @@ function autoConfig($table)
      */
     foreach ($fields as $k => $v) {
 
-        if (substr($k, 0, 3) == 'fk_') {
+        if (str_starts_with($k, 'fk_')) {
             $distTable = $prefixe . '_' . substr($k, 3, -3);
             if (in_array($distTable, $tables)) {
                 $relations[$table][$k] = $distTable;
@@ -141,14 +141,14 @@ function autoConfig($table)
                 }
 
 
-                $tablerel[$v] = array($myfk => $table, $distField => $distTable);
+                $tablerel[$v] = [$myfk => $table, $distField => $distTable];
                 autoConfig($distTable);
 
                 /**
                  * Table Relinv
                  */
             } else {
-                $relinv[$table]['RELINV_' . $v] = array($v, $myfk);
+                $relinv[$table]['RELINV_' . $v] = [$v, $myfk];
             }
         }
     }
@@ -175,21 +175,21 @@ function error($str)
  * @param array $row
  * @return string
  */
-function getImg($table, $champ, $id, $row = array())
+function getImg($table, $champ, $id, $row = [])
 {
 
     $f = new GenFile($table, $champ, $id, $row);
     return $f->getWeburl();
 }
 
-function getThumb($table, $champ, $id, $row = array(), $w = 200, $h = 200)
+function getThumb($table, $champ, $id, $row = [], $w = 200, $h = 200)
 {
 
     $f = new GenFile($table, $champ, $id, $row);
     return $f->getThumbUrl($w, $h);
 }
 
-function getCrop($table, $champ, $id, $row = array(), $w = 200, $h = 200)
+function getCrop($table, $champ, $id, $row = [], $w = 200, $h = 200)
 {
 
     $f = new GenFile($table, $champ, $id, $row);
@@ -334,7 +334,7 @@ function systemToNiceName($str)
     $ext = substr($str, strrpos($str, '.') + 1, strlen($str));
     $str = substr($str, 0, strrpos($str, '.'));
 
-    $str = ucfirst(str_replace(array(' ', '_', '.'), array(' ', ' ', ' '), $str));
+    $str = ucfirst(str_replace([' ', '_', '.'], [' ', ' ', ' '], $str));
 
     return $str . ' [' . strtoupper($ext) . ']';
 }
@@ -647,14 +647,14 @@ function nicedate_interval($date1, $date2 = '', $separator = '/', $pre = '', $po
     @setlocale(LC_ALL, $GLOBALS['CURLOCALE']);
 
     if ($date1 == $date2 || $date2 == '0000-00-00' || $date2 == '' || $date2 == '0000-00-00 00:00:00') {
-        return t('le') . ' ' . $pre . nicetextdate($date1, true, $separator) . $post;
+        return t('le') . ' ' . $pre . nicetextdate($date1, true) . $post;
     } elseif ($d_deb[1] == $d_fin[1] && $d_deb[0] == $d_fin[0]) {
         if ($d_deb[2] == "01") {
             $d_deb[2] = '1er';
         }
         //setLocale(LC_TIME, $lglocale);
         //return t('du').' ' .$d_deb[2] .' '.t('au').' ' .$d_fin[2] .' ' .(ucfirst(strftime("%B", strtotime($date1)))) .' ' .$d_deb[0];
-        return t('du') . ' ' . $pre . $d_deb[2] . $post . ' ' . t('au') . ' ' . $pre . nicetextdate($date2, false, $separator) . $post;
+        return t('du') . ' ' . $pre . $d_deb[2] . $post . ' ' . t('au') . ' ' . $pre . nicetextdate($date2, false) . $post;
     } else {
         return t('du') . ' ' . $pre . nicedate($date1, true, $separator) . $post . ' ' . t('au') . ' ' . $pre . nicedate($date2, true, $separator) . $post;
     }
@@ -695,7 +695,7 @@ function nicedate_str($date, $showYear = 1)
 
 
     if ($GLOBALS['isWindows']) {
-        $s = utf8_encode($s);
+        $s = mb_convert_encoding($s, 'UTF-8', 'ISO-8859-1');
     }
 
     return $s;
@@ -803,7 +803,7 @@ function debug()
 function SplitGabaritParams($params)
 {
     $a = explode(',', $params);
-    $para = array();
+    $para = [];
     foreach ($a as $p) {
         $pa = explode('=', $p);
         $para[$pa[0]] = $pa[1];
@@ -824,7 +824,7 @@ function altify($str)
     if (!$str) {
         return '';
     }
-    return str_replace(array('"', "'"), array("&quot;", "&#39;"), (strip_tags($str)));
+    return str_replace(['"', "'"], ["&quot;", "&#39;"], (strip_tags($str)));
 }
 
 /**
@@ -866,7 +866,7 @@ function debugEnd()
     if ($_Gconfig['debugSql']) {
         global $h_sqls, $h_sqlsI;
         $t = getmicrotime() - $GLOBALS['curSQLStart'];
-        $h_sqls[] = array('sql' => $GLOBALS['curSQL'], 'time' => ($t), 'profile' => $GLOBALS['curProfile']);
+        $h_sqls[] = ['sql' => $GLOBALS['curSQL'], 'time' => ($t), 'profile' => $GLOBALS['curProfile']];
         $t = str_replace('0,0', '', $t);
         $t = (int)substr($t, 0, 8);
         $h_sqlsI[$t] = $GLOBALS['curSQL'];
@@ -883,12 +883,12 @@ function debugEnd()
  */
 function pretty_bytes($bytes, $precision = 1)
 {
-    $suffix = array('<abbr title="octets">oct</abbr>', '<abbr title="Kilo octets">K.o.</abbr>', '<abbr title="Mega octets">M.o.</abbr>', '<abbr title="Giga octets">G.o.</abbr>');
+    $suffix = ['<abbr title="octets">oct</abbr>', '<abbr title="Kilo octets">K.o.</abbr>', '<abbr title="Mega octets">M.o.</abbr>', '<abbr title="Giga octets">G.o.</abbr>'];
 
     $index = floor(@log($bytes + 1, 1024)); // + 1 to prevent -INF
     if ($index == 0)
         return (substr(($bytes / 1024), 0, 3)) . " " . $suffix[1];
-    return sprintf("%0.{$precision}f %s", $bytes / pow(1024, $index), $suffix[$index]);
+    return sprintf("%0.{$precision}f %s", $bytes / 1024 ** $index, $suffix[$index]);
 }
 
 /**
@@ -956,15 +956,15 @@ function showError($str)
  * @example phrase 1. phrase 2    => ". " => Phrase 1. Phrase 2
  *
  */
-function ucSentence($sentence_split, $impexpA = array(". ", "! ", "? "))
+function ucSentence($sentence_split, $impexpA = [". ", "! ", "? "])
 {
     if (!is_array($impexpA)) {
-        $impexpA = array($impexpA);
+        $impexpA = [$impexpA];
     }
     $sentence_split = trim($sentence_split);
     foreach ($impexpA as $impexp) {
         $textbad = explode($impexp, $sentence_split);
-        $newtext = array();
+        $newtext = [];
         foreach ($textbad as $sentence) {
             $sentencegood = ucfirst(strtolower($sentence));
             $newtext[] = $sentencegood;
@@ -1019,7 +1019,7 @@ function GetStats()
 if (!empty($_REQUEST['debug'])) {
     global $_Gconfig;
     $_Gconfig['debugSql'] = 1;
-    register_shutdown_function('printDebugs');
+    register_shutdown_function(printDebugs(...));
 }
 
 /**
@@ -1094,17 +1094,7 @@ function ake($val1, $val2)
  */
 function akev($val1, $val2)
 {
-//
-//    if (is_array($val2) && !is_array($val1)) {
-//	$val3 = $val2;
-//	$val2 = $val1;
-//	$val1 = $val3;
-//    }
-
-    if (isset($val1[$val2])) { //is_array($val1) && array_key_exists($val2, $val1)) {
-        return $val1[$val2];
-    }
-    return false;
+return $val1[$val2] ?? false;
 }
 
 /**
@@ -1167,7 +1157,7 @@ function unhtmlentities($string)
     $trans_tbl = get_html_translation_table(HTML_ENTITIES);
     $trans_tbl = array_flip($trans_tbl);
     $ret = strtr($string, $trans_tbl);
-    return preg_replace('/\&\#([0-9]+)\;/me', "chr('\\1')", $ret);
+    return preg_replace_callback('/\&\#([0-9]+)\;/m', fn($matches) => chr($matches[1]), $ret);
 }
 
 /**
@@ -1307,7 +1297,7 @@ if (!function_exists("t")) {
 
 }
 
-function tf($t, $rep = array())
+function tf($t, $rep = [])
 {
 
     global $_trads, $otherLg;
@@ -1395,7 +1385,7 @@ function getBrowserLang()
 function arraySplit($array_with_elements, $key_name)
 {
     $key_index = array_keys(array_keys($array_with_elements), $key_name);
-    if (count($key_index) != '') {
+    if (count($key_index) != 0) {
 
         array_splice($array_with_elements, $key_index[0], 1);
     }
@@ -1407,12 +1397,7 @@ function arrayInWord($arr, $word)
     if (!is_array($arr)) {
         return false;
     }
-    //return in_array($word, $arr);
-    foreach ($arr as $v) {
-        if (strpos($word, $v) !== false)
-            return true;
-    }
-    return false;
+    return array_any($arr, fn($v) => str_contains($word, $v));
 }
 
 function isUploadField($field)
@@ -1478,7 +1463,7 @@ function urlconcat($u1, $u2)
 function SplitParams($p, $first = ';', $second = "=")
 {
     $params = explode($first, $p);
-    $retPar = array();
+    $retPar = [];
 
     foreach ($params as $param) {
         $t = explode($second, $param);
@@ -1517,7 +1502,7 @@ function getFlashDetectionSo()
     return $html;
 }
 
-function getFlash($url, $w = 290, $h = 240, $alt = "Flash", $tag = '', $params = array())
+function getFlash($url, $w = 290, $h = 240, $alt = "Flash", $tag = '', $params = [])
 {
 
     global $_flashTestPrinted;
@@ -1528,7 +1513,7 @@ function getFlash($url, $w = 290, $h = 240, $alt = "Flash", $tag = '', $params =
         $_flashTestPrinted = True;
     }
     if (!$tag) {
-        $tag = 'flash' . str_replace(',', '', getmicrotime()) . rand(0, 1000);
+        $tag = 'flash' . str_replace(',', '', getmicrotime()) . random_int(0, 1000);
     }
 
     $html .= ('<object id="' . $tag . '" type="application/x-shockwave-flash" data="' . $url . '" width="' . $w . '" height="' . $h . '">');
@@ -1587,7 +1572,7 @@ function getFlashSo($url, $w = 290, $h = 240, $alt = "Flash", $id_tag = '', $wmo
  * @param int $alt alternatif
  * @param string $tag id de la balise qui reçoit le flash
  */
-function printFlash($url, $w = 290, $h = 240, $alt = "Flash", $tag = '', $params = array())
+function printFlash($url, $w = 290, $h = 240, $alt = "Flash", $tag = '', $params = [])
 {
 
     if ($tag != '') {
@@ -1680,7 +1665,7 @@ function etcom($str)
  *
  * @param string $str Erreur a afficher
  */
-function diebug($str)
+function diebug($str): never
 {
     global $genMessages;
 
@@ -1703,9 +1688,9 @@ function GetPlugins()
     if (!akev($GLOBALS['GlobalObjCache'][UNIQUE_SITE], 'activePlugins')) {
         $sql = 'SELECT * FROM s_plugin AS P WHERE plugin_actif = 1 ORDER BY plugin_ordre ASC';
         $res = GetAll($sql);
-        $ret = array();
+        $ret = [];
         if (!$res) {
-            return array();
+            return [];
         }
         foreach ($res as $v) {
             $ret[] = $v['plugin_nom'];
@@ -1725,7 +1710,7 @@ function getGabaritsToIndex()
 
     if (empty($GLOBALS['GlobalObjCache'][UNIQUE_SITE]['gabaritsToIndex'])) {
 
-        $GLOBALS['GlobalObjCache'][UNIQUE_SITE]['gabaritsToIndex'] = array();
+        $GLOBALS['GlobalObjCache'][UNIQUE_SITE]['gabaritsToIndex'] = [];
 
         $sql = 'SELECT G.*, R.rubrique_id
 		FROM s_gabarit AS G, s_rubrique AS R
@@ -1758,7 +1743,7 @@ function getUrlFromSearchOLD($obj, $row)
     }
     if ($obj['obj'] == 's_rubrique') {
         $rubid = $obj['fkid'];
-        $mp = array();
+        $mp = [];
     } else {
         $gabs = getGabaritsToIndex();
         //debug($gabs);
@@ -1771,7 +1756,7 @@ function getUrlFromSearchOLD($obj, $row)
         $rubid = $gabs[$obj['obj']]['rubrique_id'];
         $params = $gabs[$obj['obj']]['gabarit_index_url'];
         $params = splitParams($params);
-        $mp = array();
+        $mp = [];
         foreach ($params as $param => $value) {
             $mp[$param] = $row[$value];
         }
@@ -1794,7 +1779,7 @@ function getUrlFromSearch($obj, $row)
     }
     if ($obj['obj'] == 's_rubrique') {
         $rubid = $obj['fkid'];
-        $mp = array();
+        $mp = [];
     } else {
         $gabs = getGabaritsToIndex();
         //debug($gabs);
@@ -1811,12 +1796,12 @@ function getUrlFromSearch($obj, $row)
 
         $rubid = $gabs[$obj['obj']]['rubrique_id'];
         $params = $gabs[$obj['obj']]['gabarit_index_url'];
-        if (strpos($params, 'php:') !== false) {
+        if (str_contains($params, 'php:')) {
             $code = substr($params, 4);
             return eval($code);
         }
         $params = splitParams($params);
-        $mp = array();
+        $mp = [];
         foreach ($params as $param => $value) {
             $mp[$param] = $row[$value];
         }
@@ -1849,11 +1834,11 @@ function GetTitleFromRow($table, $row, $separator = " ", $html = false)
     $fields = getTabField($table);
 
     if (!is_array($tabForms[$table]['titre'])) {
-        $tabForms[$table]['titre'] = array($tabForms[$table]['titre']);
+        $tabForms[$table]['titre'] = [$tabForms[$table]['titre']];
     }
     reset($tabForms[$table]['titre']);
     $tab = getTabField($table);
-    $titre = array();
+    $titre = [];
 
     foreach ($tabForms[$table]['titre'] as $k => $v) {
         if (akev($relations, $table) && akev($relations[$table], $v)) {
@@ -1880,7 +1865,7 @@ function GetTitleFromRow($table, $row, $separator = " ", $html = false)
             }
     }
 
-    $titre = array_diff($titre, array(''));
+    $titre = array_diff($titre, ['']);
 
     return implode($separator, $titre);
 }
@@ -1910,7 +1895,7 @@ function getDescFromRow($table, $row, $limit = 60, $separator = " ")
 
     $titre = '';
     if (!is_array($tabForms[$table]['desc'])) {
-        $tabForms[$table]['desc'] = array($tabForms[$table]['desc']);
+        $tabForms[$table]['desc'] = [$tabForms[$table]['desc']];
     }
     reset($tabForms[$table]['desc']);
 
@@ -1981,7 +1966,7 @@ function htmlArray($tab)
 function addSimpleQuotes($tab)
 {
 
-    $newTab = array();
+    $newTab = [];
 
     for ($i = 0; $i < count($tab); $i++) {
         $newTab[$i] = "'" . $tab[$i] . "'";
@@ -1991,11 +1976,11 @@ function addSimpleQuotes($tab)
 }
 
 if (empty($GLOBALS['GlobalObjCache'])) {
-    $GLOBALS['GlobalObjCache'] = array();
+    $GLOBALS['GlobalObjCache'] = [];
 }
 
 if (!ake($GLOBALS['GlobalObjCache'][UNIQUE_SITE], 'cache_rubgab')) {
-    $GLOBALS['GlobalObjCache'][UNIQUE_SITE]['cache_rubgab'] = array();
+    $GLOBALS['GlobalObjCache'][UNIQUE_SITE]['cache_rubgab'] = [];
 }
 
 /**
@@ -2003,7 +1988,7 @@ if (!ake($GLOBALS['GlobalObjCache'][UNIQUE_SITE], 'cache_rubgab')) {
  *
  * @param string $gab
  * @param string $param
- * @return int
+ * @return array
  */
 function getRubFromGabarit($gab, $param = '', $all = false)
 {
@@ -2090,7 +2075,7 @@ function alt($texte)
     if (!$texte) {
         return '""';
     }
-    return '"' . str_replace(array('"', "\n", "\r"), array('&quot;', " ", " "), $texte) . '"';
+    return '"' . str_replace(['"', "\n", "\r"], ['&quot;', " ", " "], $texte) . '"';
 }
 
 if (ini_get('magic_quotes_gpc')) {
@@ -2131,7 +2116,7 @@ function etamp($str)
  *
  * @param unknown_type $params
  */
-function getUrlWithParams($params = array())
+function getUrlWithParams($params = [])
 {
 
     if (!is_object($GLOBALS['site'])) {
@@ -2142,7 +2127,7 @@ function getUrlWithParams($params = array())
     return $GLOBALS['site']->g_url->getUrlWithParams($params);
 }
 
-function addParamsToUrl($params = array())
+function addParamsToUrl($params = [])
 {
 
     return $GLOBALS['site']->g_url->getUrlWithParams(array_merge($GLOBALS['site']->g_url->paramsUrl, $params));
@@ -2156,7 +2141,7 @@ function addParamsToUrl($params = array())
  * @param array $params
  * @return string URL
  */
-function getUrlFromId($id, $lg = '', $params = array(), $action = '')
+function getUrlFromId($id, $lg = '', $params = [], $action = '')
 {
     if (!isset($GLOBALS['site']) || !is_object($GLOBALS['site'])) {
         $u = new genUrlV2($lg);
@@ -2266,7 +2251,7 @@ function choose($a)
 function isTrue($val)
 {
     $val = strtolower($val);
-    $arrayTrue = array('1', 'oui', 'yes', 'o', 'y', 'on', 'true');
+    $arrayTrue = ['1', 'oui', 'yes', 'o', 'y', 'on', 'true'];
     return in_array($val, $arrayTrue);
 }
 
@@ -2343,7 +2328,7 @@ function pluginExists($nom)
 function url($url)
 {
 
-    if (strpos($url, 'http') !== false) {
+    if (str_contains($url, 'http')) {
         return $url;
     } else {
         return 'http://' . $url;
@@ -2411,7 +2396,7 @@ function GetTitleFromTable($table, $separator = " ")
      * Si on a plusieurs champs titre
      */
     if (!is_array($tabForms[$table]['titre'])) {
-        $tabForms[$table]['titre'] = array($tabForms[$table]['titre']);
+        $tabForms[$table]['titre'] = [$tabForms[$table]['titre']];
     }
 
     $titre = '';
@@ -2507,7 +2492,7 @@ function ocmsAutoload($classe)
     $GLOBALS['gb_obj']->includeFile($classe . '.php', 'autoload');
 }
 
-spl_autoload_register('ocmsAutoload');
+spl_autoload_register(ocmsAutoload(...));
 
 /*
   function getRubArticles($rub_id){
@@ -2531,7 +2516,7 @@ spl_autoload_register('ocmsAutoload');
 function getAllPictos($size = "32x32")
 {
     $dir = str_replace(ADMIN_URL, '', ADMIN_PICTOS_FOLDER);
-    $pictosDir = array(
+    $pictosDir = [
         $dir . '' . $size . '/actions/',
         $dir . $size . '/apps/',
         $dir . $size . '/categories/',
@@ -2541,13 +2526,13 @@ function getAllPictos($size = "32x32")
         $dir . $size . '/mimetypes/',
         $dir . $size . '/places/',
         $dir . $size . '/status/'
-    );
+    ];
     foreach ($pictosDir as $v) {
         $res = dir($v);
         //echo '<p>'.$v.'</p>';
         if ($res) {
             while (false !== ($entry = $res->read())) {
-                if (is_file($v . $entry) && substr($entry, -3) == 'png' && filesize($v . $entry) > 0) {
+                if (is_file($v . $entry) && str_ends_with($entry, 'png') && filesize($v . $entry) > 0) {
                     $tab[] = $v . $entry;
                 }
             }
@@ -2594,9 +2579,7 @@ function getGabaritClass($gab, $param = '', $instanciate = true)
 function getObjUrl($lg = null)
 {
 
-    if ($lg === null) {
-        $lg = LG();
-    }
+    $lg ??= LG();
 
     $t = akev($_GET, 'curTable');
     $i = akev($_GET, 'curId');
@@ -2614,7 +2597,7 @@ function getObjUrl($lg = null)
         global $tabForms;
         if (!empty($tabForms[$t]['view'])) {
             $id = getRubFromGabarit($tabForms[$t]['view']['gabarit'], $tabForms[$t]['view']['gabaritparam']);
-            return getUrlFromId($id, $lg, array($tabForms[$t]['view']['clef'] => $i));
+            return getUrlFromId($id, $lg, [$tabForms[$t]['view']['clef'] => $i]);
         }
     }
 }
@@ -2638,7 +2621,7 @@ function myStripTags($str, $allow = '')
 function xmlencode($str)
 {
     $str = str_replace('&amp;', '[ETAMP]', $str);
-    $str = str_replace(array('&', '[ETAMP]'), '&amp;', $str);
+    $str = str_replace(['&', '[ETAMP]'], '&amp;', $str);
     return $str;
 }
 
@@ -2709,17 +2692,14 @@ function getThumbCacheFile($src, $u = false)
 class pagination
 {
 
-    public $nbPages = 1;
     public $requestParamName = 'page';
     public $tplName = 'pagination';
     public $tplFolder = 'template';
     public $useGenUrl = true;
     public $params;
 
-    public function __construct($nbPages)
+    public function __construct(public $nbPages)
     {
-
-        $this->nbPages = $nbPages;
 
         /**
          * Paramètres existants pour ne pas perdre les autres données
@@ -2755,7 +2735,7 @@ class pagination
             return;
         }
 
-        $page = isset($_REQUEST[$this->requestParamName]) ? $_REQUEST[$this->requestParamName] : 1;
+        $page = $_REQUEST[$this->requestParamName] ?? 1;
 
         /**
          * Template de pagination
@@ -2771,7 +2751,7 @@ class pagination
             $tpl->set('prec_url', '');
             $tpl->set('prec_class', 'disabled');
         } else {
-            $tpl->set('prec_url', $this->getUrlWithParams(array_merge($this->params, array('page' => ($page - 1)))));
+            $tpl->set('prec_url', $this->getUrlWithParams(array_merge($this->params, ['page' => ($page - 1)])));
             $tpl->set('prec_class', '');
         }
 
@@ -2784,7 +2764,7 @@ class pagination
             $tpl->set('suiv_url', '');
         } else {
             $tpl->set('suiv_class', '');
-            $tpl->set('suiv_url', $this->getUrlWithParams(array_merge($this->params, array('page' => ($page + 1)))));
+            $tpl->set('suiv_url', $this->getUrlWithParams(array_merge($this->params, ['page' => ($page + 1)])));
         }
 
 
@@ -2799,7 +2779,7 @@ class pagination
             $num->set('class', 'disabled');
             $num->set('url', '');
         } else {
-            $num->set('url', $this->getUrlWithParams(array_merge($this->params, array('page' => ($page - 1)))));
+            $num->set('url', $this->getUrlWithParams(array_merge($this->params, ['page' => ($page - 1)])));
             $num->class = '';
         }
 
@@ -2831,7 +2811,7 @@ class pagination
                     } else {
                         $num = $tpl->addBlock('NUM');
                         $num->class = '';
-                        $num->url = $this->getUrlWithParams(array_merge($this->params, array('page' => ($p))));
+                        $num->url = $this->getUrlWithParams(array_merge($this->params, ['page' => ($p)]));
                         $num->num = '...';
                         $lastDotted = true;
                         continue;
@@ -2841,7 +2821,7 @@ class pagination
             $lastDotted = false;
             $num = $tpl->addBlock('NUM');
             $num->set('num', $p);
-            $num->set('url', $this->getUrlWithParams(array_merge($this->params, array('page' => ($p)))));
+            $num->set('url', $this->getUrlWithParams(array_merge($this->params, ['page' => ($p)])));
             $num->set('class', ($p == $page ? 'active' : ''));
         }
 
@@ -2853,13 +2833,13 @@ class pagination
             $num->set('url', '');
         } else {
             $num->set('class', '');
-            $num->set('url', $this->getUrlWithParams(array_merge($this->params, array('page' => ($page + 1)))));
+            $num->set('url', $this->getUrlWithParams(array_merge($this->params, ['page' => ($page + 1)])));
         }
 
         return $tpl->gen();
     }
 
-    function getUrlWithParams($p)
+    public function getUrlWithParams($p)
     {
         if (!empty($GLOBALS['site']) && $GLOBALS['site']->g_url && $this->useGenUrl) {
             return getUrlWithParams($p);
@@ -2880,7 +2860,7 @@ if (!function_exists('http_build_str')) {
         if ($arg_separator == '') {
             $arg_separator = ini_get('arg_separator.output');
         }
-        $args = array();
+        $args = [];
         foreach ($query as $key => $val) {
             $name = $prefix . $key;
             if (!is_numeric($name)) {

@@ -3,7 +3,7 @@
 global $frontAdminTrads,$admin_trads,$_trads,$admin_trads;
 
 if(!is_array($admin_trads))
-$admin_trads = array();
+$admin_trads = [];
 
 $admin_trads['connexion']['fr'] = 'Login ... ';
 $admin_trads['username']['fr'] = 'Username';
@@ -18,7 +18,7 @@ $admin_trads['search_txt']['fr'] = 'Search text';
 $admin_trads['choose_item']['fr'] = 'Choose an element to modify';
 $admin_trads['rechercher']['fr'] = 'Start search';
 $admin_trads['confirm_suppr']['fr'] = 'Do you really want to delete this element ?';
-$$admin_trads['ajouter']['fr'] = 'Click on this icon to add an element to the list';
+${$admin_trads}['ajouter']['fr'] = 'Click on this icon to add an element to the list';
 $admin_trads['ajouter_elem']['fr'] = 'Add an element';
 $admin_trads['menu']['fr'] = 'Menu';
 $admin_trads['logout']['fr'] = 'Logout';

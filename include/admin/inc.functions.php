@@ -25,7 +25,7 @@
 if (count($_POST)) {
     reset($_POST);
     foreach ($_POST as $k => $v) {
-        if (substr($k, -2) == "_x" || substr($k, -2) == "_y") {
+        if (str_ends_with($k, "_x") || str_ends_with($k, "_y")) {
             $_POST[substr($k, 0, -2)] = $v;
         }
     }
@@ -148,12 +148,12 @@ function tradAdmin($txt, $rel, $table = '')
         }
     }
 
-    $tradsInOrder = array($table . '.' . $txt,
+    $tradsInOrder = [$table . '.' . $txt,
         $txt . '.' . $table,
         $txt,
         $txt_sans_table,
         $t3
-    );
+    ];
 
     foreach ($tradsInOrder as $v) {
         if (tradExists($v))
@@ -168,7 +168,7 @@ function rubriqueIsAPage($rubtype)
 {
     if (is_object($rubtype))
         $rubtype = $rubtype->tab_default_field['rubrique_type'];
-    return in_array($rubtype, array('siteroot', 'page'));
+    return in_array($rubtype, ['siteroot', 'page']);
 }
 
 function GetTitleFromTableOLD($table, $separator = " ")
@@ -180,7 +180,7 @@ function GetTitleFromTableOLD($table, $separator = " ")
      * Si on a plusieurs champs titre
      */
     if (!is_array($tabForms[$table]['titre'])) {
-        $tabForms[$table]['titre'] = array($tabForms[$table]['titre']);
+        $tabForms[$table]['titre'] = [$tabForms[$table]['titre']];
     }
 
     $titre = '';
@@ -301,9 +301,9 @@ function tradExists($str, $lg = false)
 {
     global $admin_trads;
     if ($lg) {
-        return (array_key_exists($str, $admin_trads) && $admin_trads[$str][$lg] != '');
+        return (array_key_exists((string) $str, $admin_trads) && $admin_trads[$str][$lg] != '');
     } else {
-        return array_key_exists($str, $admin_trads);
+        return array_key_exists((string) $str, $admin_trads);
     }
 }
 
@@ -426,7 +426,7 @@ function importSqlFile($FILENAME)
     $_REQUEST["foffset"] = 0;
     $_REQUEST["totalqueries"] = 0;
     $_REQUEST["fn"] = $FILENAME;
-    $QUERIESTODO = array();
+    $QUERIESTODO = [];
     if (!$error && isset($_REQUEST["start"]) && isset($_REQUEST["foffset"])) {
 
         $gzipmode = false;
@@ -448,7 +448,7 @@ function importSqlFile($FILENAME)
                 // Read the whole next line
 
                 $dumpline = "";
-                while (!feof($file) && substr($dumpline, -1) != "\n") {
+                while (!feof($file) && !str_ends_with($dumpline, "\n")) {
                     if (!$gzipmode)
                         $dumpline .= fgets($file, DATA_CHUNK_LENGTH);
                     else
@@ -470,7 +470,7 @@ function importSqlFile($FILENAME)
                     $skipline = false;
                     reset($comment);
                     foreach ($comment as $comment_value) {
-                        if (!$inparents && (trim($dumpline) == "" || strpos($dumpline, $comment_value) === 0)) {
+                        if (!$inparents && (trim($dumpline) == "" || str_starts_with($dumpline, $comment_value))) {
                             $skipline = true;
                             break;
                         }
@@ -616,7 +616,7 @@ function showSubRubs($row)
     return true;
 }
 
-function getArboOrdered($start = 'NULL', $maxlevel = 99999, $curlevel = 0, $tab = array(), $res = false)
+function getArboOrdered($start = 'NULL', $maxlevel = 99999, $curlevel = 0, $tab = [], $res = false)
 {
 
     if ($curlevel == 0) {
@@ -637,7 +637,7 @@ function getArboOrdered($start = 'NULL', $maxlevel = 99999, $curlevel = 0, $tab 
     }
     foreach ($res as $row) {
         //if($row['rubrique_id'] != $this->row['fk_rubrique_version_id']) {
-        $tab[] = array_merge($row, array('level' => $curlevel)); //addRowToTab($row,$curlevel);
+        $tab[] = array_merge($row, ['level' => $curlevel]); //addRowToTab($row,$curlevel);
         //$tab['sub']  = $this->getArboOrdered($row['rubrique_id'],$maxlevel,$curlevel+1);
         if ($res = showSubRubs($row)) {
             if (is_array($res)) {
@@ -653,7 +653,7 @@ function getArboOrdered($start = 'NULL', $maxlevel = 99999, $curlevel = 0, $tab 
 
 function addRowToTab($row, $curlevel)
 {
-    return array('id' => $row['rubrique_id'], 'titre' => $row['rubrique_titre_' . LG_DEF], 'type' => $row['rubrique_type'], 'level' => $curlevel);
+    return ['id' => $row['rubrique_id'], 'titre' => $row['rubrique_titre_' . LG_DEF], 'type' => $row['rubrique_type'], 'level' => $curlevel];
 }
 
 function getListingRubrique()
@@ -691,7 +691,7 @@ function setAllUrls()
     $f = new simpleForm('', 'get', '');
     $f->add('hidden', 'setAllUrls', '', 'globalAction');
 
-    $langues_sources = array();
+    $langues_sources = [];
     foreach ($_Gconfig['LANGUAGES'] as $v) {
         $langues_sources[$v] = $v;
     }
@@ -722,7 +722,7 @@ function getPicto($nom, $taille = "32x32")
     $pos = strpos($p, ADMIN_PICTOS_FOLDER);
     if ($pos !== false) {
         $p = substr($p, $pos + strlen(ADMIN_PICTOS_FOLDER) + 5);
-    } else if ($pos = strpos($p, ADMIN_PICTOS_FOLDER2) !== false) {
+    } else if ($pos = str_contains($p, ADMIN_PICTOS_FOLDER2)) {
         $t = explode('/', substr($p, $pos + strlen(ADMIN_PICTOS_FOLDER2) - 1))[0];
 
         $p = substr($p, $pos + strlen(ADMIN_PICTOS_FOLDER2) + 2);
@@ -931,7 +931,7 @@ function updateDatabase($cli = false)
                     } else {
                         echo "\n" . ' * ' . $plugin . ' : ' . $file . '' . "\n";
                     }
-                    if (strstr($file, '.sql') !== false) {
+                    if (str_contains($file, '.sql')) {
                         $res = importSqlFile($file);
                         foreach ($res as $sql) {
                             DoSql($sql);
@@ -951,7 +951,7 @@ function updateDatabase($cli = false)
                     }
                 }
             }
-            $co->autoExecute('s_plugin', array('plugin_updates' => implode(',', $updates)), 'UPDATE', 'plugin_nom=' . sql($plugin));
+            $co->autoExecute('s_plugin', ['plugin_updates' => implode(',', $updates)], 'UPDATE', 'plugin_nom=' . sql($plugin));
         }
     }
     if ($cli) {
@@ -978,7 +978,7 @@ function getAdminLink($menu)
 
 function createAndInstallPlugin($nom)
 {
-    $p = array('plugin_nom' => $nom);
+    $p = ['plugin_nom' => $nom];
     global $co;
     $co->autoExecute('s_plugin', $p, 'INSERT');
     $a = new genAction('installPlugin', 's_plugin', $nom);

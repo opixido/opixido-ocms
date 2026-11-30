@@ -30,15 +30,12 @@ class GenOrder
 {
 
     public $order_field;
-    public $table;
-    public $id;
-    public $fk_id;
     public $fk_champ;
     public $DoIt;
     public $pk;
     public $curOrderValue;
 
-    public function __construct($table, $id = 0, $fk_id = 0, $fk_champ = '')
+    public function __construct(public $table, public $id = 0, public $fk_id = 0, $fk_champ = '')
     {
 
 
@@ -46,14 +43,11 @@ class GenOrder
         if (!isset($_Gconfig['fullArboRev'])) {
             foreach ($_Gconfig['fullArbo'] as $root_table => $v) {
                 $v = array_pop($v);
-                $_Gconfig['fullArboRev'][$v[0]] = array($v[1], $v[2]);
+                $_Gconfig['fullArboRev'][$v[0]] = [$v[1], $v[2]];
             }
         }
 
         global $orderFields;
-        $this->table = $table;
-        $this->id = $id;
-        $this->fk_id = $fk_id;
 
 
         if (!empty($orderFields[$this->table]) && is_array($orderFields[$this->table])) {
@@ -80,7 +74,7 @@ class GenOrder
         }
     }
 
-    function GetUp()
+    public function GetUp()
     {
         global $_Gconfig;
 
@@ -120,7 +114,7 @@ class GenOrder
         }
     }
 
-    function GetDown()
+    public function GetDown()
     {
 
         global $_Gconfig;
@@ -186,7 +180,7 @@ class GenOrder
         }
     }
 
-    function reOrder()
+    public function reOrder()
     {
 
         /*
@@ -231,7 +225,7 @@ class GenOrder
         }
     }
 
-    function ReorderRes($res = false)
+    public function ReorderRes($res = false)
     {
         if (!$this->DoIt || !$this->fk_id)
             return;
@@ -246,7 +240,7 @@ class GenOrder
         }
 
         $normalOrder = 0;
-        $ord = array();
+        $ord = [];
         foreach ($res as $row) {
             $normalOrder++;
             /* Si l'ordre ne correspond pas on le change */
@@ -270,7 +264,7 @@ class GenOrder
         }
     }
 
-    function orderAfterInsertLastAtTop()
+    public function orderAfterInsertLastAtTop()
     {
 
 
@@ -296,7 +290,7 @@ class GenOrder
         $this->reorderRes();
     }
 
-    function OrderAfterInsertLastAtBottom()
+    public function OrderAfterInsertLastAtBottom()
     {
 
 

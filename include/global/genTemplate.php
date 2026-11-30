@@ -22,7 +22,7 @@
 # @package ocms
 #
 
-class genTemplate
+class genTemplate implements \Stringable
 {
 
     /**
@@ -30,7 +30,7 @@ class genTemplate
      *
      * @var array
      */
-    private $vars = array();
+    private $vars = [];
 
     /**
      * Tableau des variables images à remplacer
@@ -51,28 +51,21 @@ class genTemplate
      *
      * @var array
      */
-    private $replaces = array();
+    private $replaces = [];
 
     /**
      * Liste des conditions
      *
      * @var array
      */
-    private $conditions = array();
-
-    /**
-     * Definit si l'on doit faire les str_replace() de @@
-     *
-     * @var boolean
-     */
-    private $doreplace = true;
+    private $conditions = [];
 
     /**
      * Tableau des blocks de remplacement
      *
      * @var array
      */
-    public $blocks = array();
+    public $blocks = [];
 
     /**
      * List of defined Blocks
@@ -80,7 +73,7 @@ class genTemplate
      *
      * @var array
      */
-    private $definedBlocks = array();
+    private $definedBlocks = [];
 
     /**
      * Thumbnail quality
@@ -104,23 +97,25 @@ class genTemplate
      *                            @@XYZ@@ sera automatiquement remplacé par un texte
      *                            et ##XYZ## par une image
      */
-    public function __construct($doreplace = true)
+    public function __construct(/**
+     * Definit si l'on doit faire les str_replace() de @@
+     */
+    private $doreplace = true)
     {
 
-        $this->vars = array();
-        $this->imgs = array();
+        $this->vars = [];
+        $this->imgs = [];
         $this->template = '';
-        $this->doreplace = $doreplace;
 
         return $this;
     }
 
-    function reset()
+    public function reset()
     {
 
-        $this->vars = array();
-        $this->imgs = array();
-        $this->conditions = array();
+        $this->vars = [];
+        $this->imgs = [];
+        $this->conditions = [];
     }
 
     /**
@@ -161,13 +156,13 @@ class genTemplate
         return $this;
     }
 
-    final function __set($name, $value)
+    final public function __set($name, $value)
     {
         $this->setVar($name, $value);
         return $this;
     }
 
-    final function __get($name)
+    final public function __get($name)
     {
         return $this->getVar($name);
     }
@@ -193,7 +188,7 @@ class genTemplate
     public function setImg($nom, $src, $alt = '')
     {
 
-        $this->imgs[$nom] = array();
+        $this->imgs[$nom] = [];
         $this->imgs[$nom]['src'] = $src;
         if (!$alt || !strlen($alt))
             $alt = "";
@@ -211,7 +206,7 @@ class genTemplate
     public function setGFImg($nom, $table, $champ, $row, $alt = '')
     {
 
-        $this->imgs[$nom] = array();
+        $this->imgs[$nom] = [];
         $gf = new genFile($table, $champ, $row, $row, true, !ake($row, $champ));
 
         $this->imgs[$nom]['src'] = $gf->getWebUrl();
@@ -457,18 +452,18 @@ class genTemplate
         if (akev($this->blocks, $nom)) {
 
         } else {
-            $this->blocks[$nom] = array();
+            $this->blocks[$nom] = [];
             $start = mb_stripos($this->template, '<' . $nom . '>') + mb_strlen('<' . $nom . '>');
             $end = mb_stripos($this->template, '</' . $nom . '>');
 
             if ($start !== false && $end !== false) {
 
                 $this->blocks[$nom]['template'] = mb_substr($this->template, $start, $end - $start);
-                $this->blocks[$nom]['blocks'] = array();
+                $this->blocks[$nom]['blocks'] = [];
 
                 $this->template = mb_substr($this->template, 0, $start - mb_strlen('<' . $nom . '>')) . '<_' . $nom . '_>' . mb_substr($this->template, $end + mb_strlen('</' . $nom . '>'));
             } else {
-                if (strpos($nom, '!') === false) {
+                if (!str_contains($nom, '!')) {
                     //devbug('Template : '.$this->tplnom.' : BLOC inexistant : '.$nom);
                 }
             }
@@ -606,9 +601,7 @@ class genTemplate
             $html =
                 str_ireplace(
                     array_filter($this->replaces),
-                    array_filter($this->vars, function ($v) {
-                        return !is_object($v) && !is_array($v);
-                    }),
+                    array_filter($this->vars, fn($v) => !is_object($v) && !is_array($v)),
                     $html
                 );
 
@@ -688,9 +681,9 @@ class genTemplate
         return $this;
     }
 
-    public function __tostring()
+    public function __tostring(): string
     {
-        return $this->gen();
+        return (string) $this->gen();
     }
 
 

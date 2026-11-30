@@ -24,13 +24,11 @@
 
 class genArbo {
 
-    private $idCurRub;
     private $rubs;
     public $table;
 
-    public function __construct($idRub) {
+    public function __construct(private $idCurRub) {
 
-        $this->idCurRub = $idRub;
         $this->sa = new smallAdmin($this);
         $this->rubs = $this->sa->getRubs();
         $this->rubs = akev($this->rubs, $this->idCurRub);
@@ -41,7 +39,7 @@ class genArbo {
         //debug(genAdmin::recurserub(114,3,0));
     }
 
-    function gen() {
+    public function gen() {
 
         $html = '';
 
@@ -86,7 +84,7 @@ class genArbo {
     }
 
     // construit l'arbre des rubriques à partir de la rubrique courante
-    function doArbo($idNoeud, $code) {
+    public function doArbo($idNoeud, $code) {
 
         global $_Gconfig;
 
@@ -148,7 +146,7 @@ class genArbo {
     }
 
     // récupère le titre d'une rubrique
-    function getRubTitles($idRub) {
+    public function getRubTitles($idRub) {
 
         global $_Gconfig;
 
@@ -166,11 +164,11 @@ class genArbo {
     }
 
     // récupère le tableau des ids des sous-rubriques d'une rubrique
-    function getIdSubrubs($idRub) {
+    public function getIdSubrubs($idRub) {
 
         $sql = 'SELECT rubrique_id FROM s_rubrique WHERE fk_rubrique_id=(SELECT fk_rubrique_version_id FROM s_rubrique WHERE rubrique_id=' . $idRub . ') AND rubrique_etat=\'redaction\'';
         $res = getAll($sql);
-        $tab = array();
+        $tab = [];
         foreach ($res as $r) {
             $tab[] = $r['rubrique_id'];
         }
@@ -179,7 +177,7 @@ class genArbo {
     }
 
     // fonction qui crée récursivement des rubriques à partir d'un tableau de type n[0][fils][1][value]...
-    function createRubs($rub, $idParentRedac) {
+    public function createRubs($rub, $idParentRedac) {
 
         // ! si c'est une rubrique existante il faut récupérer son id et lancer directement la fonction sur ses fils !
         if (isset($rub['value'])) {
@@ -224,13 +222,13 @@ class genArbo {
         // puis si cette dernière a des enfants, on lance la fonction récursivement dessus
         if (!empty($rub['fils'])) {
 
-            if (isset($rub[value])) {
+            if (isset($rub[\VALUE])) {
                 // on récupère l'id de la rubrique précédemment créée
                 $sql = 'SELECT MAX(rubrique_id) FROM s_rubrique WHERE rubrique_etat=\'redaction\';';
                 $res = getSingle($sql);
                 $idRedaction = $res['MAX(rubrique_id)'];
             } else {
-                $idRedaction = $rub[id];
+                $idRedaction = $rub[\ID];
             }
 
 

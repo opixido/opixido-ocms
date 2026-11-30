@@ -25,18 +25,16 @@
 class Diaporama {
 
 
-	private $images = array();
+	private $images = [];
 	private $nbImages = 0;
-	public $isLightBox = false;
 	public $w = 56;
 	public $h = 56;
 	public $maxW = false;
 	public $maxH = false;
 
 
-	function __construct($isLightBox=false) {
+	public function __construct(public $isLightBox=false) {
 
-		$this->isLightBox = $isLightBox;
 		$GLOBALS['nbDiaporamas']++;
 		$this->id=$GLOBALS['nbDiaporamas'];
 		if($this->isLightBox) {
@@ -46,7 +44,7 @@ class Diaporama {
 	}
 
 
-	function addImage($genfile,$legende="",$credits="",$alt="") {
+	public function addImage($genfile,$legende="",$credits="",$alt="") {
 
 		if($credits == '') {
 		//	$credits = t('credits_def');
@@ -70,7 +68,7 @@ class Diaporama {
 	 *
 	 * @return string HTML
 	 */
-	function genGrandes() {
+	public function genGrandes() {
 
 		$k = 0;
 		$html = '';
@@ -178,7 +176,7 @@ class Diaporama {
 	 *
 	 * @return string HTML
 	 */
-	function genVignettes() {
+	public function genVignettes() {
 		if(!count($this->images)) {
 			return;
 		}
@@ -200,7 +198,7 @@ class Diaporama {
 	 *
 	 * @return string HTML
 	 */
-	function gen() {
+	public function gen() {
 
 		if(!count($this->images)) {
 			return;

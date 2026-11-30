@@ -41,7 +41,7 @@ if (!class_exists('genSecurity')) {
         public $admindroits = "";
         public $superAdmin = false;
         public $myroles = false;
-        public $tables = array();
+        public $tables = [];
         public $uniqueId = null;
         public $roles = [];
         public $cacheRow = [];
@@ -59,13 +59,13 @@ if (!class_exists('genSecurity')) {
              * Type de Crypto
              */
             $this->crypto = new Crypt_AES();
-            $this->crypto->setKey(crypto_key);
+            $this->crypto->setKey(\CRYPTO_KEY);
             $this->tables = getTables();
 
             /**
              * Clef unique pour la requete en cours
              */
-            $this->uniqueId = rand();
+            $this->uniqueId = random_int(0, mt_getrandmax());
 
             /**
              * Singleton manuel ...
@@ -79,7 +79,7 @@ if (!class_exists('genSecurity')) {
              * Infos sur l'utilisateur
              */
             $this->roles = $gs_roles;
-            $this->cacheRow = array();
+            $this->cacheRow = [];
 
             if (!empty($_SESSION['gs_adminpassword'])) {
                 $this->adminpassword = $_SESSION['gs_adminpassword'];
@@ -117,7 +117,7 @@ if (!class_exists('genSecurity')) {
             return $this->crypto->decrypt($str);
         }
 
-        function recurseArbo($rubrique_id = 0, $fk_rub = 0)
+        public function recurseArbo($rubrique_id = 0, $fk_rub = 0)
         {
             /*
               On stock toutes les rubriques auquelles on a acc�
@@ -135,7 +135,7 @@ if (!class_exists('genSecurity')) {
             }
         }
 
-        function needAuth()
+        public function needAuth()
         {
 
             if (!$this->authentified) {
@@ -147,7 +147,7 @@ if (!class_exists('genSecurity')) {
             }
         }
 
-        function notifyAdd($table, $id)
+        public function notifyAdd($table, $id)
         {
             /*             * *
               Methode à appeller apres un ajout dans une table, afin de mettre a jour le cache
@@ -161,12 +161,12 @@ if (!class_exists('genSecurity')) {
             }
         }
 
-        function isLogged()
+        public function isLogged()
         {
             return $this->checkAuth();
         }
 
-        function checkAuth()
+        public function checkAuth()
         {
             /*
               Connexion et verification
@@ -236,7 +236,7 @@ if (!class_exists('genSecurity')) {
          * et les droits associés aux tables et enregistrements
          *
          */
-        function getRoles($force = false)
+        public function getRoles($force = false)
         {
 
             global $_Gconfig;
@@ -245,7 +245,7 @@ if (!class_exists('genSecurity')) {
                 $this->myroles = $_SESSION['myRoles'];
                 return;
             }
-            $this->myroles = array();
+            $this->myroles = [];
 
             $sql = 'SELECT * FROM s_admin_role AS AR, s_role AS R , s_role_table AS RT WHERE
     					AR.fk_admin_id = "' . $this->adminid . '" 
@@ -274,7 +274,7 @@ if (!class_exists('genSecurity')) {
                 }
 
                 $acs = array_values(explode(',', $row['role_table_actions']));
-                $actions = array();
+                $actions = [];
                 foreach ($acs as $v) {
                     if ($v)
                         $actions[$v] = true;
@@ -287,25 +287,25 @@ if (!class_exists('genSecurity')) {
                 /**
                  * On definit les droits par défaut
                  */
-                $tro = array(
+                $tro = [
                     'view' => $row['role_table_view'],
                     'add' => $row['role_table_add'],
                     'edit' => $row['role_table_edit'],
                     'del' => $row['role_table_delete'],
                     'champs' => $champs,
-                    'condition' => array('arbo' => 1, 'proprio' => 1),
+                    'condition' => ['arbo' => 1, 'proprio' => 1],
                     'actions' => $actions,
                     'type' => $row['role_table_type'],
-                    'rows' => array(),
-                    'initrows' => array()
-                );
+                    'rows' => [],
+                    'initrows' => []
+                ];
 
                 if (isset($this->myroles[$row['role_table_table']]) && is_array($this->myroles[$row['role_table_table']])) {
 
-                    $this->myroles[$row['role_table_table']]['rows'] = $this->myroles[$row['role_table_table']]['rows'] ?? array();
+                    $this->myroles[$row['role_table_table']]['rows'] ??= [];
                     $this->myroles[$row['role_table_table']]['rows'] = array_merge($this->myroles[$row['role_table_table']]['rows'], $tro['rows']);
 
-                    $this->myroles[$row['role_table_table']]['initrows'] = $this->myroles[$row['role_table_table']]['initrows'] ?? array();
+                    $this->myroles[$row['role_table_table']]['initrows'] ??= [];
                     $this->myroles[$row['role_table_table']]['initrows'] = array_merge($this->myroles[$row['role_table_table']]['initrows'], $tro['initrows']);
                                 
                 } else {
@@ -425,7 +425,7 @@ if (!class_exists('genSecurity')) {
             $_SESSION['myRoles'] = $this->myroles;
         }
 
-        function recurseRubrique($rid)
+        public function recurseRubrique($rid)
         {
             $sql = 'SELECT rubrique_id FROM s_rubrique WHERE '
                 . 'fk_rubrique_id = ' . sql($rid);
@@ -436,7 +436,7 @@ if (!class_exists('genSecurity')) {
             }
         }
 
-        function recurvRelTable($table)
+        public function recurvRelTable($table)
         {
 
             global $tablerel, $_Gconfig;
@@ -454,7 +454,7 @@ if (!class_exists('genSecurity')) {
                 }
                 if ($found && $otherTable && $otherTable != $table) {
                     if (empty($this->myroles[$otherTable]) && !@in_array($table . '.' . $otherTable, $_Gconfig['gsNoFollowRel'])) {
-                        $this->myroles[$otherTable] = array(
+                        $this->myroles[$otherTable] = [
                             'view' => true,
                             'add' => true,
                             'edit' => true,
@@ -462,8 +462,8 @@ if (!class_exists('genSecurity')) {
                             'champs' => 'all',
                             'type' => 'all',
                             'condition' => 'none',
-                            'actions' => array()
-                        );
+                            'actions' => []
+                        ];
                     }
                 }
             }
@@ -476,7 +476,7 @@ if (!class_exists('genSecurity')) {
          *
          * @param string $table
          */
-        function recurvRelInv($table)
+        public function recurvRelInv($table)
         {
 
             global $relinv, $co;
@@ -503,17 +503,17 @@ if (!class_exists('genSecurity')) {
                      */
                     if (empty($this->myroles[$tableau[0]])) {
 
-                        $this->myroles[$tableau[0]] = array(
+                        $this->myroles[$tableau[0]] = [
                             'view' => true,
                             'add' => true,
                             'edit' => true,
                             'del' => true,
                             'champs' => 'all',
                             'type' => 'all',
-                            'condition' => array('arbo', 'proprio'),
-                            'actions' => array(),
-                            'rows' => array()
-                        );
+                            'condition' => ['arbo', 'proprio'],
+                            'actions' => [],
+                            'rows' => []
+                        ];
                         if (!empty($this->myroles[$table]['rows'])) {
                             $this->myroles[$tableau[0]]['conditionSqlWhere'] = ' AND ' . $tableau[1] . ' IN (' . implode(',', $this->myroles[$table]['rows']) . ') ';
                         }
@@ -543,7 +543,7 @@ if (!class_exists('genSecurity')) {
                          * Avoid array_merge warning on non-array argument
                          */
                         if (!($this->myroles[$tableau[0]]['rows'])) {
-                            $this->myroles[$tableau[0]]['rows'] = array(0);
+                            $this->myroles[$tableau[0]]['rows'] = [0];
                         }
 
                         /**
@@ -565,7 +565,7 @@ if (!class_exists('genSecurity')) {
             reset($relinv);
         }
 
-        function saveAuth()
+        public function saveAuth()
         {
 
         }
@@ -575,16 +575,16 @@ if (!class_exists('genSecurity')) {
          *
          * @return bool
          */
-        function clearAuth()
+        public function clearAuth()
         {
 
             $gl = new GenLocks();
             $_SESSION['gs_adminuser'] = $_SESSION['gs_adminpassword'] = $this->adminpassword = $this->adminuser = false;
-            $_SESSION = array();
+            $_SESSION = [];
             session_regenerate_id();
             session_destroy();
-            setcookie('gs_admin', 0, time() - 3600);
-            setcookie('PHPSESSID', 0, time() - 3600);
+            setcookie('gs_admin', 0, ['expires' => time() - 3600]);
+            setcookie('PHPSESSID', 0, ['expires' => time() - 3600]);
 
             if (!array_key_exists('gs_adminpassword', $_SESSION)) {
                 return true;
@@ -603,10 +603,10 @@ if (!class_exists('genSecurity')) {
          * @param string $champ
          * @param mixed $valeur
          */
-        function logAction($action, $table, $row = array(), $id = 0, $champ = "", $valeur = '')
+        public function logAction($action, $table, $row = [], $id = 0, $champ = "", $valeur = '')
         {
 
-            $this->doneActions[] = array($action, $table, $row, $id, $champ, $valeur);
+            $this->doneActions[] = [$action, $table, $row, $id, $champ, $valeur];
         }
 
         /**
@@ -617,7 +617,7 @@ if (!class_exists('genSecurity')) {
          * @param array $tab_default_field
          * @return array Actions
          */
-        function getActions($table, $id = 0, $tab_default_field = array())
+        public function getActions($table, $id = 0, $tab_default_field = [])
         {
 
             global $_Gconfig;
@@ -634,7 +634,7 @@ if (!class_exists('genSecurity')) {
             if (is_array($actions)) {
                 $actions = array_keys($actions);
             } else {
-                $actions = array();
+                $actions = [];
             }
 
             /**
@@ -684,7 +684,7 @@ if (!class_exists('genSecurity')) {
                 } else if (isMultiVersion($table)) {
                     $oldActions = $actions;
                     array_shift($oldActions);
-                    $actions = (array('showMV'));
+                    $actions = (['showMV']);
 
                     if ($tab_default_field[MULTIVERSION_STATE] === MV_STATE_ARCHIVE) {
                         $actions[] = 'unarchiveMv';
@@ -737,7 +737,7 @@ if (!class_exists('genSecurity')) {
          * Unauthorized action
          *
          */
-        function showError()
+        public function showError(): never
         {
 
             $i = array_pop($this->doneActions);
@@ -752,7 +752,7 @@ if (!class_exists('genSecurity')) {
          ', E_USER_ERROR); //,'rubrique_url_fr','rubrique_url_en'
         }
 
-        function can($action, $table = "", $row = array(), $id = "0", $champ = "", $valeur = 0)
+        public function can($action, $table = "", $row = [], $id = "0", $champ = "", $valeur = 0)
         {
 
 
@@ -799,7 +799,7 @@ if (!class_exists('genSecurity')) {
             return $return;
         }
 
-        function canGlobalAction($action)
+        public function canGlobalAction($action)
         {
 
 
@@ -808,19 +808,19 @@ if (!class_exists('genSecurity')) {
                 return true;
             }
 
-            if (array_key_exists($action, $this->myroles)) {
+            if (array_key_exists((string) $action, $this->myroles)) {
                 return true;
             }
 
             return false;
         }
 
-        function canTable($action, $table, $champ = "", $valeur = "")
+        public function canTable($action, $table, $champ = "", $valeur = "")
         {
             /*
               Retourne true ou false selon les droits sur une table en particulier
              */
-            if (@array_key_exists($table, $this->myroles)) {
+            if (@array_key_exists((string) $table, $this->myroles)) {
                 if ($action == "add") {
                     if ($this->myroles[$table]['add']) {
                         if ($this->myroles[$table]['condition'] == 'none')
@@ -839,7 +839,7 @@ if (!class_exists('genSecurity')) {
             return false;
         }
 
-        function canRow($action, $table, $row = array(), $id = 0)
+        public function canRow($action, $table, $row = [], $id = 0)
         {
 
             /*
@@ -888,7 +888,7 @@ if (!class_exists('genSecurity')) {
             return false;
         }
 
-        function canChamp($action, $table, $row = array(), $id = 0, $champ = '', $valeur = '')
+        public function canChamp($action, $table, $row = [], $id = 0, $champ = '', $valeur = '')
         {
 
 
@@ -914,7 +914,7 @@ if (!class_exists('genSecurity')) {
             return false;
         }
 
-        function checkRelInvField($table, $champ, $valeur)
+        public function checkRelInvField($table, $champ, $valeur)
         {
             /* Est ce un champ autoris�par l'arborescence ??? */
 
@@ -963,7 +963,7 @@ if (!class_exists('genSecurity')) {
             return false;
         }
 
-        function checkCondition($condition, $table, $row)
+        public function checkCondition($condition, $table, $row)
         {
             /*
               Conditions
@@ -1000,7 +1000,7 @@ if (!class_exists('genSecurity')) {
             return false;
         }
 
-        function isAllowedRubs($id)
+        public function isAllowedRubs($id)
         {
             if ($this->allowedRubs[$id]) {
                 return true;
@@ -1008,7 +1008,7 @@ if (!class_exists('genSecurity')) {
             return false;
         }
 
-        function reverseRecurseArbo($table, $row = array(), $id = 0)
+        public function reverseRecurseArbo($table, $row = [], $id = 0)
         {
 
             global $relinv;
@@ -1058,7 +1058,7 @@ if (!class_exists('genSecurity')) {
          * @param unknown_type $id
          * @return unknown
          */
-        function idToRow($table, $id)
+        public function idToRow($table, $id)
         {
 
             return getRowFromId($table, $id);
@@ -1068,7 +1068,7 @@ if (!class_exists('genSecurity')) {
          * Show login-form
          *
          */
-        function showForm()
+        public function showForm()
         {
 
 
@@ -1095,7 +1095,7 @@ if (!class_exists('genSecurity')) {
          * @param string $alias
          * @return string
          */
-        function sqlCanRow($table, $alias = '')
+        public function sqlCanRow($table, $alias = '')
         {
             $a = '';
             if ($alias) {
@@ -1114,7 +1114,7 @@ if (!class_exists('genSecurity')) {
                     return ' ';
                 } else if (is_array($this->myroles[$table]['rows']) && count($this->myroles[$table]['rows'])) {
 
-                    $v = implode($this->myroles[$table]['rows'], '","');
+                    $v = implode('","', $this->myroles[$table]['rows']);
 
                     if ($v) {
                         $a = ' AND ' . $a . getPrimaryKey($table) . ' IN ("' . $v . '") ';

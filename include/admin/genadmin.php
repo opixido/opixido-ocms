@@ -44,20 +44,19 @@ class genAdmin
      *
      * @var array
      */
-    public $plugins = array();
+    public $plugins = [];
     public $real_rub_id = false;
     public $real_fk_rub = false;
-    public $row = array();
+    public $row = [];
     public $sa;
     public $g_url;
     public $insideRealRubId;
-    public $reverserubs = array();
-    public $table = '';
+    public $reverserubs = [];
     public $action;
 
-    public $id, $firstId, $genRecord, $FormToInclude;
+    public $id, $firstId, $genRecord, $FormToInclude,$arboRubs;
 
-    public function __construct($table = "", $id = 0)
+    public function __construct(public $table = "", $id = 0)
     {
 
         global $gs_obj, $lg;
@@ -66,14 +65,13 @@ class genAdmin
         /* Always do on loading */
 
         $GLOBALS['g_admin'] = $this;
-        $this->table = $table;
         $this->id = $id;
         $this->sa = new smallAdmin($this);
 
         $t = getTables();
 
 
-        if ($table && !in_array($table, $t)) {
+        if ($this->table && !in_array($this->table, $t)) {
             echo '<a href="?">' . ta('this_table_doesnt_exist') . '</a>';
             die();
         }
@@ -119,7 +117,7 @@ class genAdmin
         /* Si on clique sur le logo, on revient  vide */
 
         if ((!count($_POST) && akev($_GET, 'curTable') && !isset($_GET['delId']) && !isset($_GET['goBack'])) || isset($_GET['home'])) {
-            $_SESSION[gfuid()]['levels'] = array();
+            $_SESSION[gfuid()]['levels'] = [];
             $_SESSION[gfuid()]['nbLevels'] = 0;
             $gl = new GenLocks();
             $gl->unsetAllLocks();
@@ -149,7 +147,7 @@ class genAdmin
         }
 
         if (akev($_REQUEST, 'hideRub') || akev($_REQUEST, 'showRub')) {
-            $this->handleOpenRubs();
+            static::handleOpenRubs();
         }
 
 
@@ -178,7 +176,7 @@ class genAdmin
      *
      * @return unknown
      */
-    function isInRubrique()
+    public function isInRubrique()
     {
         if ($this->table == 's_rubrique' && empty($_REQUEST['relOne'])) {
             return true;
@@ -196,7 +194,7 @@ class genAdmin
      *
      * @return unknown
      */
-    function LoadPlugins()
+    public function LoadPlugins()
     {
 
         $plugs = GetPlugins();
@@ -259,7 +257,7 @@ class genAdmin
         return false;
     }
 
-    function gen()
+    public function gen()
     {
 
         global $gb_obj;
@@ -326,7 +324,7 @@ class genAdmin
      * Boutons d'ajout / recherche rapide dans la barre de titre
      * @global type $_Gconfig
      */
-    function GetTools()
+    public function GetTools()
     {
 
         if ($this->table != 's_rubrique' || !empty($_REQUEST['relOne'])) {
@@ -371,7 +369,7 @@ class genAdmin
      * Verifie si l'on doit executer une action ou non
      * Si oui declenche l'action
      */
-    function checkActions()
+    public function checkActions()
     {
         /**
          * Action sur une relinv
@@ -419,7 +417,7 @@ class genAdmin
     /**
      * Enregistrement !
      */
-    function doRecord()
+    public function doRecord()
     {
 
         if (akev($_REQUEST, 'genform__add_sub_table') && akev($_REQUEST, 'genform__add_sub_id')) {
@@ -436,7 +434,7 @@ class genAdmin
     /**
      * Arboresence des rubriques
      */
-    function getArboRubs()
+    public function getArboRubs()
     {
 
         p('<div id="arbo_rubs" >');
@@ -451,7 +449,7 @@ class genAdmin
      * Génération des plugins
      * @return boolean
      */
-    function genPlugins()
+    public function genPlugins()
     {
 
         if (!is_array($this->plugins)) {
@@ -470,7 +468,7 @@ class genAdmin
      * @global type $editMode
      * @global type $editMode
      */
-    function includeForm()
+    public function includeForm()
     {
 
         global $form;
@@ -640,7 +638,7 @@ class genAdmin
          */
     }
 
-    function showLog()
+    public function showLog()
     {
         //if($this->table == 's_rubrique') {
         $sql = 'SELECT * FROM s_log_action
@@ -690,19 +688,19 @@ class genAdmin
         $_SESSION['visibleRubs'] = $visibleRubs;
     }
 
-    function destroySession()
+    public function destroySession()
     {
 
         /* On vire tout, c'est pratique pour les tests */
         $this->gs->clearAuth();
         session_destroy();
         $_SESSION = "";
-        $_SESSION = array();
+        $_SESSION = [];
 
         header('location:./');
     }
 
-    function exportCsv()
+    public function exportCsv()
     {
 
         /* Export la table courante en CSV */
@@ -733,20 +731,20 @@ class genAdmin
         die();
     }
 
-    function csvenc($str)
+    public function csvenc($str)
     {
         /* pour ï¿½iter les problï¿½es en CSV on rï¿½ncode les retours ï¿½la ligne et les ";" */
 
-        return str_replace(array(";", "\n", "\r"), array(":", " ", " "), $str);
+        return str_replace([";", "\n", "\r"], [":", " ", " "], $str);
     }
 
-    function addMessage($str)
+    public function addMessage($str)
     {
         /* Pour l'information */
         $this->messages[] = $str;
     }
 
-    function emptyTable()
+    public function emptyTable()
     {
         $sql = 'TRUNCATE TABLE ' . $this->table;
         DoSql($sql);
@@ -754,7 +752,7 @@ class genAdmin
         $this->addMessage(t('table_videe') . " " . t($this->table));
     }
 
-    function GetRecordTitle($table, $id, $sep = " ", $pk = "")
+    public function GetRecordTitle($table, $id, $sep = " ", $pk = "")
     {
         /*
          * Formate proprement le titre d'une table
@@ -780,7 +778,7 @@ class genAdmin
         return GetTitleFromRow($table, $row);
     }
 
-    function GetHeaderTitle()
+    public function GetHeaderTitle()
     {
 
         if (empty($_REQUEST['curTable'])) {
@@ -903,7 +901,7 @@ class genAdmin
         }
     }
 
-    function whichForm()
+    public function whichForm()
     {
 
         /* Quel formulaire on inclu */
@@ -931,7 +929,7 @@ class genAdmin
                   On stock les infos actuelles dans la session
                  */
                 $_SESSION[gfuid()]['nbLevels']++;
-                $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']] = array();
+                $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']] = [];
                 $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['curTable'] = $_REQUEST['curTable'];
                 $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['curTableKey'] = $_REQUEST['curTableKey'];
                 $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['curId'] = $_REQUEST['curId'];
@@ -944,7 +942,7 @@ class genAdmin
                   Et pour aller sur le nouveau formulaire on fait ca
                  */
                 $_REQUEST['curTable'] = $_REQUEST['newTable'];
-                $_REQUEST['curId'] = $_REQUEST['newId'] ? $_REQUEST['newId'] : "";
+                $_REQUEST['curId'] = $_REQUEST['newId'] ?: "";
                 $_REQUEST['curTableKey'] = "";
                 $_REQUEST['curPage'] = "";
                 $_REQUEST['newTable'] = "";
@@ -1062,7 +1060,7 @@ class genAdmin
                  * Si on inclu vraiment le formulaire
                  *
                  * */
-                $_REQUEST['curPage'] = isset($_REQUEST['curPage']) ? $_REQUEST['curPage'] : '0';
+                $_REQUEST['curPage'] ??= '0';
 
                 /* Enfin on retourne le formulaire */
                 if (!empty($_REQUEST['curId'])) {
@@ -1108,7 +1106,7 @@ function gfuid()
         $uid = $_REQUEST['gfuid'] = "guid_" . str_replace('.', '', getmicrotime());
     }
     if (!ake($_SESSION, $uid)) {
-        $_SESSION[$uid] = array();
+        $_SESSION[$uid] = [];
     }
     return $uid;
 }
@@ -1116,14 +1114,10 @@ function gfuid()
 class smallAdmin
 {
 
-    public $parent;
     public $realRubId = false;
 
-    function __construct($parent)
+    public function __construct(public $parent)
     {
-        $this->parent = $parent;
-
-
         $this->realRubId = choose($this->parent->insideRealRubId/* , akev($_REQUEST, 'showRub') */);
         if (!$this->realRubId && !empty($_REQUEST['curId'])) {
             if (isMultiVersion($_REQUEST['curTable'])) {
@@ -1149,7 +1143,7 @@ class smallAdmin
      * @param unknown_type $nivv
      * @param unknown_type $dolinka
      */
-    function recurserub($id = 0, $nivv = 0, $dolinka = 0, $forceSubRubs = false)
+    public function recurserub($id = 0, $nivv = 0, $dolinka = 0, $forceSubRubs = false)
     {
 
 
@@ -1326,11 +1320,11 @@ class smallAdmin
 
                     if (method_exists($aff['gabarit_classe'], 'ocms_getPicto')) {
                         //	            		debug('PICTO');
-                        $picto = call_user_func(array($aff['gabarit_classe'], 'ocms_getPicto'), $aff);
+                        $picto = call_user_func([$aff['gabarit_classe'], 'ocms_getPicto'], $aff);
                     }
 
                     if (method_exists($aff['gabarit_classe'], 'ocms_getSubRubs')) {
-                        $subRubs = call_user_func(array($aff['gabarit_classe'], 'ocms_getSubRubs'), $aff);
+                        $subRubs = call_user_func([$aff['gabarit_classe'], 'ocms_getSubRubs'], $aff);
                         $this->parent->arboRubs[$real_rub] = $subRubs;
                         $fakeRubs = true;
                     }
@@ -1417,7 +1411,7 @@ class smallAdmin
                     if ($fakeRubs && $subRubs) {
                         p('<ul class="fakeSubs">');
                         foreach ($subRubs as $v) {
-                            p('<li ><a onclick="return doblank(this)" href="' . getUrlFromId($real_rub, LG(), array($v['PARAM'] => $v['VALUE'])) . '"  >' . $v['NAME'] . '</a></li>');
+                            p('<li ><a onclick="return doblank(this)" href="' . getUrlFromId($real_rub, LG(), [$v['PARAM'] => $v['VALUE']]) . '"  >' . $v['NAME'] . '</a></li>');
                         }
                         p('</ul>');
                     } else {
@@ -1446,9 +1440,9 @@ class smallAdmin
         return;
         $sql = 'Select rubrique_id,fk_rubrique_id,fk_rubrique_version_id FROM s_rubrique';
         $res = GetAll($sql);
-        $rubs = array();
-        $this->parent->rubver = array();
-        $this->parent->reverserubs = array();
+        $rubs = [];
+        $this->parent->rubver = [];
+        $this->parent->reverserubs = [];
         foreach ($res as $row) {
             $rubs[$row['fk_rubrique_id']][] = $row['rubrique_id'];
             $this->parent->reverserubs[$row['rubrique_id']] = $row['fk_rubrique_id'];
@@ -1462,7 +1456,7 @@ class smallAdmin
         return $rubs;
     }
 
-    function updateRubriqueOrder()
+    public function updateRubriqueOrder()
     {
 
         $go = new GenOrder('s_rubrique', $_GET['rubId'], $_GET['fkrubId']);
@@ -1478,7 +1472,7 @@ class smallAdmin
         DoSql('UPDATE s_param SET param_valeur = UNIX_TIMESTAMP() WHERE param_id = "date_update_arbo"');
     }
 
-    function getArboActions()
+    public function getArboActions()
     {
         p('<div id="arbo_actions" class="btn-group">');
 

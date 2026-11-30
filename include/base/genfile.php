@@ -25,7 +25,7 @@
 /**
  * Gestion des fichiers
  */
-class genFile
+class genFile implements \Stringable
 {
 
     /**
@@ -33,10 +33,10 @@ class genFile
      *
      * @var int
      */
-    var $quality = 90;
-    var $forceBaseFormat = true;
-    var $baseFormat = 'png';
-    var $bg = 'FFFFFF';
+    public $quality = 90;
+    public $forceBaseFormat = true;
+    public $baseFormat = 'png';
+    public $bg = 'FFFFFF';
     public $realSystemPath = false;
     public $mask = '';
     public $useImageEditor = true;
@@ -51,7 +51,6 @@ class genFile
     public $fileName = '';
     public $systemPath = '';
     public $webPath = '';
-    public $actuel = false;
     public $table = '';
     public $champ = '';
     public $imageExists = false;
@@ -84,11 +83,10 @@ class genFile
      * @param addLg bool on definit le champ automatiquement, $valeur doit etre un array
      *
      */
-    function __construct($table = false, $champ = false, $id = false, $valeur = "", $actuel = true, $addlg = false)
+    public function __construct($table = false, $champ = false, $id = false, $valeur = "", public $actuel = true, $addlg = false)
     {
 
         global $specialUpload, $_Gconfig;
-        $this->actuel = $actuel;
         if (!$table) {
             return;
         }
@@ -112,7 +110,7 @@ class genFile
         }
 
 
-        if (substr($this->champ, -1) == '_') {
+        if (str_ends_with($this->champ, '_')) {
             $this->champ = substr($this->champ, 0, -1);
         }
 
@@ -120,7 +118,7 @@ class genFile
 
         if (!ake($fields, $champ) && !empty($_REQUEST['relOne']) && $_REQUEST['relOne'] != $table) {
 
-            $this->__construct($_REQUEST['relOne'], $champ, $id, $valeur, $actuel, $addlg);
+            $this->__construct($_REQUEST['relOne'], $champ, $id, $valeur, $this->actuel, $addlg);
             return;
         } else if (!ake($fields, $champ)) {
             /* Surement un champ de langue */
@@ -143,7 +141,7 @@ class genFile
 
             if (TRADLG || $champLG) {
 
-                $champLG = TRADLG ? TRADLG : $champLG;
+                $champLG = TRADLG ?: $champLG;
                 $val = getTradValue($this->table, $this->id, $this->champ, $champLG);
             }
 
@@ -173,7 +171,7 @@ class genFile
         }
 
 
-        if (is_array($this->valeur) && array_key_exists($champ, $this->valeur)) {
+        if (is_array($this->valeur) && array_key_exists((string) $champ, $this->valeur)) {
             $this->valeur = $this->valeur[$champ];
         }
 
@@ -206,7 +204,7 @@ class genFile
         }
 
 
-        if (!$actuel && !$this->classe) {
+        if (!$this->actuel && !$this->classe) {
             $this->valeur = $this->nicename($this->valeur);
             $this->realName = $this->niceName($this->realName);
         }
@@ -246,7 +244,7 @@ class genFile
                 $this->systemPath = $s[0];
 
                 $this->webPath = str_replace($_SERVER['DOCUMENT_ROOT'], '', $this->systemPath);
-            } else if (strpos($this->valeur, '/') !== false) {
+            } else if (str_contains($this->valeur, '/')) {
 
                 $this->systemPath = dirname(path_concat($_SERVER['DOCUMENT_ROOT'], BU, $this->valeur)) . '/';
                 $this->webPath = dirname($this->valeur) . '/';
@@ -276,9 +274,9 @@ class genFile
      *
      * @return bool
      */
-    function fileIsLinkedToFolder()
+    public function fileIsLinkedToFolder()
     {
-        return substr($this->realName, 0, 2) == '**';
+        return str_starts_with($this->realName, '**');
     }
 
     /**
@@ -287,9 +285,9 @@ class genFile
      * @return Le Chemin vers ce fichier
      *
      */
-    function realCode($string)
+    public function realCode($string)
     {
-        $str = str_replace(array("*TABLE*", "*FIELD*", "*ID*", "*EXT*", '*NAME*'), array($this->table, $this->champ, $this->id, $this->fileExtension, $this->fileBase), $string);
+        $str = str_replace(["*TABLE*", "*FIELD*", "*ID*", "*EXT*", '*NAME*'], [$this->table, $this->champ, $this->id, $this->fileExtension, $this->fileBase], $string);
         $strs = explode('*', $str);
         $stringa = '';
         foreach ($strs as $k => $v) {
@@ -302,7 +300,7 @@ class genFile
         return $stringa;
     }
 
-    function getVal($v)
+    public function getVal($v)
     {
         global $relations, $relinv;
 
@@ -358,7 +356,7 @@ class genFile
      * @param string Nom du fichier uploadé Ã  transformer en nom "web"
      * @return Nom de fichier nettoyé
      */
-    function niceName($string)
+    public function niceName($string)
     {
         $string = htmlentities(mb_strtolower($string));
         $string = preg_replace("/&(.)(acute|cedil|circ|ring|tilde|uml);/", "$1", $string);
@@ -367,7 +365,7 @@ class genFile
         return $string;
     }
 
-    function getFilters($fltr = array())
+    public function getFilters($fltr = [])
     {
         //if($this->getExtension() == 'png') {
         $s = '';
@@ -387,7 +385,7 @@ class genFile
 
         if (count($fltr)) {
             if (!is_array($fltr)) {
-                $fltr = array($fltr);
+                $fltr = [$fltr];
             }
             foreach ($fltr as $v) {
                 $s .= '&amp;fltr[]=' . $v;
@@ -396,7 +394,7 @@ class genFile
         return $s;
     }
 
-    function getCacheFile($src)
+    public function getCacheFile($src)
     {
         return getThumbCacheFile($src);
 
@@ -437,7 +435,7 @@ class genFile
      * @param int $h
      * @return string
      */
-    function getThumbUrl($w = 200, $h = 200, $fltr = array())
+    public function getThumbUrl($w = 200, $h = 200, $fltr = [])
     {
         if (!$this->isImage())
             return $this->getWebUrl();
@@ -456,7 +454,7 @@ class genFile
      * @param int $h
      * @return string
      */
-    function getThumbUrlExact($w = 200, $h = 200, $fltr = array())
+    public function getThumbUrlExact($w = 200, $h = 200, $fltr = [])
     {
         if ($this->imageExists) {
             return $this->getCacheFile(path_concat(THUMBPATH) . '?ar=' . $this->ar . '&q=' . $this->quality . '&amp;zc=1&amp;w=' . $w . '&amp;h=' . $h . '&amp;src=' . $this->getSystemPath(true) . $this->getFilters($fltr));
@@ -473,7 +471,7 @@ class genFile
      * @param int $h
      * @return string
      */
-    function getCropUrl($w = 200, $h = 200, $fltr = array())
+    public function getCropUrl($w = 200, $h = 200, $fltr = [])
     {
         if ($this->imageExists) {
             return $this->getCacheFile(path_concat(THUMBPATH) . '?ar=' . $this->ar . '&q=' . $this->quality . '&amp;zc=1&amp;w=' . $w . '&amp;h=' . $h . '&amp;src=' . $this->getSystemPath(true) . $this->getFilters($fltr));
@@ -484,7 +482,7 @@ class genFile
         }
     }
 
-    function getImageHeight()
+    public function getImageHeight()
     {
 
         if ($this->isImage()) {
@@ -493,7 +491,7 @@ class genFile
         }
     }
 
-    function getImageWidth()
+    public function getImageWidth()
     {
         if ($this->isImage()) {
             $i = getimagesize($this->getSystemPath());
@@ -507,7 +505,7 @@ class genFile
      * @param string Chemin Ã  verifier
      * @return Chemin vérifié avec les slashs
      */
-    function addSlashPath($string, $sep = SEP)
+    public function addSlashPath($string, $sep = SEP)
     {
         if (substr($string, -1, 1) != $sep) {
             $string .= $sep;
@@ -519,7 +517,7 @@ class genFile
      *    Retourne l'URL WEB absolue vers ce fichier
      * @return Chemin Web absolu depuis la racine
      */
-    function getWebUrl()
+    public function getWebUrl()
     {
         global $uploadRep, $specialUpload;
 
@@ -544,11 +542,11 @@ class genFile
      * @param string $tag
      * @return string HTML
      */
-    function getExactImgtag($w = 0, $h = 0, $alt = '', $tag = '', $filters = array())
+    public function getExactImgtag($w = 0, $h = 0, $alt = '', $tag = '', $filters = [])
     {
 
         $url = $this->getThumbUrlExact($w, $h, $filters);
-        if (strstr($tag, 'srcset') === false) {
+        if (!str_contains($tag, 'srcset')) {
             $url02 = $this->getThumbUrlExact(round($w * 0.3), round($h * 0.3), $filters);
             $url05 = $this->getThumbUrlExact(round($w * 0.6), round($h * 0.6), $filters);
             $url2x = $this->getThumbUrlExact($w * 2, $h * 2, $filters);
@@ -569,7 +567,7 @@ class genFile
      * @param string $tag
      * @return string HTML
      */
-    function getImgtag($alt = '', $tag = '')
+    public function getImgtag($alt = '', $tag = '')
     {
         $url = $this->getWebUrl();
         if (strlen($url)) {
@@ -586,12 +584,12 @@ class genFile
      * @param string $tag
      * @return string HTML
      */
-    function getThumbImgtag($w = 0, $h = 0, $alt = '', $tag = '', $filters = array())
+    public function getThumbImgtag($w = 0, $h = 0, $alt = '', $tag = '', $filters = [])
     {
 
         $url = $this->getThumbUrl($w, $h, $filters);
 
-        if (strstr($tag, 'srcset') === false) {
+        if (!str_contains($tag, 'srcset')) {
             $url02 = $this->getThumbUrl(round($w * 0.3), round($h * 0.3), $filters);
             $url05 = $this->getThumbUrl(round($w * 0.6), round($h * 0.6), $filters);
             $url2x = $this->getThumbUrl($w * 2, $h * 2, $filters);
@@ -612,12 +610,12 @@ class genFile
      * @param string $tag
      * @return string HTML
      */
-    function getCropImgtag($w = 0, $h = 0, $alt = '', $tag = '', $filters = array())
+    public function getCropImgtag($w = 0, $h = 0, $alt = '', $tag = '', $filters = [])
     {
 
         $url = $this->getCropUrl($w, $h, $filters);
 
-        if (strstr($tag, 'srcset') === false) {
+        if (!str_contains($tag, 'srcset')) {
             $url02 = $this->getCropUrl(round($w * 0.3), round($h * 0.3), $filters);
             $url05 = $this->getCropUrl(round($w * 0.6), round($h * 0.6), $filters);
             $url2x = $this->getCropUrl($w * 2, $h * 2, $filters);
@@ -637,11 +635,11 @@ class genFile
      * @return true ou false si l'opération s'est bien déroulée
      *
      */
-    function deleteFile($updateDb = false)
+    public function deleteFile($updateDb = false)
     {
         if (strlen($this->fileName) && strlen($this->valeur)) {
             //On vérifie si le fichier est présent dans la médiathèque du champ rte
-            if (strpos(BU . $this->webPath, BU . '/fichier/rte/') !== false) {
+            if (str_contains(BU . $this->webPath, BU . '/fichier/rte/')) {
                 /**
                  * On ne supprime pas les fichiers de la médiathèque
                  */
@@ -696,7 +694,7 @@ class genFile
      * @param bool $fromString Upload depuis chemin ou contenu du string
      * @return bool Résultat de la copie
      */
-    function uploadFile($tmpname, $updateDB = false, $fromString = false)
+    public function uploadFile($tmpname, $updateDB = false, $fromString = false)
     {
 
         global $_Gconfig;
@@ -715,7 +713,7 @@ class genFile
         $ext = $this->getExtension();
         //debug($ext);
         if (in_array($ext, $_Gconfig['notAllowedFileExtension'])) {
-            derror(t('notAllowedFileExtension'), 'error');
+            derror(t('notAllowedFileExtension'));
             return false;
         }
 
@@ -801,7 +799,7 @@ class genFile
             $maxw = $_Gconfig['imageAutoResize'][getBaseLgField($this->champ)][0];
             $maxh = $_Gconfig['imageAutoResize'][getBaseLgField($this->champ)][1];
 
-            list($w, $h) = GetImageSize($fullpath);
+            [$w, $h] = GetImageSize($fullpath);
 
             if ($w <= $maxw && $h <= $maxh) {
 
@@ -866,7 +864,7 @@ class genFile
      *
      * @return boolean
      */
-    function fileExists()
+    public function fileExists()
     {
         return file_exists($this->getSystemPath()) && is_file($this->getSystemPath());
     }
@@ -877,7 +875,7 @@ class genFile
      *
      * @return boolean
      */
-    function isImage()
+    public function isImage()
     {
         return isImage($this->fileName);
     }
@@ -888,7 +886,7 @@ class genFile
      *
      * @return Extension du fichier
      */
-    function getExtension()
+    public function getExtension()
     {
 
         $parts = explode('.', $this->fileName);
@@ -910,7 +908,7 @@ class genFile
      * @param int $width
      * @param string $str
      */
-    function easyResize($img_sourse, $save_to, $quality, $width, $new_height)
+    public function easyResize($img_sourse, $save_to, $quality, $width, $new_height)
     {
 
         $size = GetImageSize($img_sourse);
@@ -919,7 +917,7 @@ class genFile
 
         $this->setMemoryForImage($img_sourse);
 
-        if (in_array($ext, array('jpeg', 'jpg')))
+        if (in_array($ext, ['jpeg', 'jpg']))
             $im_in = imagecreatefromjpeg($img_sourse);
         else if ($ext == 'gif')
             $im_in = imagecreatefromgif($img_sourse);
@@ -948,21 +946,21 @@ class genFile
         //$im_in = ImageJPEG($im_out, $save_to, $quality);
         //return;
 
-        if (in_array($ext, array('jpeg', 'jpg', 'png')))
+        if (in_array($ext, ['jpeg', 'jpg', 'png']))
             $im_in = ImageJPEG($im_out, $save_to, $quality);
         else if ($ext == 'gif')
-            $im_in = ImageGIF($im_out, $save_to, $quality);
+            $im_in = ImageGIF($im_out, $save_to);
         else if ($ext == 'png')
             $im_in = ImagePNG($im_out, $save_to, 9, PNG_ALL_FILTERS);
     }
 
-    function setMemoryForImage($filename)
+    public function setMemoryForImage($filename)
     {
         $imageInfo = getimagesize($filename);
         $MB = 1048576;  // number of bytes in 1M
         $K64 = 65536;    // number of bytes in 64K
         $TWEAKFACTOR = 50;  // Or whatever works for you
-        $memoryNeeded = round(($imageInfo[0] * $imageInfo[1] * ($imageInfo['bits'] ? $imageInfo['bits'] : 8) * ($imageInfo['channels'] ? $imageInfo['channels'] : 8) / 8 + $K64
+        $memoryNeeded = round(($imageInfo[0] * $imageInfo[1] * ($imageInfo['bits'] ?: 8) * ($imageInfo['channels'] ?: 8) / 8 + $K64
             ) * $TWEAKFACTOR
         );
         //ini_get('memory_limit') only works if compiled with "--enable-memory-limit" also
@@ -990,7 +988,7 @@ class genFile
      *
      * @return taille du fichier (ex: 10Mo, 2ko, ...)
      */
-    function getNiceSize()
+    public function getNiceSize()
     {
 
         return pretty_bytes($this->getSize());
@@ -1006,12 +1004,12 @@ class genFile
      *    $front : booléen qui indique si l'icone apparait sur le front ou dans le backoffice.
      *
      */
-    function getIcon($front = false)
+    public function getIcon($front = false)
     {
 
         $ext = $this->getExtension();
 
-        $iconList = array(
+        $iconList = [
             'jpg' => 'image',
             'jpeg' => 'image',
             'gif' => 'image',
@@ -1061,9 +1059,9 @@ class genFile
             'file' => 'exe',
             'html' => 'htm',
             'htm' => 'htm'
-        );
+        ];
 
-        $icons = array(
+        $icons = [
             'image' => 'image-x-generic.png',
             'doc' => 'text-x-generic.png',
             'pdf' => 'x-office-address-book.png',
@@ -1074,7 +1072,7 @@ class genFile
             'compress' => 'package-x-generic.png',
             'exe' => 'application-x-executable.png',
             'htm' => 'text-html.png'
-        );
+        ];
 
         $doss = '/mimetypes/';
 
@@ -1092,7 +1090,7 @@ class genFile
      *
      * @return La taille en octets du fichier ou False en cas d'erreur
      */
-    function getSize()
+    public function getSize()
     {
 
         $taille = @filesize($this->getSystemPath());
@@ -1106,7 +1104,7 @@ class genFile
      * @return  le chemin (path) sur le systeme vers le fichier (ex; /home/user/www/fichier/foo.pdf)
      *
      */
-    function getSystemPath($short = false)
+    public function getSystemPath($short = false)
     {
 
         if ($this->classe) {
@@ -1135,14 +1133,14 @@ class genFile
      * @return le nom de fichier sans son chemin
      *
      */
-    function getRealName()
+    public function getRealName()
     {
         return $this->realName;
     }
 
-    function __tostring()
+    public function __tostring(): string
     {
-        return $this->getWebUrl();
+        return (string) $this->getWebUrl();
     }
 
     public function genAdminTag()
@@ -1197,7 +1195,7 @@ class genFile
         /* Edition via l'ImageManager */
 
 
-        if ($this->isImage($chemin) && $this->useImageEditor) {
+        if ($this->isImage() && $this->useImageEditor) {
             $h .= ('<a class="btn btn-mini" href="TUI/index.php?img=' . $this->getWebUrl() . '%3F' . time() . '&curTable=' . $this->table . '&curChamp=' . $this->champ . '&curId=' . $this->id . '&update=imgprev_' . $name . '&curName=' . $this->fileName . '" onclick="window.open(this.href,\'\',\'width=900,height=700\');return false" >' . t('edis_image') . '</a>');
         }
 

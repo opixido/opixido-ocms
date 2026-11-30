@@ -32,12 +32,6 @@ class genUrlV3 {
     public $tabUrl;
 
     /**
-     * Langue en cours
-     * @var string
-     */
-    private $lg;
-
-    /**
      * Liste des sous rubriques virtuelles supplémentaires
      * @var array
      */
@@ -51,7 +45,7 @@ class genUrlV3 {
     /**
      * Liste des paramètres passés dans l'URL
      */
-    public $paramsUrl = array();
+    public $paramsUrl = [];
 
     /**
      * Rubrique de niveau 0
@@ -63,18 +57,18 @@ class genUrlV3 {
      * @var bool
      */
     public $minisite;
-    public $paramsAsIndex = array();
+    public $paramsAsIndex = [];
 
     /**
      *
      * @var array Rubriques parentes sélectionnées
      */
-    private $selectedArbo = array();
+    private $selectedArbo = [];
 
     /**
      * Recursion deja effectuées
      */
-    private $recursDones = array();
+    private $recursDones = [];
 
     /**
      * Identifiant de la rubrique en cours
@@ -87,33 +81,31 @@ class genUrlV3 {
      */
     public $parsedUrl = false;
     public $rootHomeId = 0;
-	
-	public $downArbo = true;
 
     /**
      *  Constructeur de la classe genUrl
+     *  @param string $lg
      */
-    function __construct($lg = '', $downArbo = true) {
-
-        $this->lg = $lg;
+    public function __construct(/**
+     * Langue en cours
+     */
+    private $lg = '', public $downArbo = true) {
 
         $this->minisite = false;
-        $GLOBALS['tabUrl'] = array();
-        $GLOBALS['urlCached'] = array();
+        $GLOBALS['tabUrl'] = [];
+        $GLOBALS['urlCached'] = [];
         $this->parseUrl();
 
         $this->rootRow = $this->getSiteRoot();
         $this->rootHomeId = $this->rootRow['rubrique_id'];
         $this->rubId = $this->getRubId();
 
-        $this->roadSup = array();
+        $this->roadSup = [];
         $this->colorLevel = 'sd';
-		
-		$this->downArbo = $downArbo;
 		
     }
 
-    function getTopRubId() {
+    public function getTopRubId() {
         return $this->topRubId;
     }
 
@@ -122,7 +114,7 @@ class genUrlV3 {
      *
      * @return string Langue actuelle
      */
-    function getLg() {
+    public function getLg() {
         return $this->lg;
     }
 
@@ -133,7 +125,7 @@ class genUrlV3 {
      * et dont l'url correspond au $_SERVER['HTTP_HOST'] puis en concatenant  dirname($_SERVER["SCRIPT_NAME"]);
      *
      */
-    function getSiteRoot() {
+    public function getSiteRoot() {
 
         global $_Gconfig;
         $host = $_SERVER["HTTP_HOST"];
@@ -152,7 +144,7 @@ class genUrlV3 {
          */
         foreach ($cRes as $res) {
 
-            $rub = $GLOBALS['tabUrl'][$res['rubrique_id']] = array(
+            $rub = $GLOBALS['tabUrl'][$res['rubrique_id']] = [
                 'fkRub' => $res['fk_rubrique_id'],
                 'gabarit' => $res['fk_gabarit_id'],
                 /* 'isFolder'=>$res['rubrique_is_folder'], */
@@ -161,7 +153,7 @@ class genUrlV3 {
                 'template' => $res['rubrique_template'],
                 'type' => $res['rubrique_type'],
                 'webroot' => ($res['rubrique_type'] == RTYPE_SITEROOT ? $this->getDefWebRoot($res['rubrique_url_' . LG_DEF]) : '' )
-            );
+            ];
             reset($_Gconfig['LANGUAGES']);
             foreach ($_Gconfig['LANGUAGES'] as $lg) {
                 $GLOBALS['tabUrl'][$res['rubrique_id']]['link_' . $lg] = $res['rubrique_link_' . $lg];
@@ -225,7 +217,7 @@ class genUrlV3 {
         }
     }
 
-    function getDefWebRoot($str) {
+    public function getDefWebRoot($str) {
 
         $et = explode(';', $str);
         foreach ($et as $v) {
@@ -246,7 +238,7 @@ class genUrlV3 {
      *
      * @return unknown
      */
-    function getTabUrl() {
+    public function getTabUrl() {
         return $GLOBALS['tabUrl'];
     }
 
@@ -255,7 +247,7 @@ class genUrlV3 {
      *
      * @return unknown
      */
-    function getRoadSup() {
+    public function getRoadSup() {
         return $this->roadSup;
     }
 
@@ -264,7 +256,7 @@ class genUrlV3 {
      *
      * @return array
      */
-    function parseUrl() {
+    public function parseUrl() {
 
         if ($this->parsedUrl) {
             return $this->parsedUrl;
@@ -333,7 +325,7 @@ class genUrlV3 {
         }
 
 
-        $this->parsedUrl = $this->trimTab(array( 0 => implode($dossiers, '/')));
+        $this->parsedUrl = $this->trimTab([ 0 => implode('/', $dossiers)]);
 
         return $this->parsedUrl;
     }
@@ -342,7 +334,7 @@ class genUrlV3 {
      * Sépare les actions du reste de l'URL
      *
      */
-    function splitAction() {
+    public function splitAction() {
 
         $this->action = explode('/', $this->action);
         $this->action = end($this->action);
@@ -353,9 +345,9 @@ class genUrlV3 {
      *
      * @param unknown_type $params
      */
-    function splitParams($params) {
-        $p = array();
-        $this->paramsUrl = array();
+    public function splitParams($params) {
+        $p = [];
+        $this->paramsUrl = [];
         foreach ($params as $k => $v) {
             $vv = explode(getParam('param_val_sep'), $v);
             //if(!empty($vv[1])) {
@@ -381,7 +373,7 @@ class genUrlV3 {
      * @param unknown_type $lg
      * @return unknown
      */
-    function getUrlInLg($lg) {
+    public function getUrlInLg($lg) {
         return $this->buildUrlFromId(0, $lg, $this->paramsUrl);
     }
 
@@ -391,7 +383,7 @@ class genUrlV3 {
      *
      * @return unknown
      */
-    function getRubId() {
+    public function getRubId() {
 
         global $homeId, $_Gconfig;
 
@@ -461,7 +453,7 @@ class genUrlV3 {
 					/**
                      * Recherche de toute l'url
                      */
-                    $where = ' WHERE R1.rubrique_url_' . $this->lg . '= ' . sql(implode($temp_url, '/')) . ' ';
+                    $where = ' WHERE R1.rubrique_url_' . $this->lg . '= ' . sql(implode('/', $temp_url)) . ' ';
 					
 					if ($this->action == 'editer') {
                         $where .= sqlRubriqueOnlyVersions('R1');
@@ -563,7 +555,7 @@ class genUrlV3 {
 
                     $GLOBALS['_gensite']->isCurrent404 = true;
 
-                    if (stristr($_SERVER['REQUEST_URI'], 'css') || stristr($_SERVER['REQUEST_URI'], 'js' || stristr($_SERVER['REQUEST_URI'], 'jpeg') || stristr($_SERVER['REQUEST_URI'], 'jpg') || stristr($_SERVER['REQUEST_URI'], 'gif' || stristr($_SERVER['REQUEST_URI'], 'png')))) {
+                    if (stristr($_SERVER['REQUEST_URI'], 'css') || stristr($_SERVER['REQUEST_URI'], (string) ('js' || stristr($_SERVER['REQUEST_URI'], 'jpeg') || stristr($_SERVER['REQUEST_URI'], 'jpg') || stristr($_SERVER['REQUEST_URI'], (string) ('gif' || stristr($_SERVER['REQUEST_URI'], 'png')))))) {
                         $this->die404();
                     }
 
@@ -598,7 +590,7 @@ class genUrlV3 {
         return $this->rubId;
     }
 
-	function getFirstRub($id){
+	public function getFirstRub($id){
 		$sql = "SELECT * FROM s_rubrique WHERE rubrique_id = ".$id;
 		$r = GetSingle($sql);
 		if($r['rubrique_type'] == 'siteroot'){
@@ -608,7 +600,7 @@ class genUrlV3 {
 		}
 	}
 
-	function stockRub($id){
+	public function stockRub($id){
 		
 		global $_Gconfig;
 		
@@ -642,7 +634,7 @@ class genUrlV3 {
 		
 		$r = GetSingle($select . $where);
 		
-		$GLOBALS['tabUrl'][$r['rubrique_id']] = array(
+		$GLOBALS['tabUrl'][$r['rubrique_id']] = [
             'fkRub' => $r['fk_rubrique_id'],
             'gabarit' => $r['fk_gabarit_id'],
             'param' => $r['rubrique_gabarit_param'],
@@ -650,7 +642,7 @@ class genUrlV3 {
             'template' => $r['rubrique_template'],
             'type' => $r['rubrique_type'],
             'selected' => true
-        );
+        ];
 
         if ($r['rubrique_type'] == RTYPE_SITEROOT) {
             $rub['webroot'] = $GLOBALS['tabUrl'][$r['rubrique_id']]['webroot'] = $this->getDefWebRoot($r['rubrique_url_' . LG_DEF]);
@@ -675,7 +667,7 @@ class genUrlV3 {
 		
 	}
 
-    function die404() {
+    public function die404(): never {
         echo '<h1>Error 404</h1><p>The page can not be found</p><p><a href="/">Go back</a></p>';
         die();
     }
@@ -686,7 +678,7 @@ class genUrlV3 {
      *
      * @return unknown
      */
-    function otherLg() {
+    public function otherLg() {
         return getOtherLg();
         global $_Gconfig;
 
@@ -704,7 +696,7 @@ class genUrlV3 {
      *
      * @param unknown_type $lg
      */
-    function setLocale($lg) {
+    public function setLocale($lg) {
         myLocale($lg);
     }
 
@@ -714,8 +706,8 @@ class genUrlV3 {
      * @param unknown_type $tab
      * @return unknown
      */
-    function trimTab($tab) {
-        $newTab = array();
+    public function trimTab($tab) {
+        $newTab = [];
         global $_Gconfig;
 
         $cpt = 2;
@@ -737,7 +729,7 @@ class genUrlV3 {
      *
      * @return unknown
      */
-    function getUrlForOtherLg() {
+    public function getUrlForOtherLg() {
         //debug($GLOBALS['tabUrl']);
         $p = is_array($this->otherLgParamsUrl) ? $this->otherLgParamsUrl : $this->paramsUrl;
 
@@ -754,7 +746,7 @@ class genUrlV3 {
      * @param array $action
      * @return string
      */
-    function buildUrlFromId($rubId = 0, $lg = '', $params = array(), $action = '') {
+    public function buildUrlFromId($rubId = 0, $lg = '', $params = [], $action = '') {
 
         global $_Gconfig;
 
@@ -841,11 +833,11 @@ class genUrlV3 {
      * @param array $params
      * @return string
      */
-    function getUrlWithParams($params) {
+    public function getUrlWithParams($params) {
         return $this->buildUrlFromId(0, '', $params);
     }
 
-    function getUrlWithMoreParams($params) {
+    public function getUrlWithMoreParams($params) {
         return $this->buildUrlFromId(0, '', array_merge($this->paramsUrl, $params));
     }
 
@@ -854,7 +846,7 @@ class genUrlV3 {
      *
      * @return string
      */
-    function getCurUrl() {
+    public function getCurUrl() {
         return $this->buildUrlFromId(0, '', $this->paramsUrl);
     }
 
@@ -864,7 +856,7 @@ class genUrlV3 {
      * @param unknown_type $params
      * @return unknown
      */
-    function addParams($params) {
+    public function addParams($params) {
         if (is_array($params) && count($params) > 0) {
             // $url = '' . GetParam('fake_folder_param') . '';
             $url = '';
@@ -893,7 +885,7 @@ class genUrlV3 {
      *
      * @param unknown_type $params
      */
-    function setOtherLgParams($params) {
+    public function setOtherLgParams($params) {
 
         $this->otherLgParamsUrl = $params;
     }
@@ -904,7 +896,7 @@ class genUrlV3 {
      * @param unknown_type $rubId
      * @return unknown
      */
-    function reversRecursRub($rubId, $onlyOnline = true) {
+    public function reversRecursRub($rubId, $onlyOnline = true) {
         global $_Gconfig;
 
         if (!$rubId)
@@ -929,7 +921,7 @@ class genUrlV3 {
             if (!empty($res) && !is_array(akev($GLOBALS['tabUrl'], akev($res, 'rubId')))) {
 
                 if (isset($res['rubId'])) {
-                    $rub = $GLOBALS['tabUrl'][$res['rubId']] = array(
+                    $rub = $GLOBALS['tabUrl'][$res['rubId']] = [
                         'fkRub' => $res['p_rubId'],
                         'gabarit' => $res['fk_gabarit_id'],
                         'param' => $res['rubrique_gabarit_param'],
@@ -939,7 +931,7 @@ class genUrlV3 {
                         'type' => $res['rubrique_type'],
                         'p_fkRubId' => $res['p_fkRubId'],
                         'selected' => in_array($res['rubId'], $this->selectedArbo)
-                    );
+                    ];
 
                     if ($res['rubrique_type'] == RTYPE_SITEROOT) {
                         $rub['webroot'] = $GLOBALS['tabUrl'][$res['rubId']]['webroot'] = $this->getDefWebRoot($res['rubrique_url_' . LG_DEF]);
@@ -973,7 +965,7 @@ class genUrlV3 {
      * @param str $lg Langue
      * @return string URL
      */
-    function buildUrl($rubId, $lg) {
+    public function buildUrl($rubId, $lg) {
         global $_Gconfig;
 
         $lg = strlen($lg) ? $lg : $this->lg;
@@ -999,7 +991,7 @@ class genUrlV3 {
         /**
          * Si on ne demande pas la page racine
          */
-        $this->curLinkRoot = array();
+        $this->curLinkRoot = [];
         if ($rubId != $this->root_id) {
 			 if ($GLOBALS['tabUrl'][$key]['type'] != 'menuroot') {
                 /**
@@ -1009,7 +1001,7 @@ class genUrlV3 {
                     $url = path_concat($GLOBALS['tabUrl'][$key]['url' . $reallg],'/');
                 } else {
                     $this->curLinkRoot = $GLOBALS['tabUrl'][$key];
-                    break;
+                    return;
                 }
             }
         }
@@ -1024,9 +1016,9 @@ class genUrlV3 {
             if (rubHasOption($GLOBALS['tabUrl'][$rubId]['option'], 'dynSubRubs')) {
                 $subs = getGabaritSubRubs(getRowFromId('s_rubrique', $rubId), $GLOBALS['tabUrl'][$rubId]['gabarit']);
                 if ($subs) {
-                    return array(path_concat('/' . $lg, $url), array($subs[0]['PARAM'] => $subs[0]['VALUE']));
+                    return [path_concat('/' . $lg, $url), [$subs[0]['PARAM'] => $subs[0]['VALUE']]];
                 } else {
-                    return array(path_concat('/' . $lg, $url));
+                    return [path_concat('/' . $lg, $url)];
                 }
             } else {
                 $subs = $this->recursRub($subId, 1, 1);
@@ -1065,7 +1057,7 @@ class genUrlV3 {
      * @param int $maxLevel Combien de récursion atteindre ?
      * @return array Tableau
      */
-    function recursRub($rubId, $curLevel = 1, $maxLevel = 99) {
+    public function recursRub($rubId, $curLevel = 1, $maxLevel = 99) {
 
         if (!$rubId)
             return false;
@@ -1074,7 +1066,7 @@ class genUrlV3 {
 
         global $_Gconfig;
 
-        $tabTemp = array();
+        $tabTemp = [];
         if (ake($GLOBALS, 'recursDone') && ake($GLOBALS['recursDone'], $rubId . '-' . $maxLevel)) {
             return $GLOBALS['recursDone'][$rubId . '-' . $maxLevel];
         }
@@ -1107,15 +1099,15 @@ class genUrlV3 {
                 if ($subs) {
                     foreach ($subs as $v) {
                         $k = getUrlFromId($rubId) . '_' . $v['VALUE'];
-                        $u = getUrlFromId($rubId, LG(), array($v['PARAM'] => $v['VALUE']));
-                        $tabTemp[$k] = array(
+                        $u = getUrlFromId($rubId, LG(), [$v['PARAM'] => $v['VALUE']]);
+                        $tabTemp[$k] = [
                             'id' => $rubId,
                             'fkRub' => $rubId,
                             'url' => $u,
                             'urlfr' => $u,
                             'titre' => $v['NAME'],
                             'type' => 'fake'
-                        );
+                        ];
                         if (akev($_REQUEST, $v['PARAM']) == $v['VALUE']) {
                             $tabTemp[$k]['selected'] = true;
                         }
@@ -1159,7 +1151,7 @@ class genUrlV3 {
 
             if ($doIt) {
                 if (!ake($GLOBALS['tabUrl'], $sRub['rubrique_id'])) {
-                    $GLOBALS['tabUrl'][$sRub['rubrique_id']] = array(
+                    $GLOBALS['tabUrl'][$sRub['rubrique_id']] = [
                         'fkRub' => $rubId,
                         'gabarit' => $sRub['fk_gabarit_id'],
                         'param' => $sRub['rubrique_gabarit_param'],
@@ -1167,7 +1159,7 @@ class genUrlV3 {
                         'type' => $sRub['rubrique_type'],
                         /* 'isFolder' => $sRub['rubrique_is_folder'], */
                         'selected' => $sel
-                    );
+                    ];
 
                     reset($_Gconfig['LANGUAGES']);
 
@@ -1185,12 +1177,12 @@ class genUrlV3 {
                 /**
                  * Second tableau de stockage à retourner
                  */
-                $tabTemp[$mu] = array('id' => $sRub['rubrique_id'],
+                $tabTemp[$mu] = ['id' => $sRub['rubrique_id'],
                     'url' => $mu,
                     'titre' => GetLgValue('rubrique_titre', $sRub, false),
                     'type' => $sRub['rubrique_type'],
                     'selected' => $sel
-                );
+                ];
                 reset($_Gconfig['LANGUAGES']);
                 foreach ($_Gconfig['LANGUAGES'] as $lg) {
                     $tabTemp[$mu]['url' . $lg] = $sRub['rubrique_url_' . $lg];
@@ -1207,15 +1199,15 @@ class genUrlV3 {
                         $subs = getGabaritSubRubs($sRub, $sRub['fk_gabarit_id']);
                         if ($subs) {
                             foreach ($subs as $v) {
-                                $u = getUrlFromId($rid, LG(), array($v['PARAM'] => $v['VALUE']));
-                                $tabTemp[$mu]['sub'][getUrlFromId($rid) . '_' . $v['VALUE']] = array(
+                                $u = getUrlFromId($rid, LG(), [$v['PARAM'] => $v['VALUE']]);
+                                $tabTemp[$mu]['sub'][getUrlFromId($rid) . '_' . $v['VALUE']] = [
                                     'id' => $rid,
                                     'fkRub' => $rid,
                                     'url' => $u,
                                     'urlfr' => $u,
                                     'titre' => $v['NAME'],
                                     'type' => 'fake'
-                                );
+                                ];
                             }
                         }
                     } else {
@@ -1231,40 +1223,40 @@ class genUrlV3 {
 
     /* Methode permettant de construire le "chemin de fer" de la page en-cours */
 
-    function buildRoad($curId = 0, $includeMenuRoot = false) {
+    public function buildRoad($curId = 0, $includeMenuRoot = false) {
         //global $rootId;
 
         if (!$curId) {
             $curId = $GLOBALS['site']->getCurId();
         }
 
-        if (!array_key_exists($curId, $GLOBALS['tabUrl']))
+        if (!array_key_exists((string) $curId, $GLOBALS['tabUrl']))
             $this->reversRecursRub($curId);
 
         $lg = $this->lg;
         $key = $curId;
-        $road = array();
+        $road = [];
 
 
 
         if ($curId != $this->rootHomeId) { //getParam('rub_home_id')
             $i = 1;
-            while (array_key_exists($key, $GLOBALS['tabUrl']) && $key && $i <= 100) {
+            while (array_key_exists((string) $key, $GLOBALS['tabUrl']) && $key && $i <= 100) {
 
                 $i++;
 
                 if ($includeMenuRoot || $GLOBALS['tabUrl'][$key]['type'] != RTYPE_MENUROOT) {
-                    $road[] = array('id' => $key,
+                    $road[] = ['id' => $key,
                         'titre' => getLgValue('titre', $GLOBALS['tabUrl'][$key]),
-                        'url' => $this->buildUrlFromId($key));
+                        'url' => $this->buildUrlFromId($key)];
                 }
                 $key = $GLOBALS['tabUrl'][$key]['fkRub'];
             }
 
 
 
-            $road[] = array('titre' => t('cp_txt_home'),
-                'url' => $this->buildUrlFromId($this->rootHomeId)); //getParam('rub_home_id')
+            $road[] = ['titre' => t('cp_txt_home'),
+                'url' => $this->buildUrlFromId($this->rootHomeId)]; //getParam('rub_home_id')
 
             $road = array_reverse($road);
 
@@ -1282,7 +1274,7 @@ class genUrlV3 {
      * @param unknown_type $row
      * @return unknown
      */
-    function hasNextRub($row) {
+    public function hasNextRub($row) {
 
         $sql = 'SELECT rubrique_ordre FROM s_rubrique WHERE fk_rubrique_id ="' . $row['fk_rubrique_id'] . '"  ' . sqlRubriqueOnlyReal() . ' AND rubrique_ordre > "' . $row['rubrique_ordre'] . '" ORDER BY rubrique_ordre';
 
@@ -1299,7 +1291,7 @@ class genUrlV3 {
      * @param unknown_type $row
      * @return unknown
      */
-    function hasPreviousRub($row) {
+    public function hasPreviousRub($row) {
         $sql = 'SELECT rubrique_ordre FROM s_rubrique WHERE fk_rubrique_id ="' . $row['fk_rubrique_id'] . '"  ' . sqlRubriqueOnlyReal() . ' AND rubrique_ordre < "' . $row['rubrique_ordre'] . '" ORDER BY rubrique_ordre';
 
         $res = GetAll($sql);
@@ -1310,14 +1302,14 @@ class genUrlV3 {
 
     /* Methode qui permet d'ajouter un element au tableau des rubriques hors bdd */
 
-    function addRoad($titre, $url) {
-        $this->roadSup[] = array('titre' => $titre, 'url' => $url);
+    public function addRoad($titre, $url) {
+        $this->roadSup[] = ['titre' => $titre, 'url' => $url];
     }
 
     /* Methode qui retourne le niveau de profondeur */
 
-    function getDepth($rubid = 0) {
-        $rubid = $rubid ? $rubid : $this->getRubId();
+    public function getDepth($rubid = 0) {
+        $rubid = $rubid ?: $this->getRubId();
 
         if (!array_key_exists($curId, $GLOBALS['tabUrl']))
             $this->reversRecursRub($curId);
@@ -1325,7 +1317,7 @@ class genUrlV3 {
 
     /* Methode qui permet de recuperer la langue du navigateur client */
 
-    function getBrowserLang() {
+    public function getBrowserLang() {
         global $_Gconfig;
         $langs = explode(",", $_SERVER["HTTP_ACCEPT_LANGUAGE"]);
 

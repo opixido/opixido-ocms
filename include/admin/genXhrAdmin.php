@@ -17,9 +17,9 @@ class genXhrAdmin
     public $real_rub_id = false;
     public $real_fk_rub = false;
     public $insideRealRubId = false;
-    public $table, $id, $gs, $field, $arboRubs, $row;
+    public $table, $id, $gs, $field, $arboRubs, $row,$plugins;
 
-    function __construct($table, $id)
+    public function __construct($table, $id)
     {
 
         $this->table = $table;
@@ -51,7 +51,7 @@ class genXhrAdmin
      *
      * @return unknown
      */
-    function LoadPlugins()
+    public function LoadPlugins()
     {
 
         $plugs = GetPlugins();
@@ -71,7 +71,7 @@ class genXhrAdmin
       Dispatcher des actions
      */
 
-    function gen()
+    public function gen()
     {
 
 
@@ -124,7 +124,7 @@ class genXhrAdmin
                 del404();
                 break;
 
-            case 'reorderRelinv';
+            case 'reorderRelinv':
                 $this->reorderRelinv();
                 break;
 
@@ -172,7 +172,7 @@ class genXhrAdmin
         }
     }
 
-    function searchTableRel()
+    public function searchTableRel()
     {
 
         global $tablerel, $_Gconfig;
@@ -196,7 +196,7 @@ class genXhrAdmin
 
         $res = GetAll($sql);
 
-        $tab = array(0);
+        $tab = [0];
         foreach ($res as $row) {
             $tab[] = $row[$fk_pk];
         }
@@ -218,7 +218,7 @@ class genXhrAdmin
         die();
     }
 
-    function searchRelation()
+    public function searchRelation()
     {
         global $_Gconfig;
         $t = $_REQUEST['table'];
@@ -238,7 +238,7 @@ class genXhrAdmin
         die();
     }
 
-    function getArboRubs()
+    public function getArboRubs()
     {
 
         genAdmin::handleOpenRubs();
@@ -258,7 +258,7 @@ class genXhrAdmin
         p('</div>');
     }
 
-    function getLinks()
+    public function getLinks()
     {
         $site = new GenSite();
         $site->initLight();
@@ -312,7 +312,7 @@ class genXhrAdmin
         }
     }
 
-    function getRealLink()
+    public function getRealLink()
     {
         $id = $_GET['id'];
 
@@ -322,7 +322,7 @@ class genXhrAdmin
         print path_concat(WEB_URL, $site->g_url->buildUrlFromId($id));
     }
 
-    function editTrad()
+    public function editTrad()
     {
 
         $_REQUEST['nom'] = str_replace('ET_', '', $_REQUEST['nom']);
@@ -333,27 +333,27 @@ class genXhrAdmin
         print_r($_REQUEST);
     }
 
-    function gfa()
+    public function gfa()
     {
 
         $champ = $_REQUEST['field'];
         echo '<input type="text" class="gfa_input" value="" />';
     }
 
-    function ajaxRelinv()
+    public function ajaxRelinv()
     {
 
 
         if (!empty($_REQUEST['save']) && $_REQUEST['field'] && $_REQUEST['id'] && $_REQUEST['table']) {
 
-            if ($GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], array(), $_REQUEST['id'], $_REQUEST['field'])) {
+            if ($GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], [], $_REQUEST['id'], $_REQUEST['field'])) {
 
                 echo DoSql('UPDATE ' . $_REQUEST['table'] . ' SET ' . $_REQUEST['field'] . ' = ' . sql($_REQUEST['save']) . '
 	    					WHERE ' . getPrimaryKey($_REQUEST['table']) . ' = ' . $_REQUEST['id']);
             }
         } else if (!empty($_REQUEST['fake'])) {
 
-            if ($GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], array(), $_REQUEST['id'], $_REQUEST['field'])) {
+            if ($GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], [], $_REQUEST['id'], $_REQUEST['field'])) {
 
                 global $_Gconfig, $orderFields;
 
@@ -366,7 +366,7 @@ class genXhrAdmin
                 //die();
                 $a = new ajaxRelinv($_REQUEST['table'], $_REQUEST['id'], $vals[0], $vals[1], $_REQUEST['fake']);
 
-                $id = insertEmptyRecord($vals[0], false, array($vals[1] => $_REQUEST['id']));
+                $id = insertEmptyRecord($vals[0], false, [$vals[1] => $_REQUEST['id']]);
                 /* $sqlInsert = 'INSERT INTO ' . $vals[0] . ' (' . getPrimaryKey($vals[0]) . ' , ' . $vals[1] . ') VALUES ("",' . sql($_REQUEST['id']) . ')';
                   //echo $sqlInsert;
                   $res = DoSql($sqlInsert);
@@ -391,7 +391,7 @@ class genXhrAdmin
                 echo $a->getLine($row, $vals[2]);
             }
         } else if (!empty($_REQUEST['delete'])) {
-            if ($GLOBALS['gs_obj']->can('delete', $_REQUEST['table'], array(), $_REQUEST['delete'])) {
+            if ($GLOBALS['gs_obj']->can('delete', $_REQUEST['table'], [], $_REQUEST['delete'])) {
                 $gr = new genRecord($_REQUEST['table'], $_REQUEST['delete']);
                 echo $gr->DeleteRow($_REQUEST['delete']);
                 //echo DoSql('DELETE FROM '.$_REQUEST['table'].' WHERE '.getPrimaryKey($_REQUEST['table']). ' = '.sql($_REQUEST['delete']));
@@ -403,7 +403,7 @@ class genXhrAdmin
         die();
     }
 
-    function ajaxForm()
+    public function ajaxForm()
     {
 
         if (!empty($_REQUEST['upload'])) {
@@ -413,7 +413,7 @@ class genXhrAdmin
         } else
             if (ake($_REQUEST, 'save') && $_REQUEST['champ'] && $_REQUEST['id'] && $_REQUEST['table']) {
 
-                if ($GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], array(), $_REQUEST['id'], $_REQUEST['champ'])) {
+                if ($GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], [], $_REQUEST['id'], $_REQUEST['champ'])) {
 
                     DoSql('UPDATE ' . $_REQUEST['table'] . '
 	    						SET ' . $_REQUEST['champ'] . ' = ' . sql($_REQUEST['save']) . '
@@ -424,7 +424,7 @@ class genXhrAdmin
             }
     }
 
-    function ajaxAction()
+    public function ajaxAction()
     {
 
         $action = $_REQUEST['action'];
@@ -433,7 +433,7 @@ class genXhrAdmin
         $params = unserialize($_REQUEST['params']);
 
 
-        if ($GLOBALS['gs_obj']->can($action, $_REQUEST['table'], array(), $_REQUEST['id'])) {
+        if ($GLOBALS['gs_obj']->can($action, $_REQUEST['table'], [], $_REQUEST['id'])) {
 
             if ($action == 'goup') {
                 $row = getRowFromId($_REQUEST['table'], $_REQUEST['id']);
@@ -458,7 +458,7 @@ class genXhrAdmin
 
 
                 $xfk = $id ? $params['vfk2'] : $params['vfk1'];
-                $id = $id ? $id : $params['id'];
+                $id = $id ?: $params['id'];
 
 
                 $sql = 'SELECT MAX(' . $params['order'] . ') AS MAXI FROM ' . $table . ' WHERE ' . $xfk . ' = ' . sql($id);
@@ -500,10 +500,10 @@ class genXhrAdmin
         }
     }
 
-    function autocompletesearch()
+    public function autocompletesearch()
     {
 
-        $x = array('query' => $_REQUEST['query'], 'suggestions' => array(), 'data' => array());
+        $x = ['query' => $_REQUEST['query'], 'suggestions' => [], 'data' => []];
 
         global $tabForms;
         if (!$tabForms[$_REQUEST['table']]) {
@@ -517,7 +517,7 @@ class genXhrAdmin
 
 
         $add = true;
-        if (strpos(getTitleFromtable($_REQUEST['table']), $_REQUEST['champ'])) {
+        if (strpos(getTitleFromtable($_REQUEST['table']), (string) $_REQUEST['champ'])) {
             $add = false;
         }
 
@@ -546,7 +546,7 @@ class genXhrAdmin
         die();
     }
 
-    function insertIdForNewForm()
+    public function insertIdForNewForm(): never
     {
 
         $gr = new genRecord($_REQUEST['table'], 'new');
@@ -556,7 +556,7 @@ class genXhrAdmin
         die();
     }
 
-    function tablerelAsTags()
+    public function tablerelAsTags()
     {
         global $tablerel, $_Gconfig;
 
@@ -572,32 +572,32 @@ class genXhrAdmin
         $res = $s->doFullSearch($_REQUEST['term'], $clause);
 
 
-        $re = array();
+        $re = [];
         $pk = getPrimaryKey($_REQUEST['table']);
 
 
         $fieldsD = akev($_Gconfig['tablerelAsTags'][$_REQUEST['tablerel']], 'desc');
         if (!is_array($fieldsD)) {
-            $fieldsD = array();
+            $fieldsD = [];
         }
         $tr = $_REQUEST['tablerel'];
 
         foreach ($res as $row) {
-            $td = $t = array();
+            $td = $t = [];
             foreach ($fields as $v) {
                 $t[] = $row[$v];
             }
 
-            $label = $value = implode($t, " - ");
+            $label = $value = implode(" - ", $t);
 
-            $re[] = array('id' => $row[$pk], 'label' => $label, 'value' => $value);
+            $re[] = ['id' => $row[$pk], 'label' => $label, 'value' => $value];
         }
 
         echo json_encode($re);
         die();
     }
 
-    function upload()
+    public function upload()
     {
 
 
@@ -607,7 +607,7 @@ class genXhrAdmin
         header("Cache-Control: post-check=0, pre-check=0", false);
         header("Pragma: no-cache");
         global $gs_obj;
-        if (!$gs_obj->can('edit', $_REQUEST['curTable'], array(), $_REQUEST['curId'], $_REQUEST['champ'])) {
+        if (!$gs_obj->can('edit', $_REQUEST['curTable'], [], $_REQUEST['curId'], $_REQUEST['champ'])) {
             die('access denied');
         }
 
@@ -616,13 +616,13 @@ class genXhrAdmin
         /**
          * Différents Chunks du fichier
          */
-        $chunk = isset($_REQUEST["chunk"]) ? $_REQUEST["chunk"] : 0;
-        $chunks = isset($_REQUEST["chunks"]) ? $_REQUEST["chunks"] : 0;
+        $chunk = $_REQUEST["chunk"] ?? 0;
+        $chunks = $_REQUEST["chunks"] ?? 0;
 
         /**
          * Nom réel à l'upload
          */
-        $fileName = isset($_REQUEST["name"]) ? $_REQUEST["name"] : '';
+        $fileName = $_REQUEST["name"] ?? '';
 
         if (isset($_SERVER["HTTP_CONTENT_TYPE"]))
             $contentType = $_SERVER["HTTP_CONTENT_TYPE"];
@@ -639,7 +639,7 @@ class genXhrAdmin
 
 
         // Handle non multipart uploads older WebKit versions didn't support multipart in HTML5
-        if (strpos($contentType, "multipart") !== false) {
+        if (str_contains($contentType, "multipart")) {
             if (isset($_FILES['file']['tmp_name']) && is_uploaded_file($_FILES['file']['tmp_name'])) {
                 // Open temp file
 
@@ -731,11 +731,11 @@ class genXhrAdmin
         echo $gf->genAdminTag();;
     }
 
-    function uploadDiaporama()
+    public function uploadDiaporama()
     {
 
         global $gs_obj;
-        if ($gs_obj->can('edit', 'c_programme', array(), $_REQUEST['curId'])) {
+        if ($gs_obj->can('edit', 'c_programme', [], $_REQUEST['curId'])) {
             DoSql('INSERT INTO c_diaporama (diaporama_id, fk_programme_id,diaporama_titre)
                     VALUES ("",' . sql($_REQUEST['curId']) . ',' . sql($_REQUEST['name']) . ') ');
             $_REQUEST['curId'] = $_GET['curId'] = $_POST['curId'] = InsertId();
@@ -747,7 +747,7 @@ class genXhrAdmin
     }
 
 
-    function reloadChamp()
+    public function reloadChamp(): never
     {
 
         $gf = new GenForm($_REQUEST['curTable'], 'post', $_REQUEST['curId']);
@@ -755,7 +755,7 @@ class genXhrAdmin
         die();
     }
 
-    function loadFileTag()
+    public function loadFileTag(): never
     {
 
         $gf = new genFile($_REQUEST['curTable'], $_REQUEST['champ'], $_REQUEST['curId']);
@@ -763,14 +763,14 @@ class genXhrAdmin
         die();
     }
 
-    function deleteFile()
+    public function deleteFile()
     {
         global $gs_obj;
-        if ($gs_obj->can('edit', $_REQUEST['curTable'], array(), $_REQUEST['curId'], $_REQUEST['curChamp'])) {
+        if ($gs_obj->can('edit', $_REQUEST['curTable'], [], $_REQUEST['curId'], $_REQUEST['curChamp'])) {
             $gf = new genFile($_REQUEST['curTable'], $_REQUEST['curChamp'], $_REQUEST['curId']);
             $gf->deleteFile(true);
             global $getRowFromId_cacheRow;
-            $getRowFromId_cacheRow = array();
+            $getRowFromId_cacheRow = [];
             $gf = new genFile($_REQUEST['curTable'], $_REQUEST['curChamp'], $_REQUEST['curId']);
             if (!empty($_REQUEST['small'])) {
                 echo $gf->genSmallAdminTag();
@@ -781,7 +781,7 @@ class genXhrAdmin
         }
     }
 
-    function reloadField()
+    public function reloadField()
     {
         $gf = new GenForm($_REQUEST['curTable'], 'post', $_REQUEST['curId']);
         if (isBaseLgField($_REQUEST['curField'], $_REQUEST['curTable'])) {
@@ -791,7 +791,7 @@ class genXhrAdmin
         }
     }
 
-    function recurserub($a, $b, $c)
+    public function recurserub($a, $b, $c)
     {
 
         $this->sa->recurserub($a, $b, $c);

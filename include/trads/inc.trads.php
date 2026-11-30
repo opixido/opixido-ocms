@@ -3,7 +3,7 @@
 global $admin_trads,$_trads;
 
 if(!is_array($admin_trads))
-$admin_trads = array();
+$admin_trads = [];
 
 $admin_trads['connexion']['fr'] = 'Login ... ';
 $admin_trads['username']['fr'] = 'User';
