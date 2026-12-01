@@ -2643,7 +2643,7 @@ function getThumbCacheFile($src, $u = false)
         parse_str($u['query'], $u);
         $u = akev($u, 'src');
         $src_clean = str_replace($u, '', $src_clean);
-        if ($u && !file_exists($u)) {
+        if ($u && substr($u, 0, 9) == '/fichier/') {
             $u = path_concat($_SERVER['DOCUMENT_ROOT'], $u);
         }
     }
