@@ -82,10 +82,10 @@ if (!$this->editMode) {
     $this->bufferPrint = '';
     ?>
 
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css"/>
-    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
-    <link rel="stylesheet" href="https://unpkg.com/leaflet-geosearch@3.2.1/dist/geosearch.css"/>
-    <script src="https://unpkg.com/leaflet-geosearch@3.2.1/dist/geosearch.umd.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet-geosearch@5/dist/geosearch.css"/>
+    <script src="https://unpkg.com/leaflet-geosearch@5/dist/geosearch.umd.js"></script>
 
     <script type="text/javascript">
 

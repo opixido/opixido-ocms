@@ -55,9 +55,9 @@ if (!file_exists($userDir)) {
 }
 $userUrl = elfinderWebUrl('/fichier/rte/' . $userDirId . '/');
 
-// 2. Legacy username directory check: /fichier/rte/{username}
+// 2. Legacy username directory check: /fichier/rte/{username} (ignore symlinks created by migration)
 $oldUserDir = (!empty($username) && $userDirId !== $username) ? ($baseRteDir . '/' . $username) : '';
-$hasOldUserDir = ($oldUserDir && is_dir($oldUserDir));
+$hasOldUserDir = ($oldUserDir && is_dir($oldUserDir) && !is_link($oldUserDir));
 
 // 3. General shared directory: /fichier/rte/General
 $generalDir = $baseRteDir . '/General';
