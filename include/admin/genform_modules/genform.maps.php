@@ -47,10 +47,10 @@ if (!$this->editMode) {
         }
     }
 
-    if (isNull($this->tab_default_field[$chp_lat])) {
+    if (isNull($this->tab_default_field[$chp_lat]) && isset($conf[3])) {
         $this->tab_default_field[$chp_lat] = $conf[3][0];
     }
-    if (isNull($this->tab_default_field[$chp_lon])) {
+    if (isNull($this->tab_default_field[$chp_lon]) && isset($conf[3])) {
         $this->tab_default_field[$chp_lon] = $conf[3][1];
     }
 
@@ -70,7 +70,7 @@ if (!$this->editMode) {
 
     $this->addBuffer('<div class="map_latlonfields" >');
 
-    $this->addBuffer('<label for="genform_latLong" >' . t('genform_latLong'). '</label><input type="text" id="genform_latLong" name="genform_latLong" value="' . $this->tab_default_field[$chp_lat] . ',' . $this->tab_default_field[$chp_lon] . '" />');
+    $this->addBuffer('<label for="genform_latLong" >' . t('genform_latLong') . '</label><input type="text" id="genform_latLong" name="genform_latLong" value="' . $this->tab_default_field[$chp_lat] . ',' . $this->tab_default_field[$chp_lon] . '" />');
 
     $this->addBuffer('<label for="genform_' . $chp_lat . '" >' . t('genform_' . $chp_lat) . '</label><input type="text" id="genform_' . $chp_lat . '" name="genform_' . $chp_lat . '" value="' . $this->tab_default_field[$chp_lat] . '" />');
     $this->addBuffer('<label for="genform_' . $chp_lon . '" >' . t('genform_' . $chp_lon) . '</label><input type="text" id="genform_' . $chp_lon . '" name="genform_' . $chp_lon . '" value="' . $this->tab_default_field[$chp_lon] . '" />');
@@ -138,7 +138,7 @@ if (!$this->editMode) {
                     draggable: 'true'
                 }).bindPopup(position).update();
                 map.panTo(position);
-                $("#genform_latLong").val([$("#<?='genform_' . $chp_lat ?>").val(),$("#<?='genform_' . $chp_lon ?>").val()]);
+                $("#genform_latLong").val([$("#<?='genform_' . $chp_lat ?>").val(), $("#<?='genform_' . $chp_lon ?>").val()]);
             });
             $("#genform_latLong").change(function () {
                 var tabLatLong = $(this).val().split(',');

@@ -1343,7 +1343,7 @@ class GenForm
         echo '<fieldset  id="fieldset_' . $nom . '" class="' . ($open ? 'fieldopen' : 'fieldclosed') . '" ><legend>
             <a href="#" title=' . alt(t('deplier') . ' ' . t('fieldset_' . $nom)) . ' onclick="return toggleFieldset(this);" class="btn" >
 				';
-        if ($img) {
+        if (!empty($img)) {
             echo('<img style="vertical-align:middle" src="' . $img . '" alt="" />&nbsp;');
         }
 
