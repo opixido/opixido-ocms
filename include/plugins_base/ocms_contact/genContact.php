@@ -351,7 +351,7 @@ class genContact extends ocmsGen {
          * Plusieurs emails séparés par des virgules
          */
         if (strpos($to, ',') || strpos($to, ';')) {
-            $tos = split('[,; ]', $to);
+            $tos = preg_split('/[,; ]/', $to);
         } else {
             $tos = array($to);
         }

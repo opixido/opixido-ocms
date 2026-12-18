@@ -195,7 +195,7 @@ function deleteFromSearch($id, $b, $genRecord)
  * @param array $row
  * @param mixed $obj
  */
-function indexForSearch($id, $row = array(), $obj, $table)
+function indexForSearch($id, $row, $obj, $table)
 {
 
 	global $_Gconfig;

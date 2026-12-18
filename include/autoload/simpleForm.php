@@ -41,8 +41,28 @@ class simpleForm
     public $fieldClass = '';
     public $class, $action, $method, $id, $neededSymbol, $defaultField, $fields, $site;
 
+    /**
+     * Champ date : true = <input type="date"> natif, false = champ texte + datepicker jQuery UI (rendu historique)
+     * Surchargeable globalement via $_Gconfig['simpleFormNativeDate']
+     */
+    public $nativeDate = true;
+
+    /**
+     * Validation JavaScript des champs obligatoires à l'envoi du formulaire
+     * Surchargeable globalement via $_Gconfig['simpleFormClientValidation']
+     */
+    public $clientValidation = true;
+
     public function __construct($action = '', $method = 'get', $id = '', $class = false)
     {
+
+        global $_Gconfig;
+        if (isset($_Gconfig['simpleFormNativeDate'])) {
+            $this->nativeDate = (bool)$_Gconfig['simpleFormNativeDate'];
+        }
+        if (isset($_Gconfig['simpleFormClientValidation'])) {
+            $this->clientValidation = (bool)$_Gconfig['simpleFormClientValidation'];
+        }
 
         $this->class = $class;
         $this->action = $action;
@@ -254,7 +274,7 @@ class simpleForm
 
         $s .= '
 				<script>
-				$("#' . $this->id . '").submit(function(){
+				' . ($this->clientValidation ? '$("#' . $this->id . '").submit(' : 'document.getElementById("' . $this->id . '").submit = (') . 'function(){
 
 					var neededFields  = new Array(0	';
 
@@ -311,6 +331,10 @@ class simpleForm
     public function getDate($field)
     {
 
+        if (!$this->nativeDate) {
+            return $this->getDatePicker($field);
+        }
+
         $s = '<input ' . akev($field, 'tag') . '
                     class="text ' . $this->classError($field) . $this->fieldClass . '"
                     type="date"
@@ -318,6 +342,42 @@ class simpleForm
                     id="' . $field['id'] . '" 
                     value="'.$field['value'].'"
 					/>' . "\n";
+
+        return $s;
+    }
+
+    /**
+     * Champ date historique : texte + datepicker jQuery UI (format jj/mm/aaaa)
+     */
+    public function getDatePicker($field)
+    {
+
+        $s = '<input ' . akev($field, 'tag') . '
+                    class="date' . $this->classError($field) . $this->fieldClass . '"
+                    type="text"
+                    name="' . $field['name'] . '"
+                    id="' . $field['id'] . '" />' . "\n";
+
+        $s .= '
+		<script type="text/javascript">
+		$(document).ready(
+		function(){
+			$("#' . $field['id'] . '").datepicker({
+				showOn: "button",
+				buttonImage: "' . BU . '/admin/img/calendar.gif",
+				buttonImageOnly: true,
+				changeMonth: true,
+				changeYear: true,
+				showButtonPanel: true,
+				dateFormat:"dd/mm/yy",
+				showAnim:"slideDown",
+				buttonText:' . alt(t('calendar')) . '
+			})
+		}
+		);
+
+		</script>
+		';
 
         return $s;
     }

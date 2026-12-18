@@ -392,7 +392,7 @@ class genRecord
                     if (function_exists($v)) {
                         $status = call_user_func($v, $this->id, $this->row, $this, $this->table);
                     } else {
-                        error();
+                        error('Fonction d\'action introuvable : ' . $v);
                     }
                 }
             }
@@ -407,7 +407,7 @@ class genRecord
 
                         $status = call_user_func($v, $this->id, $this->row, $this, $this->table);
                     } else {
-                        error();
+                        error('Fonction d\'action introuvable : ' . $v);
                     }
                 }
             }

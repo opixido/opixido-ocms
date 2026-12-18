@@ -222,13 +222,13 @@ class genArbo {
         // puis si cette dernière a des enfants, on lance la fonction récursivement dessus
         if (!empty($rub['fils'])) {
 
-            if (isset($rub[\VALUE])) {
+            if (isset($rub['value'])) {
                 // on récupère l'id de la rubrique précédemment créée
                 $sql = 'SELECT MAX(rubrique_id) FROM s_rubrique WHERE rubrique_etat=\'redaction\';';
                 $res = getSingle($sql);
                 $idRedaction = $res['MAX(rubrique_id)'];
             } else {
-                $idRedaction = $rub[\ID];
+                $idRedaction = $rub['id'];
             }
 
 

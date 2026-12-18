@@ -24,6 +24,16 @@ define('MV_STATE_ARCHIVE', 'archive');
 
 define('ONLINE_FIELD', 'en_ligne');
 
+/**
+ * Les constantes sont sensibles à la casse : certains fichiers utilisent crypto_key, d'autres CRYPTO_KEY.
+ * Chaque site ne définit généralement que crypto_key (config.server.php) : on crée l'alias manquant.
+ */
+if (defined('crypto_key') && !defined('CRYPTO_KEY')) {
+    define('CRYPTO_KEY', constant('crypto_key'));
+} elseif (defined('CRYPTO_KEY') && !defined('crypto_key')) {
+    define('crypto_key', constant('CRYPTO_KEY'));
+}
+
 define('crypto_cipher', 'rijndael-256');
 define('crypto_mode', 'cbc');
 
@@ -65,7 +75,7 @@ $_Gconfig['cachePaths']['cms'] = INCLUDE_PATH . '/cache/';
 $_Gconfig['cachePaths']['pages'] = INCLUDE_PATH . '/cache_agr/';
 $_Gconfig['cachePaths']['thumbs'] = $_Gconfig['basePath'] . '/thumb/cache/';
 $_Gconfig['cachePaths']['css'] = $_Gconfig['basePath'] . '/c/';
-$_Gconfig['cachePaths']['admincss'] = $_Gconfig['basePath'] . '/' . ADMIN_FOLDER_NAME . 'admin/c/';
+$_Gconfig['cachePaths']['admincss'] = $_Gconfig['basePath'] . '/' . ADMIN_FOLDER_NAME . '/c/';
 
 
 /**
@@ -582,7 +592,10 @@ $_Gconfig['cmdActions'] = [];
 
 $_Gconfig['setAsCheckbox'] = [];
 
-$_Gconfig['debugIps'] = [];
+if (!isset($_Gconfig['debugIps'])) {
+    // Peut avoir été défini plus tôt (config.locale.php / config.server.php)
+    $_Gconfig['debugIps'] = [];
+}
 
 /**
  * Liste des tags autorisés dans les champs wysiwyg

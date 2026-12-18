@@ -2291,7 +2291,11 @@ function includeMail($debug = false)
             $m->SMTPAuth = getParam('mail_smtp_login') ? true : false;
 
 
-            $m->SMTPSecure = getParam('mail_smtp_secure');
+            // getParam() renvoie le nom de la clé si le paramètre n'existe pas : on ne retient que des valeurs valides
+            $smtpSecure = getParam('mail_smtp_secure');
+            if (in_array($smtpSecure, ['ssl', 'tls', 'starttls', 'smtps'], true)) {
+                $m->SMTPSecure = $smtpSecure;
+            }
             $m->Username = getParam('mail_smtp_login');
             if (isEmail(getParam('mail_smtp_login'))) {
                 $m->setFrom(getParam('mail_smtp_login'), t('mail_from_name'));

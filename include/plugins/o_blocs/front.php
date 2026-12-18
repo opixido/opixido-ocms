@@ -89,5 +89,16 @@ class o_blocsFront extends ocmsPlugin
         return false;
     }
 
+    /**
+     * Vide le contenu d'un bloc
+     */
+    function clean($nom)
+    {
+        if ($this->blocs[$nom]) {
+            return $this->blocs[$nom]->clean();
+        }
+        return false;
+    }
+
 }
 
