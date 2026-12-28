@@ -263,6 +263,8 @@ class genInstall
 
     $_Gconfig[\'debugIps\'] =array(\'' . $_SERVER['REMOTE_ADDR'] . '\');
 
+    $_Gconfig[\'postPushToken\'] = \'' . bin2hex(random_bytes(32)) . '\';
+
         ';
 
         $contenu = str_replace('**LG_DEF**', $_POST['LG_DEF'], $contenu);

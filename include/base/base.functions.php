@@ -751,13 +751,24 @@ function derror($txt)
 }
 
 /**
+ * Le visiteur a-t-il droit aux informations de débogage ?
+ *
+ * @return bool
+ */
+function isDebugIp()
+{
+    global $_Gconfig;
+    return arrayInWord($_Gconfig['debugIps'] ?? [], $_SERVER['REMOTE_ADDR'] ?? '');
+}
+
+/**
  * Comme la fonction derror()
  * * @param mixed $txt
  */
 function debug()
 {
     global $genMessages, $_Gconfig;
-    if (!arrayInWord($_Gconfig['debugIps'], $_SERVER['REMOTE_ADDR']) && !isset($_REQUEST['debug'])) {
+    if (!isDebugIp()) {
         return;
     }
     $vars = func_get_args();
@@ -984,7 +995,7 @@ function GetStats()
 {
 
 
-    if (!empty($_REQUEST['debug'])) {
+    if (!empty($_REQUEST['debug']) && isDebugIp()) {
         global $sqlTime, $startTime, $nbRSql, $nbRetSql;
 
         p('<div onclick="this.style.display=\'none\'" style="z-index:0;_display:none;position:fixed;bottom:0px;right:0px;width:200px;text-align:right;background-color:#fff;opacity:0.8;font-family:arial;font-size:11px;">'); //onclick="this.style.zIndex=50;">');
@@ -1016,8 +1027,10 @@ function GetStats()
     }
 }
 
-if (!empty($_REQUEST['debug'])) {
-    global $_Gconfig;
+global $_Gconfig;
+// Couvre aussi ?debugSql, lu dans le config.app.php de chaque site
+$_Gconfig['debugSql'] = !empty($_Gconfig['debugSql']) && isDebugIp();
+if (!empty($_REQUEST['debug']) && isDebugIp()) {
     $_Gconfig['debugSql'] = 1;
     register_shutdown_function(printDebugs(...));
 }

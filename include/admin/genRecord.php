@@ -909,6 +909,9 @@ class genRecord
                         $gf = new GenFile($this->table, $name, $this->id, $value, false);
                         if ($gf->uploadFile(path($_Gconfig['ftpUpload_path'], $value))) {
                             $value = $gf->getRealName();
+                        } else {
+                            // Refusé : on garde l'ancien fichier
+                            $name = '';
                         }
                     } else if (str_ends_with($name, "_importftp")) {
                         $name = '';

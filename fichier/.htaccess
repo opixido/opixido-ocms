@@ -1,1 +1,19 @@
 Options -Indexes
+
+# Aucun script ne doit s'exécuter dans les fichiers envoyés
+<FilesMatch "(?i)\.(php\d*|phps|pht|phtml|phar|cgi|pl|py|sh|asp|aspx|jsp|shtml)\.?$">
+    Require all denied
+</FilesMatch>
+
+# x.php.pdf : Apache peut associer PHP à une extension intermédiaire
+<IfModule mod_mime.c>
+    RemoveHandler .php .php3 .php4 .php5 .php7 .php8 .phps .pht .phtml .phar .cgi .pl .py .sh .shtml
+    RemoveType .php .php3 .php4 .php5 .php7 .php8 .phps .pht .phtml .phar
+</IfModule>
+
+# Un SVG ouvert directement ne doit pas exécuter de JavaScript
+<IfModule mod_headers.c>
+    <FilesMatch "(?i)\.svg$">
+        Header set Content-Security-Policy "script-src 'none'"
+    </FilesMatch>
+</IfModule>

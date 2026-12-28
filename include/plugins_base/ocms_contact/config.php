@@ -6,12 +6,6 @@
 global $tabForms,$uploadFields,$_Gconfig,$relinv,$orderFields,$admin_trads, $gs_roles,$relations;
 
 /**
- * Fichier qu'on n'accepte pas.
- */
-
-$_Gconfig['notAllowedFileExtension'] = array('exe','com','bat','reg');
-
-/**
  * Pour la table plug_contact, on définit que les champs de "titre" sont contact_titre et contact_email
  * plug_contact est la table de gestion des contacts
  */

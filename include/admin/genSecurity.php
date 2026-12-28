@@ -32,7 +32,6 @@ if (!class_exists('genSecurity')) {
     {
 
         public $authentified = false;
-        public $adminpassword = "";
         public $adminuser = "";
         public $adminnom = "";
         public $adminid = "";
@@ -81,30 +80,15 @@ if (!class_exists('genSecurity')) {
             $this->roles = $gs_roles;
             $this->cacheRow = [];
 
-            if (!empty($_SESSION['gs_adminpassword'])) {
-                $this->adminpassword = $_SESSION['gs_adminpassword'];
-            }
-
-
-            if (ake($_POST, 'gs_adminpassword') && $_POST['gs_adminpassword']) {
-                $_SESSION['gs_adminpassword'] = $this->adminpassword = $this->encrypt($_POST['gs_adminpassword']);
-                setcookie('gs_admin', $this->adminpassword);
-                $_COOKIE['gs_admin'] = $this->adminpassword;
+            if (!empty($_POST['gs_adminpassword']) && is_string($_POST['gs_adminpassword']) && is_string($_POST['gs_adminuser'] ?? null)) {
+                $this->login($_POST['gs_adminuser'], $_POST['gs_adminpassword']);
             }
 
             if (ake($_POST, 'gs_logout') && $_GET['gs_logout']) {
                 $this->clearAuth();
             }
 
-            $_SESSION['gs_adminuser'] = $this->adminuser = ake($_POST, 'gs_adminuser') ? $_POST['gs_adminuser'] : akev($_SESSION, 'gs_adminuser');
-
-
-            /**
-             * Si on est bien authentifié, on redirige en fonction de ce qui était demandé précédement
-             */
-            if ($this->checkAuth() && ake($_POST, 'adminpassword') && strlen($_POST['adminpassword']) && strlen($_POST['gs_askedFor'])) {
-                header('location:' . $_POST['gs_askedFor']);
-            }
+            $this->checkAuth();
         }
 
         public function encrypt($str)
@@ -166,69 +150,99 @@ if (!class_exists('genSecurity')) {
             return $this->checkAuth();
         }
 
+        /**
+         * Vérifie le mot de passe et ouvre la session
+         *
+         * @param string $user
+         * @param string $password
+         * @return bool
+         */
+        private function login($user, $password)
+        {
+            $row = GetSingle('SELECT admin_id, admin_login, admin_pwd, admin_last_cx FROM s_admin WHERE admin_login = ' . sql($user));
+
+            // Un octet par échec, par compte et par adresse. 10 échecs : 15 minutes d'attente
+            // shortcut: remis à zéro quand on vide le cache, à passer en base si cela devient gênant
+            $echecs = GEN_INCLUDE_PATH . '/cache/login_' . hash('sha256', $_SERVER['REMOTE_ADDR'] . '|' . ($row['admin_id'] ?? mb_strtolower($user)));
+            if (is_file($echecs) && filemtime($echecs) < time() - 900) {
+                unlink($echecs);
+            }
+            if (is_file($echecs) && filesize($echecs) >= 10) {
+                $GLOBALS['errors'] = 'Trop d\'essais. Réessayez dans 15 minutes.';
+                return false;
+            }
+
+            if (empty($row['admin_pwd']) || !password_verify($password, $row['admin_pwd'])) {
+                file_put_contents($echecs, '.', FILE_APPEND | LOCK_EX);
+                $GLOBALS['errors'] = ta('error_bad_login_or_password');
+                return false;
+            }
+
+            if (is_file($echecs)) {
+                unlink($echecs);
+            }
+
+            // Nouvel identifiant de session, pour ne pas reprendre celui d'avant la connexion
+            session_regenerate_id(true);
+            $cookie = session_get_cookie_params();
+            setcookie(session_name(), session_id(), [
+                'expires' => $cookie['lifetime'] ? time() + $cookie['lifetime'] : 0,
+                'path' => $cookie['path'],
+                'domain' => $cookie['domain'],
+                'secure' => !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] != 'off',
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
+
+            unset($_SESSION['myRoles']);
+            $_SESSION['gs_admin_id'] = $row['admin_id'];
+            $_SESSION['gs_adminuser'] = $row['admin_login'];
+            $_SESSION['gs_admin_key'] = hash('sha256', $row['admin_pwd']);
+            $_SESSION['last_cx'] = $row['admin_last_cx'];
+            DoSql('UPDATE s_admin SET admin_last_cx = NOW() WHERE admin_id = ' . sql($row['admin_id'], 'int'));
+
+            return true;
+        }
+
         public function checkAuth()
         {
-            /*
-              Connexion et verification
-             */
-            if (!$this->checkedAuth) {
-
-                if (strlen($this->adminpassword)) {
-
-                    if (!empty($_SESSION['gs_adminpassword']) && !empty($_COOKIE['gs_admin'])) {
-                        if ($_SESSION['gs_adminpassword'] != $_COOKIE['gs_admin']) {
-                            mail('conort@gmail.com', 'INED ADMIN session mismatch', var_export($_SESSION, true) . ' ----- ' . var_export($_COOKIE, true) . var_export($_SERVER, true));
-                            $this->clearAuth();
-                        }
-                    } else {
-                        $this->clearAuth();
-                    }
-
-                    $sql = "SELECT admin_nom,admin_pwd,admin_type,admin_id, admin_last_cx,admin_email
-                			FROM s_admin
-                			WHERE 
-                			admin_login like " . sql($this->adminuser) . "";
-
-                    $row = GetSingle($sql);
-
-                    $this->checkedAuth = true;
-
-                    if (is_array($row) && array_key_exists("admin_nom", $row) && password_verify($this->decrypt($this->adminpassword), $row['admin_pwd'])) {
-
-                        $this->authentified = true;
-
-                        $this->adminnom = $row['admin_nom'];
-                        $this->adminid = $row['admin_id'];
-                        $this->admintype = $row['admin_type'];
-                        $this->adminemail = $row['admin_email'];
-
-                        if (empty($_SESSION['update_lastcx'])) {
-                            $_SESSION['last_cx'] = $row['admin_last_cx'];
-                            $sql = 'update s_admin set admin_last_cx= NOW() where admin_id=' . $this->adminid;
-                            doSql($sql);
-                            $_SESSION['update_lastcx'] = true;
-                            $_SESSION['gs_admin_id'] = $row['admin_id'];
-                        }
-
-                        $this->getRoles();
-
-                        $_SESSION['superAdmin'] = $this->superAdmin;
-
-
-                        return true;
-                    } else {
-                        if ($_POST) {
-                            $GLOBALS['errors'] = ta('error_bad_login_or_password');
-                        }
-                        $this->authentified = false;
-
-                        return false;
-                    }
-                }
-            } else {
-
+            if ($this->checkedAuth) {
                 return $this->authentified;
             }
+            $this->checkedAuth = true;
+
+            // Restes de l'ancien fonctionnement, qui gardait le mot de passe
+            unset($_SESSION['gs_adminpassword']);
+            if (isset($_COOKIE['gs_admin'])) {
+                setcookie('gs_admin', '', ['expires' => time() - 3600]);
+            }
+
+            if (empty($_SESSION['gs_admin_id'])) {
+                return false;
+            }
+
+            $row = GetSingle('SELECT admin_nom, admin_pwd, admin_type, admin_id, admin_email FROM s_admin WHERE admin_id = ' . sql($_SESSION['gs_admin_id'], 'int'));
+            if (!is_array($row)) {
+                return false;
+            }
+
+            // Compte supprimé ou mot de passe changé : la session n'est plus valable
+            if (empty($row['admin_pwd']) || !hash_equals(hash('sha256', $row['admin_pwd']), $_SESSION['gs_admin_key'] ?? '')) {
+                unset($_SESSION['gs_admin_id'], $_SESSION['gs_adminuser'], $_SESSION['gs_admin_key'], $_SESSION['superAdmin'], $_SESSION['myRoles']);
+                return false;
+            }
+
+            $this->authentified = true;
+            $this->adminuser = $_SESSION['gs_adminuser'];
+            $this->adminnom = $row['admin_nom'];
+            $this->adminid = $row['admin_id'];
+            $this->admintype = $row['admin_type'];
+            $this->adminemail = $row['admin_email'];
+
+            $this->getRoles();
+            $_SESSION['superAdmin'] = $this->superAdmin;
+
+            return true;
         }
 
         /**
@@ -579,18 +593,14 @@ if (!class_exists('genSecurity')) {
         {
 
             $gl = new GenLocks();
-            $_SESSION['gs_adminuser'] = $_SESSION['gs_adminpassword'] = $this->adminpassword = $this->adminuser = false;
+            $this->adminuser = '';
+            $this->authentified = false;
             $_SESSION = [];
             session_regenerate_id();
             session_destroy();
-            setcookie('gs_admin', 0, ['expires' => time() - 3600]);
             setcookie('PHPSESSID', 0, ['expires' => time() - 3600]);
 
-            if (!array_key_exists('gs_adminpassword', $_SESSION)) {
-                return true;
-            } else {
-                return false;
-            }
+            return true;
         }
 
         /**
@@ -1075,9 +1085,11 @@ if (!class_exists('genSecurity')) {
             global $gb_obj;
 
             $gb_obj->includeFile('inc.header.php', 'admin_html');
-            $row = GetAll('SELECT admin_id FROM s_admin LIMIT 0,1');
+            $row = GetSingle('SELECT COUNT(*) AS nb FROM s_admin');
 
-            if (!($row)) {
+            // Une erreur SQL ne doit pas rouvrir l'installateur d'un site déjà installé.
+            // LG_TEMP : installation en cours dans cette session
+            if (isset($row['nb']) ? !$row['nb'] : (!empty($_SESSION['LG_TEMP']) || !is_file(GEN_INCLUDE_PATH . '/config/config.server.php'))) {
                 //$GLOBALS['gb_obj']->includeFile('genInstall.php','');
                 $gb_obj->includeFile('install.php', '.');
                 $gi = new genInstall();

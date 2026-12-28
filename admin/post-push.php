@@ -38,6 +38,19 @@ $gb_obj = new genBase();
 
 $gb_obj->includeConfig();
 
+/**
+ * Appel web (webhook de déploiement) : post-push.php?token=...
+ * Le jeton se définit dans config.locale.php : $_Gconfig['postPushToken'] = '...';
+ * Sans jeton configuré, seul l'appel en ligne de commande est possible.
+ */
+if (PHP_SAPI != 'cli') {
+    $token = $_REQUEST['token'] ?? '';
+    if (empty($_Gconfig['postPushToken']) || !is_string($token) || !hash_equals($_Gconfig['postPushToken'], $token)) {
+        http_response_code(403);
+        die('Forbidden');
+    }
+}
+
 if (!empty($_REQUEST['lg'])) {
     $lg = $_SESSION['lg'] = $_REQUEST['lg'];
 } else if (!empty($_SESSION['lg'])) {

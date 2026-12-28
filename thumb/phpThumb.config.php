@@ -27,6 +27,24 @@ ob_end_clean();
 global $PHPTHUMB_CONFIG;  // declare as global to prevent scope issues (when including phpThumb.config.php inside functions inside included files, etc)
 $PHPTHUMB_CONFIG = array();
 
+// Plafonne les dimensions demandees dans l'URL
+// shortcut: 4000 px maximum, a augmenter si un site a besoin de vignettes plus grandes
+foreach (array('w', 'h', 'wp', 'hp', 'wl', 'hl', 'ws', 'hs') as $dimension) {
+    if (isset($_GET[$dimension]) && (float)$_GET[$dimension] > 4000) {
+        $_GET[$dimension] = 4000;
+    }
+}
+
+// "md5s" vide telecharge la source avant le controle nohotlink
+if (empty($_GET['md5s'])) {
+    unset($_GET['md5s']);
+}
+
+// Les filtres (filigrane, masque) n'acceptent que des fichiers locaux
+if (isset($_GET['fltr'])) {
+    $_GET['fltr'] = preg_grep('#://#', (array)$_GET['fltr'], PREG_GREP_INVERT);
+}
+
 // * DocumentRoot configuration
 // phpThumb() depends on $_SERVER['DOCUMENT_ROOT'] to resolve path/filenames. This value is usually correct,
 // but has been known to be broken on some servers. This value allows you to override the default value.
@@ -163,8 +181,8 @@ $PHPTHUMB_CONFIG['error_silent_die_on_error'] = false;    // simply die with no 
 $PHPTHUMB_CONFIG['error_die_on_source_failure'] = true;     // die with error message if source image cannot be processed by phpThumb() (usually because source image is corrupt in some way). If false the source image will be passed through unprocessed, if true (default) an error message will be displayed.
 
 // * Off-server Thumbnailing Configuration:
-$PHPTHUMB_CONFIG['nohotlink_enabled'] = false;                                     // If false will allow thumbnailing from any source domain, if true then only domains in 'nohotlink_valid_domains' will be accepted
-$PHPTHUMB_CONFIG['nohotlink_valid_domains'] = array(@$_SERVER['HTTP_HOST'], @$_SERVER['HTTP_X_ORIGINAL_HOST']);            // This is the list of domains for which thumbnails are allowed to be created. Note: domain only, do not include port numbers. The default value of the current domain should be fine in most cases, but if neccesary you can add more domains in here, in the format "www.example.com"
+$PHPTHUMB_CONFIG['nohotlink_enabled'] = true;                                     // If false will allow thumbnailing from any source domain, if true then only domains in 'nohotlink_valid_domains' will be accepted
+$PHPTHUMB_CONFIG['nohotlink_valid_domains'] = array(); // domaines externes autorises, ex : array('cdn.example.com'). Ne pas y mettre HTTP_HOST : le visiteur choisit cet en-tete
 $PHPTHUMB_CONFIG['nohotlink_erase_image'] = true;                                     // if true thumbnail is covered up with $PHPTHUMB_CONFIG['nohotlink_fill_color'] before text is applied, if false text is written over top of thumbnail
 $PHPTHUMB_CONFIG['nohotlink_text_message'] = 'Off-server thumbnailing is not allowed'; // text of error message
 

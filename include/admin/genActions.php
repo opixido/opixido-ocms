@@ -634,6 +634,7 @@ class objDuplication
             foreach ($oldfiles as $oldfile) {
                 $newfile = new genFile($this->table, $oldfile['champ'], $newId, basename($oldfile['valeur']), false);
                 if (file_exists($oldfile['path']) && is_file($oldfile['path'])) {
+                    $newfile->skipExtensionCheck = true;
                     $newfile->uploadFile($oldfile['path'], true);
                 } else if (empty($oldfile['valeur'])) {
                     $newfile->deleteFile(true);

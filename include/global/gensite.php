@@ -86,6 +86,11 @@ class genSite
 
         $GLOBALS['_gensite'] = &$this;
 
+        // Les brouillons (?_version=ID) ne s'ouvrent qu'avec une session d'administration
+        if (empty($_SESSION['gs_admin_id'])) {
+            unset($_GET['_version'], $_REQUEST['_version']);
+        }
+
         loadParams();
     }
 
@@ -130,7 +135,7 @@ class genSite
 
         $this->g_url = new $_Gconfig['URL_MANAGER']();
 
-        $this->rubrique_id = empty($_GET['_version']) ? $this->g_url->getRubId() : $_GET['_version'];
+        $this->rubrique_id = empty($_GET['_version']) ? $this->g_url->getRubId() : (int)$_GET['_version'];
 
         $this->lg = $this->g_url->getLg();
 

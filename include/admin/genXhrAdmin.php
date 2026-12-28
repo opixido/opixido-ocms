@@ -692,7 +692,11 @@ class genXhrAdmin
 
             /* chmod($targetDir.DIRECTORY_SEPARATOR.$fileName, 0777);
               chgrp($targetDir.DIRECTORY_SEPARATOR.$filename, 'www-data'); */
-            $gf->uploadFile($tempFullPath, true);
+            if (!$gf->uploadFile($tempFullPath, true)) {
+                // On réaffiche le fichier resté en place, avec le message d'erreur
+                $GLOBALS['genMessages']->gen();
+                $gf = new genFile($_REQUEST['curTable'], $_REQUEST['champ'], $_REQUEST['curId']);
+            }
             if (!empty($_REQUEST['type']) && $_REQUEST['type'] == 'small') {
                 echo $gf->genSmallAdminTag();
             } else {
@@ -726,7 +730,9 @@ class genXhrAdmin
             throw new \Exception('did not match data URI with image data');
         }
         $gf = new genFile($_REQUEST['curTable'], $_REQUEST['curChamp'], $_REQUEST['curId'], $_REQUEST['curName'], false, false);
-        $gf->uploadFile(($data), true, true);
+        if (!$gf->uploadFile(($data), true, true)) {
+            $gf = new genFile($_REQUEST['curTable'], $_REQUEST['curChamp'], $_REQUEST['curId']);
+        }
 
         echo $gf->genAdminTag();;
     }

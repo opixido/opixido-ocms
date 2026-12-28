@@ -41,6 +41,13 @@ class genFile implements \Stringable
     public $mask = '';
     public $useImageEditor = true;
     public $uploadFromUrl = false;
+
+    /**
+     * Pour recopier un fichier déjà présent sur le site (duplication, publication)
+     *
+     * @var bool
+     */
+    public $skipExtensionCheck = false;
     public $row = [];
     public $id = null;
     public $valeurFound = null;
@@ -700,6 +707,14 @@ class genFile implements \Stringable
         global $_Gconfig;
         //debug('$tmpname : '.$tmpname);
 
+        // Avant toute suppression : un envoi refusé ne doit pas effacer l'ancien fichier
+        $ext = $this->getExtension();
+        if (!$this->skipExtensionCheck
+            && (!in_array($ext, $_Gconfig['allowedFileExtension']) || in_array($ext, $_Gconfig['notAllowedFileExtension']))) {
+            global $genMessages;
+            $genMessages->add('Type de fichier non autorisé : ' . htmlspecialchars($this->fileName));
+            return false;
+        }
 
         $gf = new genFile($this->table, $this->champ, $this->id);
         $gf->deleteFile();
@@ -709,13 +724,6 @@ class genFile implements \Stringable
             $this->updateDb();
         }
 
-
-        $ext = $this->getExtension();
-        //debug($ext);
-        if (in_array($ext, $_Gconfig['notAllowedFileExtension'])) {
-            derror(t('notAllowedFileExtension'));
-            return false;
-        }
 
         /* Création de l'arborescence */
         $F = dirname($this->systemPath);

@@ -457,8 +457,8 @@ function mes($str)
     if (empty($str)) {
         return '';
     }
-    return str_replace(["'", '"'], ["\'", '\"'], $str);
-    //return mysqli_escape_string($str);
+    // La connexion est en utf8 : addslashes() suffit, entre guillemets simples ou doubles
+    return addslashes($str);
 }
 
 /**

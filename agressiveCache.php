@@ -31,32 +31,9 @@ $tabNoCache = array(
 $url = ('http://' . $_SERVER['HTTP_HOST'] . $_SERVER['REQUEST_URI']);
 
 /**
- * Et son pendant md5 pour le fichier de cache
+ * Un hachage : l'URL ne doit jamais composer le chemin du fichier
  */
-$parts = explode('?', $_SERVER['REQUEST_URI']);
-
-function sanitize($string = '', $is_filename = FALSE)
-{
-    // Replace all weird characters with dashes
-    //$string = preg_replace('/[^\w\-' . ($is_filename ? '~_\.' : '') . ']+/u', '-', $string);
-    $string = preg_replace('/[^a-zA-Z0-9-_\.\/]/', '', $string);
-
-    // Only allow one dash separator at a time (and make string lowercase)
-    return mb_strtolower(preg_replace('/--+/u', '-', $string), 'UTF-8');
-}
-
-$agressiveFname = dirname(__FILE__) . '/include/cache_agr/' . sanitize($_SERVER['HTTP_HOST']) . '/';
-if (empty($parts[0])) {
-    $parts[0] = 'index';
-} else if (substr($parts[0], -1) === '/') {
-    $parts[0] = sanitize($parts[0]) . 'index';
-} else {
-    $parts[0] = sanitize($parts[0]) . '/index';
-}
-$agressiveFname .= $parts[0];
-if (!empty($parts[1])) {
-    $agressiveFname .= '--' . sanitize($parts[1]);
-}
+$agressiveFname = __DIR__ . '/include/cache_agr/' . hash('sha256', (empty($_SERVER['HTTPS']) || $_SERVER['HTTPS'] == 'off' ? 'http' : 'https') . $url) . '.html';
 
 $agressiveCacheContent = false;
 
@@ -115,45 +92,19 @@ if ($agressiveUseCache &&
 
         if ($mtime >= (time() - $agressiveCacheFor) && $mtime >= (filemtime('./include/temoinchange')) && $t) {
             /**
-             * On définit les headers minimaux
+             * Headers et page. Sans le marqueur, le fichier est abîmé : on régénère la page
              */
-            header('Content-Type: text/html; charset=utf-8');
-            header('Last-Modified: ' . date('r', filemtime($agressiveFname)));
-            header('Expires: ' . date('r', filemtime($agressiveFname) + $agressiveCacheFor));
-            /**
-             * Une information de debug utile mais peut-être enlevée
-             */
-            header('X-cache: Agressive');
-
-            /**
-             * Et on retourne le fichier
-             */
-            //readfile($agressiveFname);
-            $handle = fopen($agressiveFname, "r");
-            $i = 0;
-            $headers = '';
-            while ($i <= 5000) {
-                $c = fread($handle, 1);
-                $headers .= $c;
-                if ($c === '-') {
-                    if (substr($headers, -15) === '---HEADERSEND--') {
-                        $headers = explode("\n", substr($headers, 0, -15));
-                        foreach ($headers as $v) {
-                            header($v);
-                        }
-                        break;
-                    }
+            $cached = explode('---HEADERSEND--', file_get_contents($agressiveFname), 2);
+            if (count($cached) == 2) {
+                header('Content-Type: text/html; charset=utf-8');
+                header('Last-Modified: ' . date('r', $mtime));
+                header('Expires: ' . date('r', $mtime + $agressiveCacheFor));
+                foreach (explode("\n", $cached[0]) as $v) {
+                    header($v);
                 }
+                echo $cached[1];
+                die();
             }
-
-            if ($i === 5000) {
-
-                rewind($handle);
-            }
-
-            fpassthru($handle);
-
-            die();
         } else if (!$t) {
             file_put_contents('./include/temoinchange', date('c'));
         }
@@ -166,7 +117,7 @@ if ($agressiveUseCache &&
     {
 
         global $agressiveUseCache, $agressiveFname, $site;
-        if ($agressiveUseCache && $agressiveFname && !$site->isCurrent404) {
+        if ($agressiveUseCache && $agressiveFname && http_response_code() == 200 && !$site->isCurrent404) {
 
             $content = ob_get_contents();
             global $agressiveCacheContent;
@@ -175,10 +126,6 @@ if ($agressiveUseCache &&
             }
 
             if ($content && strlen($content) > 1) {
-                $path = dirname($agressiveFname);
-                if (!file_exists($path)) {
-                    mkdir($path, 0777, true);
-                }
                 $hds = headers_list();
                 $heads = '';
                 foreach ($hds as $v) {
@@ -189,7 +136,11 @@ if ($agressiveUseCache &&
                 $heads .= 'X-cache: Agressive';
 
 
-                file_put_contents($agressiveFname, $heads . '---HEADERSEND--' . $content);
+                // Écriture puis renommage : un visiteur ne lit jamais un fichier incomplet
+                $tmp = $agressiveFname . uniqid('.', true);
+                if (file_put_contents($tmp, $heads . '---HEADERSEND--' . $content) !== false) {
+                    rename($tmp, $agressiveFname);
+                }
             }
         }
     }

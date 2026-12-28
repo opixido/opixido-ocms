@@ -105,7 +105,7 @@ function elfinderAccessControlUser($attr, $path, $data, $volume, $isDir, $relpat
         return !($attr === 'read' || $attr === 'write');
     }
     // Block PHP files, htaccess, etc.
-    if (preg_match('/(\.php|\.phtml|\.phar|\.htaccess)$/i', $basename)) {
+    if (preg_match('/(\.ph(p\d*|ps|t|tml|ar)|\.htaccess)$/i', $basename)) {
         return ($attr === 'read' || $attr === 'write') ? false : true;
     }
     return null;
@@ -123,7 +123,7 @@ function elfinderAccessControlGeneral($attr, $path, $data, $volume, $isDir, $rel
         return !($attr === 'read' || $attr === 'write');
     }
     // Block PHP files, htaccess, etc.
-    if (preg_match('/(\.php|\.phtml|\.phar|\.htaccess)$/i', $basename)) {
+    if (preg_match('/(\.ph(p\d*|ps|t|tml|ar)|\.htaccess)$/i', $basename)) {
         return ($attr === 'read' || $attr === 'write') ? false : true;
     }
     // Normal users cannot write or modify General files
@@ -151,7 +151,7 @@ function elfinderAccessControlReadOnly($attr, $path, $data, $volume, $isDir, $re
         return !($attr === 'read' || $attr === 'write');
     }
     // Block PHP files, htaccess, etc.
-    if (preg_match('/(\.php|\.phtml|\.phar|\.htaccess)$/i', $basename)) {
+    if (preg_match('/(\.ph(p\d*|ps|t|tml|ar)|\.htaccess)$/i', $basename)) {
         return ($attr === 'read' || $attr === 'write') ? false : true;
     }
     if ($attr === 'write') {
@@ -210,7 +210,7 @@ $roots = array(
         'tmbURL'        => $tmbUserUrl,
         'attributes'    => array(
             array(
-                'pattern' => '/(\.php|\.phtml|\.phar|\.htaccess)$/i',
+                'pattern' => '/(\.ph(p\d*|ps|t|tml|ar)|\.htaccess)$/i',
                 'read'    => false,
                 'write'   => false,
                 'hidden'  => true,
@@ -239,7 +239,7 @@ $roots = array(
         'tmbURL'        => $tmbGeneralUrl,
         'attributes'    => array(
             array(
-                'pattern' => '/(\.php|\.phtml|\.phar|\.htaccess)$/i',
+                'pattern' => '/(\.ph(p\d*|ps|t|tml|ar)|\.htaccess)$/i',
                 'read'    => false,
                 'write'   => false,
                 'hidden'  => true,
@@ -271,7 +271,7 @@ if ($hasOldUserDir) {
         'tmbURL'        => $tmbOldUserUrl,
         'attributes'    => array(
             array(
-                'pattern' => '/(\.php|\.phtml|\.phar|\.htaccess)$/i',
+                'pattern' => '/(\.ph(p\d*|ps|t|tml|ar)|\.htaccess)$/i',
                 'read'    => false,
                 'write'   => false,
                 'hidden'  => true,

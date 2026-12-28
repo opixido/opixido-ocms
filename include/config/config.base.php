@@ -361,6 +361,19 @@ $_Gconfig['urlFields'] = ['_url', '_link_1', '_lien_', '_link'];
 $_Gconfig['notAllowedFileExtension'] = ['php', 'php3', 'php4', 'cgi', 'php5', 'sh', 'phtml'];
 
 /*
+  Seules extensions acceptées à l'envoi. Pour en ajouter sur un site (config.app.php) :
+  $_Gconfig['allowedFileExtension'][] = 'dwg';
+ */
+$_Gconfig['allowedFileExtension'] = [
+    'jpg', 'jpeg', 'png', 'gif', 'webp', 'avif', 'svg', 'bmp', 'tif', 'tiff', 'ico', 'heic', 'psd', 'ai', 'eps',
+    'pdf', 'txt', 'rtf', 'csv', 'doc', 'docx', 'docm', 'dot', 'dotx', 'xls', 'xlsx', 'xlsm', 'ppt', 'pptx', 'pptm', 'pps', 'ppsx',
+    'odt', 'ods', 'odp', 'odg', 'sxw', 'sxc', 'sxi', 'epub', 'ics', 'vcf', 'json', 'kml', 'kmz', 'gpx', 'geojson',
+    'mp3', 'wav', 'ogg', 'oga', 'm4a', 'aac', 'flac', 'wma', 'aif', 'aiff',
+    'mp4', 'm4v', 'webm', 'ogv', 'mov', 'avi', 'wmv', 'mpg', 'mpeg', 'flv', 'srt', 'vtt',
+    'zip', 'rar', '7z', 'gz', 'tar', 'bz2',
+];
+
+/*
   Liste des tables ou l'on renvoit sur le meme enregistrement pour edition apres insertion
  */
 $_Gconfig['updateAfterInsert'] = [/* 't_publication', */
