@@ -24,6 +24,13 @@ class indexSearch
     var $related = array();
     var $cachestem;
     var $obj;
+    public $id;
+    public $pk;
+    public $fields;
+    public $stemRemove;
+    public $stemReplace;
+    public $stemSpecialWords;
+    public $tab = array();
     public $cacheWord = array();
     public $useWildCards = false;
 
@@ -71,7 +78,7 @@ class indexSearch
 
         if ($obj) {
             $this->obj = $obj;
-            $this->tab = akev($_Gconfig['iSearches'], $obj);
+            $this->tab = akev($_Gconfig['iSearches'], $obj) ?: array();
 
             $this->fields = getTabField($obj);
 
@@ -267,7 +274,7 @@ class indexSearch
     {
 
         // LAME WAY TO DO IT ! But PHP is too ....
-        $str = utf8_decode($str);
+        $str = mb_convert_encoding($str, 'ISO-8859-1', 'UTF-8');
 
         $str = strtr($str, "\xC0\xC1\xC2\xC3\xC4\xC5\xC6", "AAAAAAA");
         $str = strtr($str, "\xC7", "C");

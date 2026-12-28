@@ -606,7 +606,7 @@ function niceTextDate($date, $jour = false)
             $date = $date->toString('U');
         }
     }
-    $d = strtotime($date);
+    $d = strtotime((string) $date);
 
     $type = '%d %B %Y';
     if ($jour) {
@@ -683,7 +683,7 @@ function nicedate_str($date, $showYear = 1)
 {
     global $lg, $lglocale;
 
-    $d = strtotime($date);
+    $d = strtotime((string) $date);
 
     $ee = ((mystrftime("%A", $d)));
 
