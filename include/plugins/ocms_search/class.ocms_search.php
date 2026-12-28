@@ -179,9 +179,9 @@ class indexSearch
                     if (!empty($_Gconfig['searchRatio'][$this->obj][$field])) {
                         $coef = $_Gconfig['searchRatio'][$this->obj][$field];
                     } else
-                        if (!empty($tabForms[$this->obj]['titre']) && in_array($field, $tabForms[$this->obj]['titre'])) {
+                        if (!empty($tabForms[$this->obj]['titre']) && is_array($tabForms[$this->obj]['titre']) && in_array($field, $tabForms[$this->obj]['titre'])) {
                         $coef = 10;
-                    } else if (!empty($tabForms[$this->obj]['desc']) && in_array($field, $tabForms[$this->obj]['desc'])) {
+                    } else if (!empty($tabForms[$this->obj]['desc']) && is_array($tabForms[$this->obj]['desc']) && in_array($field, $tabForms[$this->obj]['desc'])) {
                         $coef = 4;
                     }
 

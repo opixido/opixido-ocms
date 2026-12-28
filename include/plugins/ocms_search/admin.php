@@ -62,9 +62,10 @@ function testSearch()
 		$s = new indexSearch();
 		$res = $s->search($_GET['q']);
 		p('<table border="1">');
-		p('<tr><th>ID</th><th>TABLE</th><th>FK_ID</th><th>CIO</th><th>RANK1</th><th>RANK2</th></tr>');
+		p('<tr><th></th><th>ID</th><th>TABLE</th><th>FK_ID</th><th>CIO</th><th>RANK1</th><th>RANK2</th></tr>');
 		foreach ($res as $row) {
 			p('<tr>');
+			echo '<td>' . GetTitleFromRow($row['obj'], getRowFromId($row['obj'], $row['fkid'])) . '</td>';
 			foreach ($row as $k => $v) {
 				p('<td>' . $v . '</td>');
 			}
@@ -208,10 +209,10 @@ function indexForSearch($id, $row, $obj, $table)
 
 
 		if ($table == 's_rubrique' && !isRubriqueRealAndOnline($id)) {
-			if (!count($row)) {
+			if (empty($row)) {
 				$row = getRowFromId('s_rubrique', $id);
 			}
-			if ($row['ocms_version'] && isRubriqueRealAndOnline($row['ocms_version'])) {
+			if (!empty($row['ocms_version']) && isRubriqueRealAndOnline($row['ocms_version'])) {
 				return indexForSearch($row['ocms_version'], getRowFromId('s_rubrique', $row['ocms_version']), $obj, $table);
 			} else {
 				return;
