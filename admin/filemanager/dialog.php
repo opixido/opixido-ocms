@@ -4,6 +4,10 @@ ini_set('display_errors', 0);
 error_reporting(E_ALL & ~E_DEPRECATED);
 define('IN_ADMIN',true);
 
+// L'autoload composer avant la config : config.locale.php peut utiliser des classes (Tracy, ...)
+if (file_exists(dirname(__FILE__) . '/../../vendor/autoload.php')) {
+    require_once dirname(__FILE__) . '/../../vendor/autoload.php';
+}
 require_once dirname(__FILE__) . '/../../include/config/config.server.php';
 
 if (session_status() === PHP_SESSION_NONE) {

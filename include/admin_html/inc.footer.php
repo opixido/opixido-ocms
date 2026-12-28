@@ -81,7 +81,7 @@ if (!empty($GLOBALS['rteElements'])) {
 <script type="text/javascript">
     <?php
     global $_Gconfig;
-    if ($GLOBALS['rteElements']) {
+    if (!empty($GLOBALS['rteElements'])) {
     ?>
 
     function setupTinymce(elementsId) {

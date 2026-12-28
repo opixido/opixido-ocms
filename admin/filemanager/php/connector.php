@@ -4,6 +4,10 @@ ini_set('display_errors', 'on');
 error_reporting(E_ALL & ~E_DEPRECATED);
 define('IN_ADMIN',true);
 // Include server configuration
+// L'autoload composer avant la config : config.locale.php peut utiliser des classes (Tracy, ...)
+if (file_exists(dirname(__FILE__) . '/../../../vendor/autoload.php')) {
+    require_once dirname(__FILE__) . '/../../../vendor/autoload.php';
+}
 require_once dirname(__FILE__) . '/../../../include/config/config.server.php';
 
 if (session_status() === PHP_SESSION_NONE) {
@@ -50,7 +54,7 @@ if (!$baseRteDir) {
 // 1. User dedicated directory with unique numeric ID: /fichier/rte/{admin_id}
 $userDirId = $adminId > 0 ? (string)$adminId : $username;
 $userDir = $baseRteDir . '/' . $userDirId;
-if (!file_exists($userDir)) {
+if (!file_exists($userDir) && empty($_Gconfig['filemanagerFullRte'])) {
     mkdir($userDir, 0755, true);
 }
 $userUrl = elfinderWebUrl('/fichier/rte/' . $userDirId . '/');
@@ -184,6 +188,11 @@ $allowedUploadMimes = array(
     'application/zip'
 );
 
+// Types supplémentaires autorisés à l'envoi (config.server.php)
+if (!empty($_Gconfig['filemanagerExtraMimes'])) {
+    $allowedUploadMimes = array_merge($allowedUploadMimes, $_Gconfig['filemanagerExtraMimes']);
+}
+
 // Roots configuration
 $roots = array(
     // Volume 1: Dedicated User folder with unique numeric ID (/fichier/rte/{admin_id}) - Read/Write
@@ -269,6 +278,27 @@ if ($hasOldUserDir) {
                 'locked'  => true
             )
         )
+    );
+}
+
+
+/**
+ * Médiathèque partagée : tous les administrateurs accèdent en lecture/écriture à l'ensemble de /fichier/rte/
+ * (comportement de l'ancien ResponsiveFileManager). Activé par $_Gconfig['filemanagerFullRte'] = true
+ */
+if (!empty($_Gconfig['filemanagerFullRte'])) {
+    $tmbRteDir = $tmbBaseDir . '/rte';
+    if (!file_exists($tmbRteDir)) {
+        mkdir($tmbRteDir, 0777, true);
+    }
+    $roots = array(
+        array_merge($roots[0], array(
+            'path'    => $baseRteDir . '/',
+            'URL'     => elfinderWebUrl('/fichier/rte/'),
+            'alias'   => 'Médiathèque',
+            'tmbPath' => $tmbRteDir,
+            'tmbURL'  => elfinderWebUrl('/admin/c/tmb/rte/'),
+        ))
     );
 }
 
