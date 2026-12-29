@@ -797,7 +797,7 @@ function cleanFiles()
                                                 unlink($fi);
                                             } else {
                                                 $totf += $f;
-                                                echo ' - <a target="_blank" href="' . $table . '/' . $file . '/' . $sub . '">' . $sub . ' [' . pretty_bytes($f) . '] </a> [<a href="?globalAction=cleanFiles&amp;del=' . $m . '">X</a>] <input type="checkbox" name="todelfi[]" value="' . $fi . '" /><br/>';
+                                                echo ' - <a target="_blank" href="' . $table . '/' . $file . '/' . $sub . '">' . $sub . ' [' . pretty_bytes($f) . '] </a> [<a href="' . adminActionUrl(['globalAction' => 'cleanFiles', 'del' => $m]) . '">X</a>] <input type="checkbox" name="todelfi[]" value="' . $fi . '" /><br/>';
                                             }
                                         }
                                     }
@@ -946,7 +946,7 @@ function updateDatabase($cli = false)
                 } else {
 
                     if (!$cli) {
-                        echo '<div class="alert alert-success">FAIT ' . $file . ' <a href="?globalAction=updateDatabase&redo=' . $file . '">🔄</a><br/>';
+                        echo '<div class="alert alert-success">FAIT ' . $file . ' <a href="' . adminActionUrl(['globalAction' => 'updateDatabase', 'redo' => $file]) . '">🔄</a><br/>';
                         echo '</div>';
                     }
                 }
@@ -971,7 +971,7 @@ function getAdminLink($menu)
         return '?curTable=' . $m[0] . '&relOne=' . $m[1];
     } else {
 
-        return 'index.php?userAction=' . $menu;
+        return 'index.php' . adminActionUrl(['userAction' => $menu]);
     }
 }
 

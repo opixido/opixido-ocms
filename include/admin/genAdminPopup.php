@@ -34,6 +34,7 @@ class genAdminPopup {
 			<link rel="StyleSheet" href="genform/css/genform.css">
 			<link rel="stylesheet" type="text/css" href="css/style_suite.css" />
 			<script language="JavaScript1.2" src="genform/js/tjmlib.js"></script>
+			' . csrfScript() . '
 			<style>
 			  #formCsv label{
 				display: block;

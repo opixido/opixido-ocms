@@ -49,6 +49,7 @@
 
     echo '<link rel="stylesheet" type="text/css" href="' . $css . '" />';
     echo '<script type="text/javascript" src="' . $js . '"></script>	';
+    echo csrfScript();
     ?>
 
     <script type="text/javascript">
@@ -128,7 +129,7 @@
                                     </li>
                                     <li class="divider"></li>
                                     <li style="text-align:right">
-                                        <a href="index.php?logout=1"><i class="icon-eject"></i> <?= t('logout') ?></a>
+                                        <a href="<?= adminActionUrl(['logout' => 1]) ?>"><i class="icon-eject"></i> <?= t('logout') ?></a>
                                     </li>
                                 </ul>
                             </div>

@@ -84,7 +84,7 @@ function o_createPlugin() {
         echo '<ul>';
         foreach ($tables as $v) {
 //if(substr($v,0,2) != 's_') {
-            echo '<li><a href="?globalAction=o_createPlugin&table=' . $v . '">' . $v . '</a></li>';
+            echo '<li><a href="' . adminActionUrl(['globalAction' => 'o_createPlugin', 'table' => $v]) . '">' . $v . '</a></li>';
 //}
         }
         echo '</ul>';

@@ -232,7 +232,7 @@ class genActionDel
 
         p('<a class="btn" href="#" data-title-del=' . alt(t('confirm_delete')) . ' onclick="if(prompt($(this).attr(\'data-title-del\'),\'NON\') == \'OUI\')
 					{ window.location=
-						\'index.php?relOne=' . akev($_REQUEST, 'relOne') . '&curTable=' . $this->table . '&curId=' . $this->id . '&genform_action[del]=1\';
+						\'index.php' . adminActionUrl(['relOne' => akev($_REQUEST, 'relOne'), 'curTable' => $this->table, 'curId' => $this->id, 'genform_action' => ['del' => 1]]) . '\';
 						return false;
 					}
 					 else {
@@ -893,14 +893,14 @@ class genActionAskValidation extends ocms_action
     public function getSmallForm()
     {
 
-        return '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;" href="?genform_action%5BaskValidation%5D=1&curTable=' . $this->table . '&curId=' . $this->id . '&action=askValidation&fromList=1">
+        return '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;" href="' . adminActionUrl(['genform_action' => ['askValidation' => 1], 'curTable' => $this->table, 'curId' => $this->id, 'action' => 'askValidation', 'fromList' => 1]) . '">
 					<img alt=' . alt(t('ask_validation')) . ' src="' . BU . '/admin/pictos_stock/tango/22x22/apps/system-software-update.png"/>
 				</a>';
     }
 
     public function getForm()
     {
-        echo '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;"  class="abutton" href="?genform_action%5BaskValidation%5D=1&curTable=' . $this->table . '&curId=' . $this->id . '">
+        echo '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;"  class="abutton" href="' . adminActionUrl(['genform_action' => ['askValidation' => 1], 'curTable' => $this->table, 'curId' => $this->id]) . '">
 				<img src="' . BU . '/admin/pictos_stock/tango/22x22/apps/system-software-update.png"/>
 				' . t('ask_validation') . '
 				</a>';
@@ -961,14 +961,14 @@ class genActionRefuseValidation extends ocms_action
     public function getSmallForm()
     {
 
-        return '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;" href="?genform_action%5BrefuseValidation%5D=1&curTable=' . $this->table . '&curId=' . $this->id . '&action=refuseValidation&fromList=1">
+        return '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;" href="' . adminActionUrl(['genform_action' => ['refuseValidation' => 1], 'curTable' => $this->table, 'curId' => $this->id, 'action' => 'refuseValidation', 'fromList' => 1]) . '">
 					<img alt=' . alt(t('refuse_validation')) . ' src="' . BU . '/admin/pictos_stock/tango/22x22/actions/system-log-out.png"/>
 				</a>';
     }
 
     public function getForm()
     {
-        echo '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;"  class="abutton" href="?genform_action%5BrefuseValidation%5D=1&curTable=' . $this->table . '&curId=' . $this->id . '">
+        echo '<a onclick="mess = prompt(\'' . t('message') . '\');if(mess == null) return false; this.href += \'&message=\'+mess;"  class="abutton" href="' . adminActionUrl(['genform_action' => ['refuseValidation' => 1], 'curTable' => $this->table, 'curId' => $this->id]) . '">
 				<img src="' . BU . '/admin/pictos_stock/tango/22x22/actions/system-log-out.png"/>
 				' . t('refuse_validation') . '
 				</a>';
@@ -1731,7 +1731,7 @@ class genActionEditOtherMV extends baseAction
              * Sinon on propose l'ajout d'un brouillon
              */
             echo '<div class="well">';
-            echo '<a href="?curTable=' . $this->table . '&genform_action[duplicateMV]=1&curId=' . $this->id . '" class="btn btn-primary">' . ta('mv_duplicate_and_edit_draft') . '</a>';
+            echo '<a href="' . adminActionUrl(['curTable' => $this->table, 'genform_action' => ['duplicateMV' => 1], 'curId' => $this->id]) . '" class="btn btn-primary">' . ta('mv_duplicate_and_edit_draft') . '</a>';
             echo '</div>';
         }
     }
@@ -1755,7 +1755,7 @@ class genActionEditOtherMV extends baseAction
             /**
              * Sinon on propose l'ajout d'un brouillon
              */
-            return '<a class="" href="?curTable=' . $_REQUEST['curTable'] . '&genform_action[duplicateMV]=1&curId=' . $this->id . '" ><img src="' . t('src_edit') . '" alt=' . alt(t('edit')) . ' title=' . alt(t('edit')) . '></a>';
+            return '<a class="" href="' . adminActionUrl(['curTable' => $_REQUEST['curTable'], 'genform_action' => ['duplicateMV' => 1], 'curId' => $this->id]) . '" ><img src="' . t('src_edit') . '" alt=' . alt(t('edit')) . ' title=' . alt(t('edit')) . '></a>';
         }
     }
 

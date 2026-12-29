@@ -51,7 +51,38 @@ ob_start();
 require __DIR__ . '/../agressiveCache.php';
 ob_end_clean();
 
+// CSRF : les liens d'action sont signés, les liens de lecture ne le sont pas
+require __DIR__ . '/../include/admin/csrf.functions.php';
+$suppr = adminActionUrl(['curTable' => 's_x', 'curId' => '1&"', 'genform_action' => ['del' => 1], 'relOne' => false]);
+$_SERVER['REQUEST_METHOD'] = 'POST';
+$_POST = [];
+$csrfAbsent = isCsrfValid();
+$_POST['gs_csrf'] = ['x'];
+$csrfTableau = isCsrfValid();
+$_POST['gs_csrf'] = csrfToken();
+$csrfBon = isCsrfValid();
+$_POST = [];
+
+// Un lien d'action écrit à la main n'aurait pas de jeton
+$liensManuels = [];
+foreach (['admin', 'admin_html', 'forms', 'template', 'plugins', 'plugins_base'] as $dossier) {
+    foreach (new RecursiveIteratorIterator(new RecursiveDirectoryIterator(__DIR__ . '/../include/' . $dossier, FilesystemIterator::SKIP_DOTS)) as $f) {
+        if ($f->getExtension() === 'php' && !str_starts_with($f->getFilename(), 'adminer')) {
+            foreach (file($f->getPathname()) as $n => $ligne) {
+                if (preg_match('/[?&;](globalAction|userAction|tableAction|logout|delId|vider|ocms_searchReindex|genform_action(\[|%5B)(?!view|edit))[^<>]*=/', $ligne)
+                    && !preg_match('/simpleForm\(|o_adminer|^\s*(\/\/|\*)/', $ligne)) {
+                    $liensManuels[] = $f->getFilename() . ':' . ($n + 1);
+                }
+            }
+        }
+    }
+}
+
 $tests = [
+    'csrf : lien d\'action signé et échappé' => $suppr === '?curTable=s_x&curId=1%26%22&genform_action%5Bdel%5D=1&gs_csrf=' . csrfToken(),
+    'csrf : lien de lecture sans jeton' => adminActionUrl(['curTable' => 's_x', 'genform_action' => ['edit' => 1]]) === '?curTable=s_x&genform_action%5Bedit%5D=1',
+    'csrf : seul le bon jeton est accepté' => !$csrfAbsent && !$csrfTableau && $csrfBon,
+    'csrf : aucun lien d\'action écrit à la main ' . implode(' ', $liensManuels) => !$liensManuels,
     'envoi : extensions interdites refusées' => $refuses === 5 && $genMessages->n === 5,
     'cache de pages : fichier dans cache_agr' => dirname($agressiveFname) === dirname(__DIR__) . '/include/cache_agr'
         && preg_match('/^[a-f0-9]{64}\.html$/', basename($agressiveFname)) === 1,

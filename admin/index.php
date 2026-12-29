@@ -59,6 +59,8 @@ $t = getmicrotime();
 $genMessages = new genMessages();
 
 $gb_obj->includeAdmin();
+// La liste des fichiers inclus est gardée en session : les sessions déjà ouvertes n'ont pas ce fichier
+require_once('../include/admin/csrf.functions.php');
 
 global $gs_obj;
 /**
@@ -68,6 +70,7 @@ $gs_obj = new genSecurity();
 
 
 $gs_obj->needAuth();
+checkCsrf($gs_obj->justLoggedIn);
 
 initPlugins();
 

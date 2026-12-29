@@ -123,10 +123,10 @@ function reIndexSearch()
 	} else {
 
 		foreach ($tables as $table) {
-			print('<li><a href="?globalAction=reIndexSearch&amp;tableOnly=' . $table . '">' . t($table) . '</a></li>');
+			print('<li><a href="' . adminActionUrl(['globalAction' => 'reIndexSearch', 'tableOnly' => $table]) . '">' . t($table) . '</a></li>');
 		}
 		print('<li>-----------</li>');
-		print('<li><a href="?globalAction=reIndexSearch&amp;allTables=1">' . t('tout_ensemble') . '</a></li>');
+		print('<li><a href="' . adminActionUrl(['globalAction' => 'reIndexSearch', 'allTables' => 1]) . '">' . t('tout_ensemble') . '</a></li>');
 	}
 }
 
@@ -228,7 +228,7 @@ function indexForSearch($id, $row, $obj, $table)
 				var http = new ActiveXObject("Microsoft.XMLHTTP");
 
 
-			http.open("GET", 'index.php?ocms_searchReindex=1&id=<?= $id ?>&table=<?= $table ?>', true);
+			http.open("GET", 'index.php<?= adminActionUrl(['ocms_searchReindex' => 1, 'id' => $id, 'table' => $table]) ?>', true);
 
 
 

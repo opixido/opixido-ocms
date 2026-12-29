@@ -36,6 +36,7 @@ if (!class_exists('genSecurity')) {
         public $adminnom = "";
         public $adminid = "";
         public $checkedAuth = false;
+        public $justLoggedIn = false;
         public $admintype = "";
         public $admindroits = "";
         public $superAdmin = false;
@@ -200,6 +201,7 @@ if (!class_exists('genSecurity')) {
             $_SESSION['gs_admin_key'] = hash('sha256', $row['admin_pwd']);
             $_SESSION['last_cx'] = $row['admin_last_cx'];
             DoSql('UPDATE s_admin SET admin_last_cx = NOW() WHERE admin_id = ' . sql($row['admin_id'], 'int'));
+            $this->justLoggedIn = true;
 
             return true;
         }

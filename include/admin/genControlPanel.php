@@ -141,7 +141,7 @@ class genControlPanel
                 if (tradExists('picto_' . $action)) {
                     $i = '<i class="icon-' . t('picto_' . $action) . '"></i>';
                 }
-                $html .= '<li><a  href="?globalAction=' . $action . '">' . $i . '' . t($action) . '</a></li>';
+                $html .= '<li><a  href="' . adminActionUrl(['globalAction' => $action]) . '">' . $i . '' . t($action) . '</a></li>';
             }
         }
         $html .= '</ul>';

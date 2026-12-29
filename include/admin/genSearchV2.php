@@ -899,9 +899,14 @@ class genSearchV2
                     $srcBtn = ADMIN_PICTOS_FOLDER . ADMIN_PICTOS_FORM_SIZE . '/emblems/emblem-system.png';
                 }
 
+                $params = ['genform_action' => [$action => 1], 'curTable' => $table, 'curId' => $id, 'action' => $action, 'fromList' => 1, 'relOne' => $this->relOne];
+                if (!empty($_REQUEST['page']) && ($action == 'del' || $ga->canReturnToList())) {
+                    $params['page'] = $_REQUEST['page'];
+                }
+
                 if ($action == 'del') {
 
-                    $r .= '<a class="btn btn-mini" title="' . t($action) . '" href="?genform_action%5B' . $action . '%5D=1&amp;curTable=' . $table . '&amp;curId=' . $id . '&amp;action=' . $action . '&amp;fromList=1' . (empty($_REQUEST['page']) ? '' : ('&page=' . $_REQUEST['page'])) . '&amp;relOne=' . $this->relOne . '" onclick="return confirm(\'' . t('confirm_suppr') . '\')">
+                    $r .= '<a class="btn btn-mini" title="' . t($action) . '" href="' . adminActionUrl($params) . '" onclick="return confirm(\'' . t('confirm_suppr') . '\')">
 							<img src="' . $srcBtn . '" alt="' . t($action) . '" title="' . t($action) . '" />
 						   </a>';
                 } else {
@@ -915,7 +920,7 @@ class genSearchV2
                         }
                     } else {
 
-                        $r .= '<a class="btn btn-mini ' . ($action == 'edit' ? 'btn-primary' : '') . '" href="?genform_action%5B' . $action . '%5D=1&amp;curTable=' . $table . '&amp;curId=' . $id . '&amp;action=' . $action . '&amp;fromList=1' . ((empty($_REQUEST['page']) || !$ga->canReturnToList()) ? '' : ('&page=' . $_REQUEST['page'])) . '&amp;relOne=' . $this->relOne . '" title="' . t($action) . '">
+                        $r .= '<a class="btn btn-mini ' . ($action == 'edit' ? 'btn-primary' : '') . '" href="' . adminActionUrl($params) . '" title="' . t($action) . '">
 								<img src="' . $srcBtn . '" alt="' . t($action) . '" title="' . t($action) . '" />
 							   </a>';
                     }

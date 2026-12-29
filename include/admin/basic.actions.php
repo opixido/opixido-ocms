@@ -343,7 +343,7 @@ function emptyCache()
     echo '<ul class="nav nav-list">';
     foreach ($_Gconfig['cachePaths'] as $k => $v) {
 
-        echo '<li><a href="?globalAction=emptyCache&empty=' . $k . '"><i class="icon-trash"></i>' . t($k) . ' (' . du($v) . ' Mo)</a>';
+        echo '<li><a href="' . adminActionUrl(['globalAction' => 'emptyCache', 'empty' => $k]) . '"><i class="icon-trash"></i>' . t($k) . ' (' . du($v) . ' Mo)</a>';
 
         if (akev($_REQUEST, 'empty') == $k || akev($_REQUEST, 'empty') == '_allCaches') {
             p('<span class="well">');
@@ -353,7 +353,7 @@ function emptyCache()
         echo '</li>';
     }
 
-    echo '<li class="divider"></li><li><a href="?globalAction=emptyCache&empty=_allCaches"><i class="icon-fire"></i>' . t('tout') . '</a></li>';
+    echo '<li class="divider"></li><li><a href="' . adminActionUrl(['globalAction' => 'emptyCache', 'empty' => '_allCaches']) . '"><i class="icon-fire"></i>' . t('tout') . '</a></li>';
     echo '</ul>';
     /* emptyDir($cachepath,$_REQUEST['deleteThumbs']);
       emptyDir($gb_obj->include_path.'/../imgc/');

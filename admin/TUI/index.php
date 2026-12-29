@@ -23,6 +23,7 @@ if (file_exists(dirname(__DIR__, 2) . '/include/config/config.locale.php')) {
         $genMessages = new genMessages();
     }
     $gb_obj->includeAdmin();
+    require_once(dirname(__DIR__, 2) . '/include/admin/csrf.functions.php');
 
     if (class_exists('genSecurity')) {
         global $gs_obj;
@@ -88,6 +89,7 @@ if ($realPath === false || !is_file($realPath) || !str_starts_with($realPath, $f
 ?><html>
 
 <head>
+    <?= csrfScript() ?>
     <style type="text/css">
         html,
         body {

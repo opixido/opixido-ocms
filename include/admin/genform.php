@@ -1314,7 +1314,7 @@ class GenForm
                                 $srcBtn = ADMIN_PICTOS_FOLDER . ADMIN_PICTOS_FORM_SIZE . '/emblems/emblem-system.png';
                             }
 
-                            p('<a class="btn ' . ($action == 'edit' ? 'btn-primary' : '') . '" href="?genform_action%5B' . $action . '%5D=1&amp;curTable=' . $this->table . '&amp;curId=' . $this->id . '&relOne=' . akev($_REQUEST, 'relOne') . '"><img src="' . $srcBtn . '" /> ' . t($action) . ' </a>');
+                            p('<a class="btn ' . ($action == 'edit' ? 'btn-primary' : '') . '" href="' . adminActionUrl(['genform_action' => [$action => 1], 'curTable' => $this->table, 'curId' => $this->id, 'relOne' => akev($_REQUEST, 'relOne')]) . '"><img src="' . $srcBtn . '" /> ' . t($action) . ' </a>');
                         }
                     }
                 }

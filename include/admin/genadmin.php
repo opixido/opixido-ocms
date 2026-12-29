@@ -341,7 +341,7 @@ class genAdmin
                  */
                 foreach ($_Gconfig['tableActions'][$this->table] as $action) {
                     if ($this->gs->can($action, $this->table) && $action != akev($_REQUEST, 'tableAction')) {
-                        p('<a class="btn" href="?curTable=' . $this->table . '&tableAction=' . $action . '"> <img src="' . ADMIN_PICTOS_FOLDER . '' . ADMIN_PICTOS_ARBO_SIZE . '/' . t('src_' . $action) . '.png" alt=""  /> ' . t($action) . '</a>');
+                        p('<a class="btn" href="' . adminActionUrl(['curTable' => $this->table, 'tableAction' => $action]) . '"> <img src="' . ADMIN_PICTOS_FOLDER . '' . ADMIN_PICTOS_ARBO_SIZE . '/' . t('src_' . $action) . '.png" alt=""  /> ' . t($action) . '</a>');
                     }
                 }
             }
