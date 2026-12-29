@@ -13,6 +13,9 @@
  *  3. Crée un lien symbolique relatif `{admin_login} -> {admin_id}` dans `/fichier/rte/`.
  *  4. Signale les éventuels dossiers orphelins (utilisateurs supprimés ou renommés).
  *
+ * Après la migration, définir $_Gconfig['filemanagerLoginFolders'] = false dans config.server.php
+ * (sinon la médiathèque continue de créer des dossiers par login).
+ *
  * Usage :
  *   php admin/migrate_filemanager_folders.php --dry-run
  *   php admin/migrate_filemanager_folders.php
@@ -390,6 +393,10 @@ if (!empty($orphans)) {
 
 if ($dryRun) {
     echo "\n(Mode --dry-run : aucune modification n'a été effectuée.)\n";
+}
+
+if ($_Gconfig['filemanagerLoginFolders'] ?? true) {
+    echo "\n[A FAIRE] Une fois la migration terminée, définir \$_Gconfig['filemanagerLoginFolders'] = false dans config.server.php.\n";
 }
 
 exit($stats['errors'] > 0 ? 1 : 0);

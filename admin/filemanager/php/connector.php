@@ -51,16 +51,24 @@ if (!$baseRteDir) {
     $baseRteDir = realpath($baseRteDir);
 }
 
-// 1. User dedicated directory with unique numeric ID: /fichier/rte/{admin_id}
+// 1. User dedicated directory: /fichier/rte/{login} (default) or /fichier/rte/{admin_id}
 $userDirId = $adminId > 0 ? (string)$adminId : $username;
+// Dossiers par login par défaut. Pour passer à {admin_id} : lancer admin/migrate_filemanager_folders.php
+// puis définir $_Gconfig['filemanagerLoginFolders'] = false dans config.server.php
+// Login brut, comme ResponsiveFileManager ; un login inutilisable comme nom de dossier garde {admin_id}
+$useLoginDir = ($_Gconfig['filemanagerLoginFolders'] ?? true)
+    && !preg_match('#^\.|[/\\\\\x00-\x1f]|^General$#i', $rawUsername);
+if ($useLoginDir) {
+    $userDirId = $rawUsername;
+}
 $userDir = $baseRteDir . '/' . $userDirId;
-if (!file_exists($userDir) && empty($_Gconfig['filemanagerFullRte'])) {
+if (!file_exists($userDir)) {
     mkdir($userDir, 0755, true);
 }
-$userUrl = elfinderWebUrl('/fichier/rte/' . $userDirId . '/');
+$userUrl = elfinderWebUrl('/fichier/rte/' . rawurlencode($userDirId) . '/');
 
 // 2. Legacy username directory check: /fichier/rte/{username} (ignore symlinks created by migration)
-$oldUserDir = (!empty($username) && $userDirId !== $username) ? ($baseRteDir . '/' . $username) : '';
+$oldUserDir = (!$useLoginDir && !empty($username) && $userDirId !== $username) ? ($baseRteDir . '/' . $username) : '';
 $hasOldUserDir = ($oldUserDir && is_dir($oldUserDir) && !is_link($oldUserDir));
 
 // 3. General shared directory: /fichier/rte/General
@@ -84,7 +92,7 @@ if (!file_exists($tmbUserDir)) {
 if (!file_exists($tmbGeneralDir)) {
     mkdir($tmbGeneralDir, 0777, true);
 }
-$tmbUserUrl = elfinderWebUrl('/admin/c/tmb/user_' . $userDirId . '/');
+$tmbUserUrl = elfinderWebUrl('/admin/c/tmb/user_' . rawurlencode($userDirId) . '/');
 $tmbGeneralUrl = elfinderWebUrl('/admin/c/tmb/general/');
 
 if ($hasOldUserDir) {
@@ -195,7 +203,7 @@ if (!empty($_Gconfig['filemanagerExtraMimes'])) {
 
 // Roots configuration
 $roots = array(
-    // Volume 1: Dedicated User folder with unique numeric ID (/fichier/rte/{admin_id}) - Read/Write
+    // Volume 1: Dedicated User folder (/fichier/rte/{login} or /fichier/rte/{admin_id}) - Read/Write
     array(
         'driver'        => 'LocalFileSystem',
         'path'          => $userDir . '/',
