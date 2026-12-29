@@ -761,6 +761,13 @@ valid_elements : ""
                     print_r($_REQUEST);
                 print_r($_SERVER);
             }
+
+            // Ce point d'entrée ne vérifiait aucun droit : tout compte connecté pouvait
+            // écrire dans n'importe quel champ, dont para_type_template qui est exécuté en PHP
+            if (!$GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], [], $_REQUEST['id'], $_REQUEST['champ'])) {
+                return;
+            }
+
             if (!updateLgField($_REQUEST['table'], $_REQUEST['id'], $_REQUEST['champ'], $_REQUEST['content'])) {
 
                 $sql = 'update ' . $_REQUEST['table'] . ' SET ' . $_REQUEST['champ'] . '="' . addslashes($_REQUEST['content']) . '" where ' . $_REQUEST['pk'] . '=' . $_REQUEST['id'] . ' ';
