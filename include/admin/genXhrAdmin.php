@@ -325,10 +325,16 @@ class genXhrAdmin
     public function editTrad()
     {
 
+        // Modifie les libellés de l'interface d'admin pour tous : réservé à qui peut
+        // les éditer, et 'nom' échappé (il composait la requête)
+        if (!$GLOBALS['gs_obj']->can('edit', 's_admin_trad')) {
+            die();
+        }
+
         $_REQUEST['nom'] = str_replace('ET_', '', $_REQUEST['nom']);
         $s = str_replace(str_replace(ADMIN_URL, "", ADMIN_PICTOS_FOLDER), '[ADMIN_PICTOS_FOLDER]', $_REQUEST['valeur']);
         $s = str_replace(str_replace(ADMIN_URL, "", ADMIN_PICTOS_FOLDER2), '[ADMIN_PICTOS_FOLDER2]', $s);
-        DoSql('REPLACE INTO s_admin_trad (admin_trad_id,admin_trad_' . LG_DEF . ') VALUES ("' . $_REQUEST['nom'] . '",' . sql($s) . ')');
+        DoSql('REPLACE INTO s_admin_trad (admin_trad_id,admin_trad_' . LG_DEF . ') VALUES (' . sql($_REQUEST['nom']) . ',' . sql($s) . ')');
 
         print_r($_REQUEST);
     }
@@ -506,7 +512,8 @@ class genXhrAdmin
         $x = ['query' => $_REQUEST['query'], 'suggestions' => [], 'data' => []];
 
         global $tabForms;
-        if (!$tabForms[$_REQUEST['table']]) {
+        // champ compose la requête : il doit être une vraie colonne de la table
+        if (!$tabForms[$_REQUEST['table']] || !ake(getTabField($_REQUEST['table']), $_REQUEST['champ'])) {
             die();
         }
 

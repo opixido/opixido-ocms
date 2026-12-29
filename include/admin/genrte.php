@@ -770,8 +770,13 @@ valid_elements : ""
 
             if (!updateLgField($_REQUEST['table'], $_REQUEST['id'], $_REQUEST['champ'], $_REQUEST['content'])) {
 
-                $sql = 'update ' . $_REQUEST['table'] . ' SET ' . $_REQUEST['champ'] . '="' . addslashes($_REQUEST['content']) . '" where ' . $_REQUEST['pk'] . '=' . $_REQUEST['id'] . ' ';
-                $res = doSql($sql);
+                // Clé primaire réelle et identifiant échappé : la requête ne doit pas
+                // être composée depuis pk/id fournis par le client
+                $pk = getPrimaryKey($_REQUEST['table']);
+                if ($pk) {
+                    $sql = 'update ' . $_REQUEST['table'] . ' SET ' . $_REQUEST['champ'] . '=' . sql($_REQUEST['content']) . ' where ' . $pk . '=' . sql($_REQUEST['id']) . ' ';
+                    $res = doSql($sql);
+                }
             }
         } else {
             $_SESSION["genform_" . $_REQUEST['table']][$_REQUEST['champ']] = $_REQUEST['content'];

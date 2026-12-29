@@ -89,8 +89,16 @@ class genAdminPopup {
 
             if ($_REQUEST['id'] != 'new') {
 
+                // Mêmes garde-fous que l'écriture RTE : droit d'édition, champs réels,
+                // clé primaire et identifiant échappés (ils composaient la requête)
+                $tab = getTabField($_REQUEST['table']);
+                if (!$GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], [], $_REQUEST['id'], $_REQUEST['champ'])
+                    || !ake($tab, $_REQUEST['champ']) || !ake($tab, $champ_csv)) {
+                    die('access denied');
+                }
+                $pk = getPrimaryKey($_REQUEST['table']);
 
-                $sql = 'UPDATE ' . $_REQUEST['table'] . ' SET ' . $_REQUEST['champ'] . '="' . addslashes($gCsv->gen()) . '", ' . $champ_csv . '="' . addslashes($gCsv->showCsvContent($gCsv->openCsvFile())) . '" WHERE ' . $_REQUEST['pk'] . '=' . $_REQUEST['id'] . ' ';
+                $sql = 'UPDATE ' . $_REQUEST['table'] . ' SET ' . $_REQUEST['champ'] . '=' . sql($gCsv->gen()) . ', ' . $champ_csv . '=' . sql($gCsv->showCsvContent($gCsv->openCsvFile())) . ' WHERE ' . $pk . '=' . sql($_REQUEST['id']) . ' ';
                 $exec = doSql($sql);
 
                 $gRte = new genRte;

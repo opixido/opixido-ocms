@@ -116,12 +116,13 @@ function updateLgField($table, $id, $champ, $valeur)
 
         $valeur = $valeur == 'NULL' ? '' : $valeur;
 
-        $sql = 'UPDATE s_traduction SET traduction_texte = "' . addmyslashes($valeur) . '" WHERE fk_table = "' . $table . '" AND fk_champ =  "' . $nname . '" AND fk_id = "' . $id . '" AND fk_langue_id = "' . $lg . '" ';
+        // Valeurs échappées : table/champ/id viennent de la requête sur le point d'entrée RTE
+        $sql = 'UPDATE s_traduction SET traduction_texte = ' . sql($valeur) . ' WHERE fk_table = ' . sql($table) . ' AND fk_champ =  ' . sql($nname) . ' AND fk_id = ' . sql($id) . ' AND fk_langue_id = ' . sql($lg) . ' ';
         DoSql(($sql));
 
 
         if (!Affected_Rows()) {
-            TrySql('INSERT INTO s_traduction VALUES ( "' . $table . '", "' . $id . '","' . $nname . '",  "' . $lg . '" ,"")');
+            TrySql('INSERT INTO s_traduction VALUES ( ' . sql($table) . ', ' . sql($id) . ',' . sql($nname) . ',  ' . sql($lg) . ' ,"")');
             DoSql($sql);
         }
 
