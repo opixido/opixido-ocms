@@ -360,13 +360,9 @@ function sync_action_source($action)
 
         case 'dump':
             $vides = array_filter(explode(',', sync_post('vides')));
-            $inconnues = array_diff($vides, sync_tables('BASE TABLE'));
-            if ($inconnues) {
-                throw new Exception('sync_vides : table inconnue en source : ' . implode(', ', $inconnues));
-            }
             sync_dump(function ($txt) {
                 echo $txt;
-            }, array_merge($vides, array('s_log_action', 's_lock')));
+            }, $vides);
             return null;
 
         case 'liste':
@@ -523,6 +519,9 @@ function sync_action_cible($action)
         case 'importer':
             return sync_importer($prod, (int)sync_post('pos'));
 
+        case 'domaine':
+            return array('ajouts' => sync_domaine(sync_post('domaine')));
+
         case 'restaurer':
             $f = sync_sauvegardes();
             if (!$f) {
@@ -565,6 +564,48 @@ function sync_action_cible($action)
             return array();
     }
     throw new Exception('Action inconnue : ' . $action);
+}
+
+/**
+ * Ajoute le domaine de la démo à rubrique_url, dans toutes les langues, pour le siteroot n°1 et son autre version
+ * (brouillon ou en ligne). genUrlV4::getSiteRoot() cherche « ;domaine; ». Rend les valeurs modifiées
+ */
+function sync_domaine($domaine)
+{
+    $db = sync_bdd();
+    $urls = $version = array();
+    foreach (sync_colonne('SHOW COLUMNS FROM s_rubrique') as $col) {
+        if (preg_match('/^rubrique_url(_|$)/', $col)) {
+            $urls[] = $col;
+        } elseif ($col == 'ocms_version' || $col == 'fk_rubrique_version_id') {
+            $version[] = " OR $col = 1";
+        }
+    }
+    $lignes = $db->query("SELECT * FROM s_rubrique WHERE rubrique_type = 'siteroot' AND (rubrique_id = 1"
+        . implode('', $version) . ') ORDER BY rubrique_id')->fetch_all(MYSQLI_ASSOC);
+    if (!$urls || !$lignes) {
+        throw new Exception('siteroot n°1 introuvable dans s_rubrique');
+    }
+    // Une valeur trop longue doit être refusée, pas tronquée
+    $db->query("SET SESSION sql_mode = 'STRICT_ALL_TABLES,ALLOW_INVALID_DATES'");
+    $ajouts = array();
+    foreach ($lignes as $r) {
+        foreach ($urls as $col) {
+            if (stripos((string)$r[$col], ";$domaine;") !== false) {
+                continue;
+            }
+            // Les domaines déjà présents sont gardés, même s'il manquait des « ; »
+            $domaines = array_filter(array_map('trim', explode(';', (string)$r[$col])), function ($d) use ($domaine) {
+                return $d !== '' && strcasecmp($d, $domaine);
+            });
+            $domaines[] = $domaine;
+            $valeur = ';' . implode(';', $domaines) . ';';
+            $db->query('UPDATE s_rubrique SET ' . sync_nom($col) . " = '" . $db->real_escape_string($valeur)
+                . "' WHERE rubrique_id = " . (int)$r['rubrique_id']);
+            $ajouts[] = "rubrique $r[rubrique_id], $col : $valeur";
+        }
+    }
+    return $ajouts;
 }
 
 /** Copie des fichiers pendant SYNC_DUREE ; $pos : ligne de la liste, $dans : position dans ce fichier */

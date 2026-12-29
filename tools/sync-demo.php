@@ -19,6 +19,9 @@
  *   url = https://utilisateur:motdepasse@demo.exemple.fr     (accès protégé par mot de passe)
  *   sync_vides[] = nom_de_table                              (copiée sans son contenu : contacts, inscrits...)
  *
+ * Les tables de VIDES (journaux, verrous, index de recherche) sont toujours copiées sans leur contenu.
+ * Le domaine de url est ajouté au rubrique_url du siteroot n°1 de la démo, s'il n'y est pas.
+ *
  * Un agent PHP (sync-demo-agent.php) est déposé en FTP ou SFTP sur les deux sites. Il lit la base avec la configuration
  * du serveur (config.server.php, config.locale.php), la démo se sert directement chez la prod, puis il est supprimé.
  * Il faut seulement PHP et son extension curl ; sans SFTP dans curl, la commande sftp du système est utilisée.
@@ -26,6 +29,9 @@
 if (PHP_SAPI != 'cli') {
     die();
 }
+
+/** Tables copiées sans leur contenu, si elles existent ; comme o_dumpdb, plus les verrous */
+const VIDES = ['s_log_action', 's_lock', 'os_obj', 'os_rel', 'os_word', 'os_recherches', 'os_tables'];
 
 function stop($msg)
 {
@@ -356,8 +362,12 @@ try {
     echo "\nSource : [{$source['nom']}] {$sansUrl($source)}  base {$infoSource['base']}, " . count($infoSource['tables']) . " tables\n";
     echo "Cible  : [{$cible['nom']}] {$sansUrl($cible)}  base {$infoCible['base']}, " . count($infoCible['tables']) . " tables\n";
     echo "Fichiers : {$f['copier']} à copier (" . taille($f['octets']) . "), {$f['supprimer']} à supprimer de la démo, {$f['fichiers']} en source\n";
-    if ($cible['sync_vides']) {
-        echo 'Tables copiées sans contenu : ' . implode(', ', (array)$cible['sync_vides']) . "\n";
+    $vides = (array)$cible['sync_vides'];
+    if ($inconnues = array_diff($vides, $infoSource['tables'])) {
+        throw new Exception('sync_vides : table inconnue en source : ' . implode(', ', $inconnues));
+    }
+    if ($vides = array_unique(array_merge(array_intersect(VIDES, $infoSource['tables']), $vides))) {
+        echo 'Tables copiées sans contenu : ' . implode(', ', $vides) . "\n";
     }
     if ($propres = array_diff($infoCible['tables'], $infoSource['tables'])) {
         echo 'Tables propres à la démo, conservées : ' . implode(', ', $propres) . "\n";
@@ -378,7 +388,7 @@ try {
     $confirmer("Remplacer la base et les fichiers de [{$cible['nom']}] ?");
 
     echo "\nTransfert de la base...\n";
-    agent($cible, 'recevoir', ['vides' => implode(',', (array)$cible['sync_vides'])]);
+    agent($cible, 'recevoir', ['vides' => implode(',', $vides)]);
     echo 'Sauvegarde de la base de démo : include/sync_demo/' . agent($cible, 'sauver')['fichier'] . "\n";
     try {
         boucle($cible, 'importer', function ($e) {
@@ -392,6 +402,15 @@ try {
             throw new Exception("LA BASE DE DÉMO EST INCOMPLÈTE : {$e2->getMessage()}\nRelancer avec --restaurer.");
         }
         throw new Exception('La base de démo a été remise dans son état précédent.');
+    }
+
+    $u = parse_url($cible['url']);
+    try {
+        foreach (agent($cible, 'domaine', ['domaine' => strtolower($u['host']) . (isset($u['port']) ? ':' . $u['port'] : '')])['ajouts'] as $a) {
+            echo "Domaine de démo ajouté : $a\n";
+        }
+    } catch (Exception $e) {
+        echo "ATTENTION : domaine de démo non ajouté à rubrique_url. {$e->getMessage()}\n";
     }
 
     $faits = 0;

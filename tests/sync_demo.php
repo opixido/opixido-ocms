@@ -93,6 +93,10 @@ foreach ([
     'CREATE TABLE latin (t VARCHAR(50)) CHARACTER SET latin1',
     'CREATE TABLE gros (id INT PRIMARY KEY, t TEXT)',
     'CREATE TABLE s_lock (id INT)',
+    'CREATE TABLE os_word (id INT)',
+    'INSERT INTO os_word VALUES (1)',
+    "CREATE TABLE s_rubrique (rubrique_id INT PRIMARY KEY, ocms_version INT, rubrique_type VARCHAR(20), rubrique_url_fr VARCHAR(255), rubrique_url_en VARCHAR(255))",
+    "INSERT INTO s_rubrique VALUES (1, 1, 'siteroot', ';www.a.fr;a.fr;', ''), (2, 1, 'siteroot', 'www.a.fr', ';127.0.0.1:9102;www.a.fr;'), (3, 3, 'siteroot', ';autre.fr;', ''), (4, 1, 'page', 'page', '')",
     'CREATE TABLE contacts (mail VARCHAR(50))',
     "INSERT INTO parent (id, txt, bin, vide, b, d, n) VALUES (0, '" . $db->real_escape_string($piege) . "', 0x00ff27, '', 5, '0000-00-00', 12345678901234.123456), (7, NULL, NULL, NULL, NULL, NULL, NULL)",
     'INSERT INTO a_enfant VALUES (1, 7)',
@@ -177,7 +181,12 @@ $verifie('synchronisation', $code == 0 && !$agents(), $out);
 foreach (['parent', 'a_enfant', 'latin', 'gros', 'a_vue'] as $t) {
     $verifie("table $t identique", $lit("SELECT * FROM ocms_sync_prod.$t") === $lit("SELECT * FROM ocms_sync_demo.$t"));
 }
-$verifie('tables vidées', $lit('SELECT * FROM ocms_sync_demo.contacts') == [] && $lit('SELECT * FROM ocms_sync_demo.s_lock') == []);
+$verifie('tables vidées', $lit('SELECT * FROM ocms_sync_demo.contacts') == [] && $lit('SELECT * FROM ocms_sync_demo.s_lock') == []
+    && $lit('SELECT * FROM ocms_sync_demo.os_word') == []);
+$d = '127.0.0.1:9102';
+$verifie('domaine de démo ajouté au siteroot n°1 seulement', $lit('SELECT rubrique_url_fr, rubrique_url_en FROM ocms_sync_demo.s_rubrique ORDER BY rubrique_id')
+    == [[";www.a.fr;a.fr;$d;", ";$d;"], [";www.a.fr;$d;", ";$d;www.a.fr;"], [';autre.fr;', ''], ['page', '']], $out);
+$verifie('rubrique_url de la prod inchangé', $lit('SELECT rubrique_url_fr FROM ocms_sync_prod.s_rubrique WHERE rubrique_id = 1') == [[';www.a.fr;a.fr;']]);
 $verifie('table propre à la démo conservée', $lit("SHOW TABLES FROM ocms_sync_demo LIKE 'propre_demo'") != []);
 $verifie('trigger copié', count($lit('SHOW TRIGGERS FROM ocms_sync_demo')) == 1);
 foreach ($fichiers as $f => $txt) {
