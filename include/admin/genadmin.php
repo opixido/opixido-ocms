@@ -746,6 +746,12 @@ class genAdmin
 
     public function emptyTable()
     {
+        // Vider une table = supprimer toutes ses lignes : exige le droit de suppression,
+        // sinon tout compte connecté pouvait TRUNCATE n'importe quelle table (ex. s_admin)
+        if (!$this->gs->can('del', $this->table)) {
+            return;
+        }
+
         $sql = 'TRUNCATE TABLE ' . $this->table;
         DoSql($sql);
 
