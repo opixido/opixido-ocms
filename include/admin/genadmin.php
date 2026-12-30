@@ -705,6 +705,11 @@ class genAdmin
 
         /* Export la table courante en CSV */
 
+        // Sans ce contrôle, tout compte connecté exportait n'importe quelle table
+        if (!$this->gs->can('view', $this->table)) {
+            return;
+        }
+
         $sql = 'SELECT * FROM ' . $this->table;
         $res = GetAll($sql);
 
@@ -775,7 +780,7 @@ class genAdmin
             if (strlen($pk) == 0) {
                 $pk = GetPrimaryKey($table);
             }
-            $sql = "SELECT " . GetTitleFromTable($table, ' , ') . " FROM " . $table . " WHERE " . $pk . " = '" . $id . "'";
+            $sql = "SELECT " . GetTitleFromTable($table, ' , ') . " FROM " . $table . " WHERE " . $pk . " = " . sql($id);
             $row = GetSingle($sql);
 
             $r = "";
@@ -877,7 +882,7 @@ class genAdmin
                         $v = $_SESSION[gfuid()]['levels'][$p];
                         if (isset($v['curTable'])) {
                             $src = getPicto($v['curTable'], ADMIN_PICTOS_FORM_SIZE);
-                            p('<a class="btn btn-mini" href="?gfuid=' . gfuid() . '&backToLevel=' . $p . '"><img class="inputimage" src="' . $src . '" alt="" />' . limitWords(strip_tags($this->GetRecordTitle($v["curTable"], $v["curId"], " ", $v["curTableKey"])), 15) . " [" . $v["curId"] . "] </a> ");
+                            p('<a class="btn btn-mini" href="?gfuid=' . urlencode(gfuid()) . '&backToLevel=' . $p . '"><img class="inputimage" src="' . $src . '" alt="" />' . limitWords(strip_tags($this->GetRecordTitle($v["curTable"], $v["curId"], " ", $v["curTableKey"])), 15) . " [" . $v["curId"] . "] </a> ");
                         }
                     }
                 }
@@ -969,28 +974,31 @@ class genAdmin
                 $_REQUEST['insertOtherField'] = $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['insertOtherField'];
 
                 $sql = "";
+                $lvl = $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']];
 
-                /*
-                  On modifie la Table de relation
-                 */
-                if ($_REQUEST['tableToUpdate'] && $_REQUEST['curId'] && $_REQUEST['curId'] != 'new') {
+                // Ces requêtes rattachent une valeur à l'enregistrement $lvl['curId'] de curTable :
+                // sans ce contrôle, tout compte connecté se donnait un rôle (super-admin) via s_admin_role,
+                // et curId non échappé permettait une injection SQL. Les ids restent échappés par sql().
+                if (!$this->gs->can('edit', $_REQUEST['curTable'], [], $lvl['curId'])) {
+                    $sql = "";
+                } else if ($_REQUEST['tableToUpdate'] && $_REQUEST['curId'] && $_REQUEST['curId'] != 'new') {
                     global $tablerel_fks;
                     genTableRelReverse();
                     $sql = "INSERT INTO " . $_REQUEST['tableToUpdate'] .
-                        " ( fk_" . $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['fieldToUpdate'] . " , " .
+                        " ( fk_" . $lvl['fieldToUpdate'] . " , " .
                         $tablerel_fks[$_REQUEST['curTable']][$_REQUEST['tableToUpdate']] . " )  VALUES  ( " .
-                        $_REQUEST['curId'] . " , " .
-                        $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['curId'] . " ) ";
-                } else if ($_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['fieldToUpdate'] &&
+                        sql($_REQUEST['curId']) . " , " .
+                        sql($lvl['curId']) . " ) ";
+                } else if ($lvl['fieldToUpdate'] &&
                     $_REQUEST['curId'] && $_REQUEST['curId'] != "new"
                 ) {
                     /*
                       On modifie la Clef externe simple
                      */
                     $sql = "UPDATE " . $_REQUEST['curTable'] . " SET " .
-                        $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['fieldToUpdate'] . " = " .
-                        $_REQUEST['curId'] . " WHERE " . $_REQUEST['curTableKey'] . " = '" .
-                        $_SESSION[gfuid()]['levels'][$_SESSION[gfuid()]['nbLevels']]['curId'] . "'";
+                        $lvl['fieldToUpdate'] . " = " .
+                        sql($_REQUEST['curId']) . " WHERE " . $_REQUEST['curTableKey'] . " = " .
+                        sql($lvl['curId']);
 
 
                     /* On reorganise / reordone */
@@ -1300,7 +1308,7 @@ class smallAdmin
                  */
                 $paramShow = isset($_SESSION['visibleRubs'][$real_rub]) ? 'hideRub=' . $real_rub : 'showRub=' . $real_rub;
                 if (!empty($_REQUEST['curId'])) {
-                    $paramShow .= '&curId=' . $_REQUEST['curId'];
+                    $paramShow .= '&curId=' . urlencode($_REQUEST['curId']);
                 }
                 $plusmoins = isset($_SESSION['visibleRubs'][$real_rub]) ? '<img src="./img/moins.gif" alt="" />' : '<img src="./img/plus.gif" alt="" />';
 
@@ -1464,6 +1472,9 @@ class smallAdmin
 
     public function updateRubriqueOrder()
     {
+        if (!$GLOBALS['gs_obj']->can('edit', 's_rubrique', [], $_GET['rubId'])) {
+            return;
+        }
 
         $go = new GenOrder('s_rubrique', $_GET['rubId'], $_GET['fkrubId']);
 
@@ -1488,18 +1499,14 @@ class smallAdmin
 
         if ($this->parent->id) {
 
-            $ht = '<a class="btn btn-mini" id="goHautLink" onclick="XHR_menuArbo(this.href,this);return false;" href="index.php?' .
-                '&amp;haut_1=1&amp;curTable=' . $this->parent->table .
-                '&amp;curId=' . $this->parent->id .
-                '&amp;rubId=' . choose($this->realRubId, $this->parent->id) .
-                '&amp;resume=1&amp;fkrubId=' . $this->parent->real_fk_rub .
+            $ht = '<a class="btn btn-mini" id="goHautLink" onclick="XHR_menuArbo(this.href,this);return false;" href="index.php' .
+                adminActionUrl(['haut_1' => 1, 'curTable' => $this->parent->table, 'curId' => $this->parent->id,
+                    'rubId' => choose($this->realRubId, $this->parent->id), 'resume' => 1, 'fkrubId' => $this->parent->real_fk_rub]) .
                 '" title="Monter d\'un niveau"><img src="' . ADMIN_PICTOS_FOLDER . '' . ADMIN_PICTOS_ARBO_SIZE . '/actions/go-up.png" alt="" /> ' . t('monter') . ' </a>';
 
-            $bs = '<a class="btn btn-mini"  id="goBasLink" onclick="XHR_menuArbo(this.href,this);return false;" href="index.php?' .
-                '&amp;bas_1=1&amp;curTable=' . $this->parent->table .
-                '&amp;curId=' . $this->parent->id .
-                '&amp;rubId=' . choose($this->realRubId, $this->parent->id) .
-                '&amp;resume=1&amp;fkrubId=' . $this->parent->real_fk_rub .
+            $bs = '<a class="btn btn-mini"  id="goBasLink" onclick="XHR_menuArbo(this.href,this);return false;" href="index.php' .
+                adminActionUrl(['bas_1' => 1, 'curTable' => $this->parent->table, 'curId' => $this->parent->id,
+                    'rubId' => choose($this->realRubId, $this->parent->id), 'resume' => 1, 'fkrubId' => $this->parent->real_fk_rub]) .
                 '" title="Descendre d\'un niveau"><img src="' . ADMIN_PICTOS_FOLDER . '' . ADMIN_PICTOS_ARBO_SIZE . '/actions/go-down.png" alt="" /> ' . t('descendre') . '</a>';
 
             $ajout = '';

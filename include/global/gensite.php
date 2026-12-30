@@ -135,6 +135,12 @@ class genSite
 
         $this->g_url = new $_Gconfig['URL_MANAGER']();
 
+        // new URL_MANAGER() lance splitParams() qui repeuple _version depuis l'URL (/page/_version-ID) :
+        // on le reneutralise pour les visiteurs non connectés, sinon ils ouvrent un brouillon (comme au constructeur).
+        if (empty($_SESSION['gs_admin_id'])) {
+            unset($_GET['_version'], $_REQUEST['_version']);
+        }
+
         $this->rubrique_id = empty($_GET['_version']) ? $this->g_url->getRubId() : (int)$_GET['_version'];
 
         $this->lg = $this->g_url->getLg();

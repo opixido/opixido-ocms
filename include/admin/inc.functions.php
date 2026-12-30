@@ -677,7 +677,7 @@ function setAllUrls()
 {
     global $_Gconfig;
 
-    if (!empty($_GET['langue_source'])) {
+    if (in_array(akev($_GET, 'langue_source'), $_Gconfig['LANGUAGES'], true)) {
 
         foreach ($_Gconfig['LANGUAGES'] as $v) {
             if ($v != $_GET['langue_source']) {

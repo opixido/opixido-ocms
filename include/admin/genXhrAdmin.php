@@ -352,10 +352,11 @@ class genXhrAdmin
 
         if (!empty($_REQUEST['save']) && $_REQUEST['field'] && $_REQUEST['id'] && $_REQUEST['table']) {
 
-            if ($GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], [], $_REQUEST['id'], $_REQUEST['field'])) {
+            if (ake(getTabField($_REQUEST['table']), $_REQUEST['field'])
+                && $GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], [], $_REQUEST['id'], $_REQUEST['field'])) {
 
                 echo DoSql('UPDATE ' . $_REQUEST['table'] . ' SET ' . $_REQUEST['field'] . ' = ' . sql($_REQUEST['save']) . '
-	    					WHERE ' . getPrimaryKey($_REQUEST['table']) . ' = ' . $_REQUEST['id']);
+	    					WHERE ' . getPrimaryKey($_REQUEST['table']) . ' = ' . sql($_REQUEST['id']));
             }
         } else if (!empty($_REQUEST['fake'])) {
 
@@ -436,10 +437,10 @@ class genXhrAdmin
         $action = $_REQUEST['action'];
         $id = $_REQUEST['id'];
         $table = $_REQUEST['table'];
-        $params = unserialize($_REQUEST['params']);
-
 
         if ($GLOBALS['gs_obj']->can($action, $_REQUEST['table'], [], $_REQUEST['id'])) {
+            // ajaxForm.js envoie seulement des tableaux : aucun objet ne doit être créé
+            $params = unserialize($_REQUEST['params'], ['allowed_classes' => false]);
 
             if ($action == 'goup') {
                 $row = getRowFromId($_REQUEST['table'], $_REQUEST['id']);
@@ -466,6 +467,11 @@ class genXhrAdmin
                 $xfk = $id ? $params['vfk2'] : $params['vfk1'];
                 $id = $id ?: $params['id'];
 
+                // Ces noms composent les requêtes : seule la configuration de l'arborescence fait foi
+                $conf = $GLOBALS['_Gconfig']['fullArbo'][$params['table']][$params['field']] ?? null;
+                if (!$conf || array_slice($conf, 0, 4) != [$table, $params['vfk1'], $params['vfk2'], $params['order']]) {
+                    die('CANTDO');
+                }
 
                 $sql = 'SELECT MAX(' . $params['order'] . ') AS MAXI FROM ' . $table . ' WHERE ' . $xfk . ' = ' . sql($id);
                 $row = GetSingle($sql);
@@ -494,6 +500,9 @@ class genXhrAdmin
                 $gr = new genRecord($table, $id);
                 $gr->DeleteRow($id);
             } else if ($action == 'reorderRelinv') {
+                if ($params['relinv'] !== ($GLOBALS['orderFields'][$table][0] ?? null)) {
+                    die('CANTDO');
+                }
                 foreach ($params['order'] as $k => $v) {
                     $sql = ('UPDATE ' . $table . ' SET ' . $params['relinv'] . ' = ' . sql($k + 1) . ' WHERE ' . getPrimaryKey($table) . ' = ' . sql($v));
                     echo $sql;
@@ -511,15 +520,18 @@ class genXhrAdmin
 
         $x = ['query' => $_REQUEST['query'], 'suggestions' => [], 'data' => []];
 
-        global $tabForms;
-        // champ compose la requête : il doit être une vraie colonne de la table
-        if (!$tabForms[$_REQUEST['table']] || !ake(getTabField($_REQUEST['table']), $_REQUEST['champ'])) {
+        global $tabForms, $searchField;
+        // Seuls les champs du formulaire de recherche sont lisibles : jamais admin_pwd, par exemple
+        $champs = $searchField[$_REQUEST['table']] ?? [];
+        if (!$tabForms[$_REQUEST['table']] || !ake(getTabField($_REQUEST['table']), $_REQUEST['champ'])
+            || (!in_array($_REQUEST['champ'], $champs) && !in_array(getBaseLgField($_REQUEST['champ']), $champs))
+            || !$GLOBALS['gs_obj']->can('view', $_REQUEST['table'])) {
             die();
         }
 
         $sql = 'SELECT * FROM ' . $_REQUEST['table'] . '
 					WHERE ' . $_REQUEST['champ'] . '
-					LIKE ' . sql('%' . $_REQUEST['query'] . '%') . '';
+					LIKE ' . sql('%' . $_REQUEST['query'] . '%') . $GLOBALS['gs_obj']->sqlCanRow($_REQUEST['table']);
         $res = GetAll($sql);
 
 
@@ -567,6 +579,11 @@ class genXhrAdmin
     {
         global $tablerel, $_Gconfig;
 
+        // Seulement la table liée par une relation configurée en étiquettes
+        if (!isset($_Gconfig['tablerelAsTags'][$_REQUEST['tablerel']])
+            || !in_array($_REQUEST['table'], $tablerel[$_REQUEST['tablerel']] ?? [])) {
+            die();
+        }
 
         $fields = $_Gconfig['tablerelAsTags'][$_REQUEST['tablerel']]['label'];
         $_GET['order'] = $_REQUEST['order'] = $fields[0];
@@ -719,6 +736,10 @@ class genXhrAdmin
 
     public function uploadBase64()
     {
+        if (!$GLOBALS['gs_obj']->can('edit', $_REQUEST['curTable'], [], $_REQUEST['curId'], $_REQUEST['curChamp'])) {
+            die('access denied');
+        }
+
         $data = $_POST['image'];
         if (preg_match('/^data:image\/(\w+);base64,/', $data, $type)) {
             $data = substr($data, strpos($data, ',') + 1);

@@ -14,7 +14,30 @@ const CSRF_GET_PARAMS = [
     'xhr', 'globalAction', 'userAction', 'tableAction', 'genform_relinvaction', 'mass_action',
     'delId', 'genform_upfk', 'genform_downfk', 'vider', 'destroy', 'logout', 'soumis', 'doCsv',
     'validRte', 'validRte_x', 'validRteClose', 'validRteClose_x', 'ocms_searchReindex',
+    'haut_1', 'bas_1',
 ];
+
+/** Paramètres qui portent un nom de table ou de champ, et composent les requêtes SQL */
+const SQL_NAME_PARAMS = [
+    'curTable', 'table', 'relOne', 'champ', 'curChamp', 'curTableKey',
+    'newTable', 'tableToUpdate', 'fieldToUpdate', 'insertOtherField', 'genform__add_sub_table',
+];
+
+/**
+ * Les noms de tables et de champs reçus sont-ils de simples noms ?
+ * Un nom ne peut pas être échappé dans une requête : tout autre caractère est refusé.
+ * Les clés genform_* contiennent aussi des noms, séparés par __ ou _-_
+ */
+function areSqlNamesValid(array $params)
+{
+    $ok = true;
+    $noms = array_intersect_key($params, array_flip(SQL_NAME_PARAMS));
+    array_walk_recursive($noms, function ($nom) use (&$ok) {
+        $ok = $ok && preg_match('#^[\w.]*$#D', (string)$nom);
+    });
+    $cles = array_filter(array_keys($params), fn($cle) => str_starts_with($cle, 'genform_'));
+    return $ok && count($cles) === count(preg_grep('#^\w+(-\w+)*$#D', $cles));
+}
 
 function csrfToken()
 {

@@ -83,6 +83,10 @@ $tests = [
     'csrf : lien de lecture sans jeton' => adminActionUrl(['curTable' => 's_x', 'genform_action' => ['edit' => 1]]) === '?curTable=s_x&genform_action%5Bedit%5D=1',
     'csrf : seul le bon jeton est accepté' => !$csrfAbsent && !$csrfTableau && $csrfBon,
     'csrf : aucun lien d\'action écrit à la main ' . implode(' ', $liensManuels) => !$liensManuels,
+    'noms SQL : tables et champs normaux acceptés' => areSqlNamesValid(['curTable' => 's_rubrique', 'champ' => 'rubrique_titre_fr', 'table' => ['s_a', 's_b'], 'relOne' => '', 'q' => "l'été (1)"]),
+    'noms SQL : requêtes refusées' => !array_filter(['s_admin--', '(select 1) t', 's_admin/**/', "s_admin\n", ['s_a', ['a b']]], fn($nom) => areSqlNamesValid(['table' => $nom])),
+    'noms SQL : clés de formulaire normales acceptées' => areSqlNamesValid(['genform_rel__s_a__fk_b' => [1], 'genform_add_-_s_a_-_champ' => 1, 'genform__add_sub_id' => 1, "l'été" => 1]),
+    'noms SQL : clés de formulaire piégées refusées' => !array_filter(['genform_a=1,b', 'genform_modfk__(select(1))t', 'genform_a--'], fn($cle) => areSqlNamesValid([$cle => 1])),
     'envoi : extensions interdites refusées' => $refuses === 5 && $genMessages->n === 5,
     'cache de pages : fichier dans cache_agr' => dirname($agressiveFname) === dirname(__DIR__) . '/include/cache_agr'
         && preg_match('/^[a-f0-9]{64}\.html$/', basename($agressiveFname)) === 1,

@@ -32,7 +32,7 @@ class genSearchV2
 
         $this->searchField = akev($searchField, $this->table);
 
-        if (!empty($_REQUEST['relOne'])) {
+        if (!empty($_REQUEST['relOne']) && isset($_Gconfig['relOne'][$this->table][$_REQUEST['relOne']])) {
             $this->relOne = $_REQUEST['relOne'];
             $this->relOneFk = $_Gconfig['relOne'][$this->table][$this->relOne];
             if (!empty($searchField[$this->relOne])) {
@@ -58,6 +58,12 @@ class genSearchV2
 
 
         if ($_REQUEST['curTable'] == 's_rubrique' && empty($_REQUEST['relOne'])) {
+            return;
+        }
+
+        // sqlCanRow() ne filtre rien pour une table absente des rôles
+        if (!$this->gs->can('view', $this->table)) {
+            p('<div class="alert alert-error">Vous n\'avez pas accès à cette liste.</div>');
             return;
         }
 
@@ -261,7 +267,7 @@ class genSearchV2
 
         p('<div class="control-group"> <div class="controls"> ');
 
-        echo('<input  type="text" placeholder=' . alt(ta('recherche_rapide')) . ' id="searchTxt" name="searchTxt" value="' . akev($_REQUEST, 'searchTxt') . '"/> ');
+        echo('<input  type="text" placeholder=' . alt(ta('recherche_rapide')) . ' id="searchTxt" name="searchTxt" value="' . htmlspecialchars((string)akev($_REQUEST, 'searchTxt')) . '"/> ');
 
         p('<button onclick="document.forms[\'formChooseSearch\'].elements[\'exportResults\'].value = false;" class="btn "><img src="' . t('src_search') . '" alt=' . alt(t('rechercher')) . ' />' . t('search') . '</button></div></div>');
 
@@ -515,7 +521,7 @@ class genSearchV2
 
                             p('<input class="span12" placeholder=' . alt(ta($k)) . '  type="text"
                         			id="cf_' . $k . '" name="cf_' . $k . '"
-                        			value="' . akev($this->fullRealFields, $k) . '" />');
+                        			value="' . htmlspecialchars((string)akev($this->fullRealFields, $k)) . '" />');
 
                             p('
 
@@ -1109,7 +1115,7 @@ class genSearchV2
                     $wheresql .= " OR ( 1 ";
 
                     foreach ($mots as $mot) {
-                        $wheresql .= " AND " . $k . ' LIKE "%' . $mot . '%" ';
+                        $wheresql .= " AND " . $k . ' LIKE ' . sql('%' . $mot . '%') . ' ';
                     }
                     $wheresql .= " ) ";
                 }
@@ -1168,7 +1174,7 @@ class genSearchV2
                     }
                 }
 
-                $in = implode(" , ", $v);
+                $in = implode(' , ', array_map(sql(...), $v));
                 $presql .= ' , ' . $k . ' ';
                 $wheresql .= " AND " . $k . "." . $fk2 . " IN ( " . $in . " ) AND " . $k . "." . $fk1 . " =  T." . $curkey . " " . "\n";
             } else if (!empty($relations[$table][$k]) && is_array($v)) {
@@ -1176,9 +1182,9 @@ class genSearchV2
                 /**
                  * It's an n:1 relation
                  */
-                $in = implode(" ',' ", $v);
+                $in = implode(' , ', array_map(sql(...), $v));
 
-                $wheresql .= " AND " . $k . " IN ('" . $in . "') " . "\n";
+                $wheresql .= " AND " . $k . " IN (" . $in . ") " . "\n";
             } else if (isset($tabs[$k]) && ($tabs[$k]->type == "datetime" || $tabs[$k]->type == "date")) {
 
                 /**
@@ -1186,9 +1192,9 @@ class genSearchV2
                  */
                 $tabdate = ['inf' => '<', 'eg' => 'LIKE', 'sup' => '>'];
                 if (empty($_REQUEST[$k . '_type'])) {
-                    $wheresql .= " AND " . $k . " LIKE '" . $v . "%' " . "\n";
+                    $wheresql .= " AND " . $k . " LIKE " . sql($v . '%') . " \n";
                 } else {
-                    $wheresql .= " AND " . $k . " " . $tabdate[$_REQUEST[$k . '_type']] . " '" . $v . "' " . "\n";
+                    $wheresql .= " AND " . $k . " " . $tabdate[$_REQUEST[$k . '_type']] . ' ' . sql((string)$v) . " \n";
                 }
             } else if (isset($tabs[$k]) && ($tabs[$k]->type == 'enum' || str_starts_with($tabs[$k]->type, 'set'))) {
 
@@ -1199,12 +1205,12 @@ class genSearchV2
                     /**
                      * Multiple choices
                      */
-                    $wheresql .= " AND " . $k . " IN ('" . implode("','", $v) . "') " . "\n";
+                    $wheresql .= " AND " . $k . " IN (" . implode(' , ', array_map(sql(...), $v)) . ") \n";
                 } else if (strlen($v)) {
                     /**
                      * Single choice
                      */
-                    $wheresql .= " AND " . $k . " IN ('" . $v . "') " . "\n";
+                    $wheresql .= " AND " . $k . " IN (" . sql($v) . ") \n";
                 }
             } else if (strlen($v) > 0) {
 
@@ -1218,14 +1224,14 @@ class genSearchV2
                     foreach ($mots as $mot) {
                         $wheresql .= ' AND ( 0 ';
                         foreach ($_Gconfig['LANGUAGES'] as $lg) {
-                            $wheresql .= " OR " . $k . "_" . $lg . " LIKE '%" . $mot . "%' " . "\n";
+                            $wheresql .= " OR " . $k . "_" . $lg . " LIKE " . sql('%' . $mot . '%') . " \n";
                         }
                         $wheresql .= ' ) ';
                     }
                 } else {
                     $mots = explode(" ", $v);
                     foreach ($mots as $mot) {
-                        $wheresql .= " AND " . $k . " LIKE '%" . $mot . "%' " . "\n";
+                        $wheresql .= " AND " . $k . " LIKE " . sql('%' . $mot . '%') . " \n";
                     }
                 }
             }

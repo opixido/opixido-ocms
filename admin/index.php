@@ -39,7 +39,7 @@ $gb_obj = new genBase();
 $gb_obj->includeConfig();
 
 if (!empty($_REQUEST['lg'])) {
-    $lg = $_SESSION['lg'] = $_REQUEST['lg'];
+    $lg = $_SESSION['lg'] = sanitizeLg($_REQUEST['lg']);
 } else if (!empty($_SESSION['lg'])) {
     $lg = $_SESSION['lg'];
 } else {
@@ -71,6 +71,10 @@ $gs_obj = new genSecurity();
 
 $gs_obj->needAuth();
 checkCsrf($gs_obj->justLoggedIn);
+if (!areSqlNamesValid($_REQUEST + $_FILES)) {
+    http_response_code(400);
+    die('Nom de table ou de champ invalide');
+}
 
 initPlugins();
 

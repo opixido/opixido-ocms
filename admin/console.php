@@ -42,7 +42,7 @@ $gb_obj = new genBase();
 $gb_obj->includeConfig();
 
 if (!empty($_REQUEST['lg'])) {
-    $lg = $_SESSION['lg'] = $_REQUEST['lg'];
+    $lg = $_SESSION['lg'] = sanitizeLg($_REQUEST['lg']);
 } else if (!empty($_SESSION['lg'])) {
     $lg = $_SESSION['lg'];
 } else {

@@ -4,8 +4,8 @@
 
 			<input type="hidden" name="champ" value="<?= $_REQUEST['champ']; ?>"/>
 			<input type="hidden" name="table" value="<?= $_REQUEST['table']; ?>"/>
-			<input type="hidden" name="pk" value="<?= $_REQUEST['pk']; ?>"/>
-			<input type="hidden" name="id" value="<?= $_REQUEST['id']; ?>"/>
+			<input type="hidden" name="pk" value=<?= alt($_REQUEST['pk']); ?>/>
+			<input type="hidden" name="id" value=<?= alt($_REQUEST['id']); ?>/>
 
 			<label class="genform_txt">
 			<img style="vertical-align:middle" src="<?= t('field_img_csv_upload'); ?>" alt="<?= t('csv_titre_upload'); ?>"/>&nbsp;

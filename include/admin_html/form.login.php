@@ -14,7 +14,7 @@
     <?php } ?>
 
 
-    <form class="form-vertical well"  action="<?php print($_SERVER['REQUEST_URI']) ?>" method="post" >
+    <form class="form-vertical well"  action="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>" method="post" >
 
 
         <p style="margin-left:20px;">
@@ -38,7 +38,7 @@
         </p>
 
         <input name="gs_fromForm" type="hidden" value="1" />
-        <input name="gs_askedFor" type="hidden" value="<?php print($_SERVER['REQUEST_URI']); ?>" />
+        <input name="gs_askedFor" type="hidden" value="<?= htmlspecialchars($_SERVER['REQUEST_URI']) ?>" />
 
 
 

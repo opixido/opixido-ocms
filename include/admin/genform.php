@@ -81,6 +81,7 @@ class GenForm
 
 
         $this->table = $this->table_name = $_name;
+        needValidId($_name, $id);
 
         if (empty($_REQUEST['curTable'])) {
             $_REQUEST['curTable'] = $_name;
@@ -1046,7 +1047,7 @@ class GenForm
                     $i++;
                 }
             }
-            $_REQUEST["curPage"] = $_REQUEST["curPage"] ?: 0;
+            $_REQUEST["curPage"] = (int)$_REQUEST["curPage"];
 
             p('$("#genform_navi > ul li:eq(' . $_REQUEST["curPage"] . ') a").tab("show");');
 
@@ -1203,7 +1204,7 @@ class GenForm
         /* Genere un champ caché */
         if (!strstr($params, 'id='))
             $params .= ' id="' . $name . '" ';
-        print"<input type='hidden' name='" . $name . "' value='" . $hidden_value . "'  " . $params . " />\n";
+        print"<input type='hidden' name='" . $name . "' value='" . htmlspecialchars((string)$hidden_value) . "'  " . $params . " />\n";
     }
 
     public function genHiddenField($klef)

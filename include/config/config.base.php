@@ -617,3 +617,14 @@ $_Gconfig['rteAllowableTags']['default'] = '<img><p><a><abbr><acronym><sup><sub>
 
 $_Gconfig['additionalAdminCSS'] = [];
 $_Gconfig['additionalAdminJS'] = [];
+
+/**
+ * La langue sert de suffixe de colonne dans les requêtes (trad_fr, rubrique_titre_fr...) :
+ * seule une langue configurée est acceptée, sinon injection SQL via ?lg= sur l'admin.
+ */
+function sanitizeLg($lg)
+{
+    global $_Gconfig;
+    $ok = array_merge($_Gconfig['LANGUAGES'] ?? [], $_Gconfig['ADMIN_LANGUAGES'] ?? []);
+    return in_array($lg, $ok, true) ? $lg : LG_DEF;
+}

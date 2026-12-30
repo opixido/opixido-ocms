@@ -371,7 +371,7 @@ class genContact extends ocmsGen
          * Contenu
          */
 
-        $content = t('contact_body') . ' ' . $this->site->g_rubrique->rObj->getTitle() . "\n\n" . $from . ' ';
+        $content = t('contact_body') . ' ' . $this->site->g_rubrique->rObj->getTitle() . "\n\n" . htmlspecialchars((string)$from) . ' ';
 
         /**
          * PhpMailer
@@ -413,7 +413,7 @@ class genContact extends ocmsGen
         }
 
         $content .= "</table>" .
-            akev($_REQUEST, 'c_comment');
+            nl2br(htmlspecialchars((string)akev($_REQUEST, 'c_comment')));
 
 
         //$m->ReplyTo = akev($_REQUEST, 'c_email');

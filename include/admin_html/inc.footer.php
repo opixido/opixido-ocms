@@ -59,7 +59,7 @@ if (!empty($GLOBALS['rteElements'])) {
         }
         var t = $(table).attr('rel');
         t = t.split('__');
-        ajaxAction("reorderRelinv", t[0], "<?= akev($_REQUEST, 'curId') ?>", {
+        ajaxAction("reorderRelinv", t[0], <?= json_encode(akev($_REQUEST, 'curId'), JSON_HEX_TAG) ?>, {
             relinv: t[1],
             order: arr
         });

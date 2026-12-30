@@ -123,7 +123,8 @@ class genFile implements \Stringable
 
         $fields = getTabField($table);
 
-        if (!ake($fields, $champ) && !empty($_REQUEST['relOne']) && $_REQUEST['relOne'] != $table) {
+        if (!ake($fields, $champ) && !empty($_REQUEST['relOne']) && $_REQUEST['relOne'] != $table
+            && isset($_Gconfig['relOne'][$table][$_REQUEST['relOne']])) {
 
             $this->__construct($_REQUEST['relOne'], $champ, $id, $valeur, $this->actuel, $addlg);
             return;

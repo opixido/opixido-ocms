@@ -776,6 +776,10 @@ if (!class_exists('genSecurity')) {
 
             $return = false;
 
+            if ($id && !isValidId($table, $id)) {
+                return false;
+            }
+
             if ($action == "edit" && $id != "0") {
                 $gl = new GenLocks();
                 $lt = $gl->getLock($table, $id);

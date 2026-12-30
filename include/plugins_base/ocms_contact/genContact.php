@@ -369,7 +369,7 @@ class genContact extends ocmsGen {
         /**
          * Contenu
          */
-        $content = t('contact_body') . '' . "\n\n" . $from . ' ';
+        $content = t('contact_body') . '' . "\n\n" . htmlspecialchars($from) . ' ';
 
         /**
          * PhpMailer
@@ -393,16 +393,18 @@ class genContact extends ocmsGen {
             } else if ($champ['contact_field_type'] == 'captcha_question') {
                 // nothing to do
             } else {
-                $content .= "<tr><th style='border:1px solid;text-align:right;padding:3px'>" . getLgValue('contact_field_nom', $champ) . '</th><td style="border:1px solid;padding:3px">' . "" . $_REQUEST[$champ['contact_field_name']] . '</td></tr>';
+                $content .= "<tr><th style='border:1px solid;text-align:right;padding:3px'>" . getLgValue('contact_field_nom', $champ) . '</th><td style="border:1px solid;padding:3px">' . nl2br(htmlspecialchars(implode(', ', (array)akev($_REQUEST, $champ['contact_field_name'])))) . '</td></tr>';
             }
         }
 
-        $content .= "</table>" . $_REQUEST['c_comment'];
+        $content .= "</table>" . nl2br(htmlspecialchars((string)akev($_REQUEST, 'c_comment')));
 
 
 
 
-        $m->ReplyTo = $_REQUEST['c_email'];
+        if (CheckEmail($from)) {
+            $m->addReplyTo($from);
+        }
 
         $m->Body = ($content);
         $m->Subject = ($subject);

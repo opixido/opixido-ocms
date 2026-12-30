@@ -40,8 +40,8 @@ class genRte
         if (isset($_REQUEST['validRteClose']) || isset($_REQUEST['validRteClose_x'])) {
             print('<script type="text/javascript">
 			
-			window.opener.document.getElementById("prevrte_' . $_REQUEST['champ'] . '").innerHTML = "' .
-                limitWords(trim(str_replace(['"', "\n", "\r"], ['\"', " ", " "], (strip_tags($_REQUEST['content'])))), 50) . '";
+			window.opener.document.getElementById("prevrte_' . $_REQUEST['champ'] . '").innerHTML = ' .
+                json_encode(limitWords(trim(str_replace(["\n", "\r"], " ", strip_tags($_REQUEST['content']))), 50), JSON_INVALID_UTF8_SUBSTITUTE) . ';
 			top.close();
 			
 			</script>');
@@ -56,8 +56,8 @@ class genRte
 
 		    <input type="hidden" name="champ" value="' . $_REQUEST['champ'] . '"/>
 		    <input type="hidden" name="table" value="' . $_REQUEST['table'] . '"/>
-		    <input type="hidden" name="pk" value="' . $_REQUEST['pk'] . '"/>
-		    <input type="hidden" name="id" value="' . $_REQUEST['id'] . '"/>
+		    <input type="hidden" name="pk" value=' . alt($_REQUEST['pk']) . '/>
+		    <input type="hidden" name="id" value=' . alt($_REQUEST['id']) . '/>
 
 		    <script language="javascript" type="text/javascript" src="./tinymce/tiny_mce.js"></script>
 			<script language="javascript" type="text/javascript">
@@ -714,6 +714,10 @@ valid_elements : ""
     public function getTextToEdit()
     {
         if ($_REQUEST['id'] != 'new') {
+            // Même droit que pour l'écriture, voir validRte()
+            if (!$GLOBALS['gs_obj']->can('edit', $_REQUEST['table'], [], $_REQUEST['id'], $_REQUEST['champ'])) {
+                die('access denied');
+            }
             /* $sql = 'select ' .$_REQUEST['champ'] .' as text from ' .$_REQUEST['table'] .' where ' .$_REQUEST['pk'] .'=' .$_REQUEST['id'];
               $res =  GetSingle($sql);
              */

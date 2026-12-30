@@ -83,7 +83,9 @@ class ocms_sendtofriendFront extends ocmsPlugin {
         $m->AddAddress($_POST['stf_friendmail']);
         $m->Subject = t('stf_subject');
 
-        $m->ReplyTo = $_POST['stf_youremail'];
+        if (CheckEmail($_POST['stf_youremail'])) {
+            $m->addReplyTo($_POST['stf_youremail']);
+        }
         $m->FromName = $_POST['stf_yourname'];
 
         $m->Body = tf('stf_body', array(

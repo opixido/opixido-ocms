@@ -54,6 +54,7 @@ class genRecord
 
         $this->gs = &$gs_obj;
 
+        needValidId($this->table, $this->id);
         $this->pk = $_REQUEST['curTableKey'] = GetPrimaryKey($this->table);
     }
 
@@ -122,7 +123,8 @@ class genRecord
                     if (empty($_REQUEST['genform_' . $_REQUEST['curTableKey']])) {
                         $_REQUEST['genform_' . $_REQUEST['curTableKey']] = '';
                     }
-                    $sql = "INSERT INTO " . $this->table . " (" . $_REQUEST['curTableKey'] . ") VALUES ('" . $_REQUEST['genform_' . $_REQUEST['curTableKey']] . "')";
+                    needValidId($this->table, $_REQUEST['genform_' . $_REQUEST['curTableKey']]);
+                    $sql = "INSERT INTO " . $this->table . " (" . $_REQUEST['curTableKey'] . ") VALUES (" . sql($_REQUEST['genform_' . $_REQUEST['curTableKey']]) . ")";
 
 
                     $oldId = InsertId();
@@ -206,19 +208,13 @@ class genRecord
             $this->onSave();
         }
 
-        if (isset($_REQUEST['genform_downfk'])) {
-            $t = explode("__", $_REQUEST['genform_downfk']);
-            $ord = new GenOrder($t[0], $t[1], 0, $t[2]);
-            $ord->GetDown();
-
-            $ord->ReOrder();
-        } else if (isset($_REQUEST['genform_upfk'])) {
-            $t = explode("__", $_REQUEST['genform_upfk']);
-            $ord = new GenOrder($t[0], $t[1], 0, $t[2]);
-
-            $ord->GetUp();
-
-            $ord->ReOrder();
+        if (isset($_REQUEST['genform_downfk']) || isset($_REQUEST['genform_upfk'])) {
+            $t = explode("__", $_REQUEST['genform_downfk'] ?? $_REQUEST['genform_upfk']);
+            if (count($t) == 3 && $this->gs->can('edit', $t[0], [], $t[1])) {
+                $ord = new GenOrder($t[0], $t[1], 0, $t[2]);
+                isset($_REQUEST['genform_downfk']) ? $ord->GetDown() : $ord->GetUp();
+                $ord->ReOrder();
+            }
         }
 
 
@@ -641,8 +637,8 @@ class genRecord
                         $id_to_del = $_POST["genform_" . $tab[2]];
                     }
                     //debug('DELETE  : '.$id_to_del.' from '.$table_to_del);
-                    if (($id_to_del > 0 || $id_to_del != "") && $this->gs->can('del', $table_to_del, $id_to_del)) {
-                        $del_sql = 'DELETE FROM ' . $table_to_del . ' WHERE ' . $table_to_del_pk . ' = "' . $id_to_del . '"';
+                    if (($id_to_del > 0 || $id_to_del != "") && $this->gs->can('del', $table_to_del, [], $id_to_del)) {
+                        $del_sql = 'DELETE FROM ' . $table_to_del . ' WHERE ' . $table_to_del_pk . ' = ' . sql($id_to_del);
                         DoSql($del_sql);
 
                         $genMessages->add(t('suppression_ok') . ' ' . t($table_to_del), 'info');
@@ -705,7 +701,7 @@ class genRecord
                     reset($tablerel[$tab[1]]);
 
                     if (empty($_REQUEST['genform_cancel_x'])) {
-                        $sql = "DELETE FROM " . $tab[1] . " WHERE " . $fk1 . " = " . $this->id;
+                        $sql = "DELETE FROM " . $tab[1] . " WHERE " . $fk1 . " = " . sql($this->id);
                         DoSql($sql);
 
                         $order = 1;
@@ -719,7 +715,7 @@ class genRecord
                                         $orderField = ',' . $orderFields[$tab[1]][0];
                                         $orderValue = ',' . $order;
                                     }
-                                    $sql = 'INSERT INTO ' . $tab[1] . ' ( ' . $fk1 . ' , ' . $fk2 . '' . $orderField . ')  VALUES (' . $this->id . ',' . $v . '' . $orderValue . ') ';
+                                    $sql = 'INSERT INTO ' . $tab[1] . ' ( ' . $fk1 . ' , ' . $fk2 . '' . $orderField . ')  VALUES (' . sql($this->id) . ',' . sql($v) . $orderValue . ') ';
                                     DoSql($sql);
                                     $order++;
                                 }
@@ -754,7 +750,7 @@ class genRecord
                     reset($tablerel[$tab[1]]);
 
                     if (empty($_REQUEST['genform_cancel_x'])) {
-                        $sql = "DELETE FROM " . $tab[1] . " WHERE " . $fk1 . " = " . $this->id;
+                        $sql = "DELETE FROM " . $tab[1] . " WHERE " . $fk1 . " = " . sql($this->id);
                         DoSql($sql);
 
                         $order = 1;
@@ -782,7 +778,7 @@ class genRecord
                                     $orderField = ',' . $orderFields[$tab[1]][0];
                                     $orderValue = ',' . $order;
                                 }
-                                $sql = 'INSERT INTO ' . $tab[1] . ' ( ' . $fk1 . ' , ' . $fk2 . '' . $orderField . ')  VALUES (' . $this->id . ',' . $v . '' . $orderValue . ') ';
+                                $sql = 'INSERT INTO ' . $tab[1] . ' ( ' . $fk1 . ' , ' . $fk2 . '' . $orderField . ')  VALUES (' . sql($this->id) . ',' . sql($v) . $orderValue . ') ';
                                 DoSql($sql);
                                 $order++;
                             }

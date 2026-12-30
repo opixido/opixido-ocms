@@ -601,6 +601,28 @@ function getTabField($table)
  * @param string $type int ou string
  * @return unknown
  */
+/**
+ * Identifiant utilisable tel quel dans une requête ?
+ * MySQL convertit '1 OR 1=1' en 1 : les droits seraient vérifiés sur la ligne 1,
+ * puis la requête suivante, non échappée, porterait sur toute la table.
+ */
+function isValidId($table, $id)
+{
+    if (is_array($id) || preg_match('#^(-?\d+|new|all|NULL)?$#D', (string)$id)) {
+        return true;
+    }
+    $pk = getTabField($table)[getPrimaryKey($table)] ?? null;
+    return !str_contains($pk->type ?? '', 'int') && !preg_match('#["\\\\]#', $id);
+}
+
+function needValidId($table, $id)
+{
+    if (!isValidId($table, $id)) {
+        http_response_code(400);
+        die('Identifiant invalide');
+    }
+}
+
 function sql($param, $type = 'string')
 {
 

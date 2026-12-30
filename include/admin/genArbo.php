@@ -29,6 +29,8 @@ class genArbo {
 
     public function __construct(private $idCurRub) {
 
+        $this->idCurRub = (int)$this->idCurRub;
+
         $this->sa = new smallAdmin($this);
         $this->rubs = $this->sa->getRubs();
         $this->rubs = akev($this->rubs, $this->idCurRub);
@@ -49,10 +51,10 @@ class genArbo {
 
             // on supprime toute l'arbo existante à partir de la racine
             // puis on crée la nouvelle arbo
-            if ($_REQUEST['n'][0]['fils']) {
+            if ($_REQUEST['n'][0]['fils'] && $this->canEditRub($_REQUEST['idRubParent'])) {
 
                 foreach ($_REQUEST['n'][0]['fils'] as $fils) {
-                    $this->createRubs($fils, $_REQUEST['idRubParent']);
+                    $this->createRubs($fils, (int)$_REQUEST['idRubParent']);
                 }
 
                 $html = 'L\'<a href="?curTable=s_rubrique" style="text-decoration:underline">arborescence</a> a été créée.
@@ -176,6 +178,10 @@ class genArbo {
         return $tab;
     }
 
+    private function canEditRub($id) {
+        return $GLOBALS['gs_obj']->can('edit', 's_rubrique', [], (int)$id);
+    }
+
     // fonction qui crée récursivement des rubriques à partir d'un tableau de type n[0][fils][1][value]...
     public function createRubs($rub, $idParentRedac) {
 
@@ -228,7 +234,10 @@ class genArbo {
                 $res = getSingle($sql);
                 $idRedaction = $res['MAX(rubrique_id)'];
             } else {
-                $idRedaction = $rub['id'];
+                $idRedaction = (int)$rub['id'];
+                if (!$this->canEditRub($idRedaction)) {
+                    return;
+                }
             }
 
 

@@ -37,7 +37,9 @@ class GenOrder
 
     public function __construct(public $table, public $id = 0, public $fk_id = 0, $fk_champ = '')
     {
-
+        // Reçus parfois de l'URL, et concaténés dans toutes les requêtes ci-dessous
+        $this->id = (int)$this->id;
+        $this->fk_id = addslashes((string)$this->fk_id);
 
         global $_Gconfig;
         if (!isset($_Gconfig['fullArboRev'])) {
@@ -60,8 +62,11 @@ class GenOrder
         $this->order_field = $orderFields[$this->table][0];
         if ($fk_champ == '') {
             $this->fk_champ = akev($orderFields[$this->table], 1);
-        } else {
+        } else if (ake(getTabField($this->table), $fk_champ)) {
             $this->fk_champ = $fk_champ;
+        } else {
+            $this->DoIt = false;
+            return;
         }
         $this->pk = GetPrimaryKey($this->table);
 
