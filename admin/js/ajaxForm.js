@@ -313,7 +313,8 @@ function ajaxAction(action, table, id, params) {
 }
 
 function ajaxActionUrl(action, table, id, params) {
-    url = "index.php?xhr=ajaxAction&table=" + table + "&action=" + action + "&id=" + id + "&params=" + serialize(params);
+    // params sérialisé contient des ';' : l'encoder, sinon un serveur qui traite ';' comme séparateur d'arguments le tronque
+    url = "index.php?xhr=ajaxAction&table=" + table + "&action=" + action + "&id=" + id + "&params=" + encodeURIComponent(serialize(params));
     return url;
 }
 
