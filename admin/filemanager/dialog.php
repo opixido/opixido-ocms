@@ -84,6 +84,12 @@ if (!file_exists(dirname(__FILE__) . '/js/i18n/elfinder.' . $lang . '.js')) {
                 onlyMimes = ['video', 'audio'];
             }
 
+            // Commandes masquées : cacher, monter un volume réseau, vider le dossier, aide, plein écran
+            // (suppression et non option « commands » : elFinder charge toujours « help », même absente de la liste)
+            ['hide', 'netmount', 'empty', 'help', 'fullscreen'].forEach(function(name) {
+                delete elFinder.prototype.commands[name];
+            });
+
             var elf = $('#elfinder').elfinder({
                 url: 'php/connector.php',
                 lang: <?= json_encode($lang) ?>,
@@ -93,6 +99,10 @@ if (!file_exists(dirname(__FILE__) . '/js/i18n/elfinder.' . $lang . '.js')) {
                 resizable: false,
                 ui: ['toolbar', 'tree', 'path', 'stat'],
                 onlyMimes: onlyMimes,
+                // Réaffiche les fichiers déjà cachés dans ce navigateur : sans « Cacher », ils seraient irrécupérables
+                bootCallback: function(fm) {
+                    fm.storage('hide', null);
+                },
                 commandsOptions: {
                     getfile: {
                         onlyURL: true,

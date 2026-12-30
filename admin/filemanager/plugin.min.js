@@ -44,9 +44,9 @@ tinymce.PluginManager.add('filemanager', function(editor) {
     }
 
     function getDialogDimensions() {
-        var width = window.innerWidth - 40;
+        var width = window.innerWidth - 10;
         var height = window.innerHeight - 60;
-        if (width > 1600) width = 1600;
+        if (width > 1630) width = 1630;
         if (height > 1000) height = 1000;
         return { width: width, height: height };
     }

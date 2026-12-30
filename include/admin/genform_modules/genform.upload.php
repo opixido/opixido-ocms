@@ -169,7 +169,7 @@ if (!$this->editMode) {
 <script type="text/javascript">
     $("#genform_' . $name . '_importmanager_link").click(function(e) {
         e.preventDefault();
-        var w = window.open(this.href,\'pick\',\'width=900,height=600\');
+        var w = window.open(this.href,\'pick\',\'width=930,height=600\');
         w.focus();
         var inp = $("#genform_' . $name . '_importmanager");
             var vali = inp.val();
